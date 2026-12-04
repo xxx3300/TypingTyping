@@ -130,8 +130,8 @@
 }
 
 /*
- * 半身小玩偶:气泡在上方偏左,身体下缘压到语言卡上边框上,
- * 被卡片背景裁掉一截,像从卡片后面探出来。
+ * 半身小玩偶:气泡在上方偏左,身体下缘贴在语言卡上边框。
+ * 气泡按预设文案循环;每次出现时三条气泡从下往上依次弹出。
  */
 .home__practice {
   display: flex;
@@ -147,13 +147,18 @@
   z-index: 0;
 }
 
-.home__bubble-wrap {
+.home__bubble-stack {
   position: absolute;
   top: 0;
   left: 0;
   z-index: 3;
   width: min(300px, 62%);
   animation: bubble-float 4.2s ease-in-out infinite;
+  transition: opacity 260ms ease;
+}
+
+.home__bubble-stack.is-out {
+  opacity: 0;
 }
 
 .home__bubble {
@@ -168,50 +173,50 @@
   font-size: 14px;
   line-height: 1.55;
   text-align: left;
-  animation: bubble-in 320ms var(--ease-out) both;
+  animation: bubble-main-in 260ms var(--ease-out) 220ms both;
 }
 
-/* 气泡右下角的小尾巴 + 一个圆点,指向半身玩偶 */
-.home__bubble::before {
-  position: absolute;
-  right: 22px;
-  bottom: -7px;
-  width: 14px;
-  height: 14px;
-  border-right: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
-  content: '';
-  transform: rotate(45deg);
-}
-
-.home__bubble::after {
-  position: absolute;
-  right: 8px;
-  bottom: -25px;
-  width: 8px;
-  height: 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 50%;
-  background: var(--color-surface);
-  content: '';
-}
-
+/* 两个小圆点组成思考气泡的尾巴;从下往上先小后中 */
 .home__bubble-dot {
   position: absolute;
-  right: -12px;
-  bottom: -38px;
-  width: 6px;
-  height: 6px;
   border: 1px solid var(--color-border);
   border-radius: 50%;
   background: var(--color-surface);
+  opacity: 0;
 }
 
-@keyframes bubble-in {
+.home__bubble-dot--mid {
+  right: -2px;
+  bottom: -30px;
+  width: 16px;
+  height: 16px;
+  animation: bubble-dot-in 180ms var(--ease-out) 110ms both;
+}
+
+.home__bubble-dot--small {
+  right: -20px;
+  bottom: -50px;
+  width: 9px;
+  height: 9px;
+  animation: bubble-dot-in 180ms var(--ease-out) 0ms both;
+}
+
+@keyframes bubble-main-in {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.96);
+    transform: translateY(8px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bubble-dot-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.35);
   }
 
   to {
@@ -234,7 +239,7 @@
 .home__pet {
   position: absolute;
   right: 40px;
-  bottom: -8px;
+  bottom: 0;
   z-index: 0;
   width: 154px;
   height: 176px;
@@ -1297,7 +1302,7 @@
     width: 100%;
   }
 
-  .home__bubble-wrap {
+  .home__bubble-stack {
     width: min(300px, 64%);
   }
 
@@ -1363,11 +1368,13 @@
     animation: page-fade 160ms ease both !important;
   }
 
-  .home__bubble-wrap {
+  .home__bubble-stack {
     animation: none !important;
+    transition: opacity 160ms ease !important;
   }
 
-  .home__bubble {
+  .home__bubble,
+  .home__bubble-dot {
     animation: page-fade 160ms ease both !important;
   }
 
