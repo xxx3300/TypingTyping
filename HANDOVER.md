@@ -12,7 +12,7 @@
 - 产品名：**TypingTyping**
 - GitHub：`https://github.com/xxx3300/TypingTyping`（Private，默认分支 `main`）
 - 本地 remote：`origin` → `https://github.com/xxx3300/TypingTyping.git`
-- Git 作者：`xxx3300 <2265459519@qq.com>`
+- Git 作者：`xxx3300 <308093236+xxx3300@users.noreply.github.com>`（GitHub 登录 `xxx3300`，资料名 `yunxie`）
 - 当前代码提交：以 `git log --oneline -1` 为准（交接前会提交一次「半身宠物 + 交接文档」）
 
 ### 运行方式
