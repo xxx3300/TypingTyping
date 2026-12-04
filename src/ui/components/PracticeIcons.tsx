@@ -100,6 +100,27 @@ export function StrictIcon(): ReactElement {
   );
 }
 
+/** 半身角色显隐:头肩剪影 + 一点闪光 */
+export function CompanionIcon(): ReactElement {
+  return (
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle cx="10.5" cy="7.5" r="3.5" />
+      <path d="M4 21c0-3.8 2.8-6.5 6.5-6.5S17 17.2 17 21" />
+      <path d="M19 3.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" />
+    </svg>
+  );
+}
+
 /** 关闭:两根线 */
 export function CloseIcon(): ReactElement {
   return (

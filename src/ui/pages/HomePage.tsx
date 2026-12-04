@@ -1,22 +1,29 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 
+import CrossfadeImage from '../components/CrossfadeImage';
+import PlayfulBubble from '../components/PlayfulBubble';
 import { SettingsIcon } from '../components/PracticeIcons';
+import {
+  FULL_CHARACTERS,
+  pickIndex,
+  pickRandom,
+  type FullCharacter,
+} from '../characters';
 import { navigate } from '../router';
 
 /**
- * 首页:品牌 + 半身小玩偶气泡 + 语言入口 + 小号结果/统计。
+ * 首页:品牌 + 全身角色气泡 + 语言入口 + 小号结果/统计。
  *
- * 玩偶形象后续替换,这里先放半身占位;它的下缘直接贴在语言卡上边框。
- * 气泡按预设文案循环:显示一段时间后淡出,隔一段时间再换下一条;
- * 每次出现时小圆点、中圆点、大文本框从下往上依次弹出。
- * 结果 / 统计做成小入口,尺寸明显小于语言卡片。
+ * 全身角色从 4 张图随机切换,和文案一起换;气泡按角色姿态选择左右侧。
+ * 气泡显示 60 秒后淡出,隐藏 3.6 秒再换下一条;点击角色立即换图+换文案。
  */
 const MASCOT_LINES = [
-  '欢迎回来，今天也来练十分钟吧，练完记得活动一下。',
-  '先求准，再求快，别急着冲。',
-  '打完一局，站起来活动一下手腕。',
-  '每天十分钟，手感会慢慢回来的。',
-  '卡住的时候，先深呼吸，再继续。',
+  '主人，欢迎回来\n今天也来练十分钟吧……',
+  '先求准，再求快，\n别急着冲呀 ( •̀ ω •́ )y',
+  '打完一局，\n活动一下嘛 (￣▽￣)~*',
+  '主人，我好想让你\n练习一下呀……',
+  '卡住的时候\n深呼吸，再继续 (｡•̀ᴗ-)✧',
+  '每天十分钟，\n手感会回来的 (๑>؂<๑)',
 ] as const;
 
 const BUBBLE_SHOW_MS = 60_000;
@@ -27,7 +34,8 @@ type BubblePhase = 'in' | 'out' | 'off';
 
 export default function HomePage(): ReactElement {
   const [bubblePhase, setBubblePhase] = useState<BubblePhase>('in');
-  const [bubbleIndex, setBubbleIndex] = useState(0);
+  const [bubbleIndex, setBubbleIndex] = useState(() => pickIndex(MASCOT_LINES.length));
+  const [character, setCharacter] = useState<FullCharacter>(() => pickRandom(FULL_CHARACTERS));
 
   useEffect(() => {
     let timer: number;
@@ -42,7 +50,8 @@ export default function HomePage(): ReactElement {
       }, BUBBLE_OUT_MS);
     } else {
       timer = window.setTimeout(() => {
-        setBubbleIndex((index) => (index + 1) % MASCOT_LINES.length);
+        setCharacter((current) => pickRandom(FULL_CHARACTERS, current));
+        setBubbleIndex((index) => pickIndex(MASCOT_LINES.length, index));
         setBubblePhase('in');
       }, BUBBLE_HIDDEN_MS);
     }
@@ -50,7 +59,16 @@ export default function HomePage(): ReactElement {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [bubblePhase]);
+  }, [bubblePhase, bubbleIndex]);
+
+  const showNextBubble = (): void => {
+    setCharacter((current) => pickRandom(FULL_CHARACTERS, current));
+    setBubbleIndex((index) => pickIndex(MASCOT_LINES.length, index));
+    setBubblePhase('in');
+  };
+
+  const characterSide = character.bubbleSide === 'left' ? 'right' : 'left';
+  const bubbleText = MASCOT_LINES[bubbleIndex] ?? MASCOT_LINES[0];
 
   return (
     <section className="home">
@@ -73,59 +91,33 @@ export default function HomePage(): ReactElement {
       </header>
 
       <div className="home__practice">
-        <div className="home__pet-stage">
+        <div
+          className="home__pet-stage"
+          style={{ '--bubble-top': `${character.bubbleTop}px` } as CSSProperties}
+        >
           {bubblePhase !== 'off' && (
             <div
-              className={
-                bubblePhase === 'out'
-                  ? 'home__bubble-stack is-out'
-                  : 'home__bubble-stack'
-              }
+              className={`home__bubble-stack home__bubble-stack--${character.bubbleSide}${
+                bubblePhase === 'out' ? ' is-out' : ''
+              }`}
               role="status"
               aria-live="polite"
               key={bubbleIndex}
             >
-              <div className="home__bubble">
-                <svg
-                  className="home__bubble-shape"
-                  viewBox="0 0 300 120"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path d="M 26 26 C 55 8, 108 6, 158 9 C 210 12, 278 18, 288 46 C 298 72, 282 98, 252 108 C 214 120, 148 116, 100 110 C 56 105, 22 92, 14 68 C 6 44, 12 34, 26 26 Z" />
-                </svg>
-                <p className="home__bubble-text">{MASCOT_LINES[bubbleIndex]}</p>
-              </div>
-              <svg className="home__bubble-tail" viewBox="0 0 90 80" aria-hidden="true">
-                <path
-                  className="home__bubble-tail-line"
-                  d="M 8 8 C 24 30, 40 38, 57 46"
-                />
-                <circle
-                  className="home__bubble-tail-ring home__bubble-tail-ring--mid"
-                  cx="50"
-                  cy="48"
-                  r="9"
-                />
-                <circle
-                  className="home__bubble-tail-ring home__bubble-tail-ring--small"
-                  cx="71"
-                  cy="64"
-                  r="5.5"
-                />
-              </svg>
+              <PlayfulBubble text={bubbleText} />
             </div>
           )}
 
-          {/* 半身占位:后续替换成设计好的形象图片,底部保持贴住卡片上边框 */}
-          <div className="home__pet" aria-hidden="true">
-            <div className="home__pet-body" />
-            <div className="home__pet-head">
-              <span className="home__pet-eye home__pet-eye--left" />
-              <span className="home__pet-eye home__pet-eye--right" />
-              <span className="home__pet-mouth" />
-            </div>
-          </div>
+          <button
+            type="button"
+            className={`home__character home__character--${characterSide}`}
+            style={{ '--character-aspect': character.aspect } as CSSProperties}
+            aria-label="换一句小玩偶的话"
+            title="主人，讨厌~"
+            onClick={showNextBubble}
+          >
+            <CrossfadeImage src={character.src} alt="" />
+          </button>
         </div>
 
         <div className="language-grid">

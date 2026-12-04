@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -8,7 +9,14 @@ import {
 import { createPortal } from 'react-dom';
 
 import type { PracticeMetrics, RatingResult } from '../../core/types';
-import { CloseIcon, StarIcon } from './PracticeIcons';
+import {
+  HALF_CHARACTERS,
+  pickCheer,
+  pickRandom,
+  type HalfCharacter,
+} from '../characters';
+import { BackIcon, StarIcon } from './PracticeIcons';
+import PlayfulBubble from './PlayfulBubble';
 
 /**
  * 临时结算层(M1 不存档)。
@@ -54,16 +62,30 @@ export default function ResultOverlay({
   const [mounted, setMounted] = useState(visible);
   const [closing, setClosing] = useState(false);
   const primaryRef = useRef<HTMLButtonElement>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
 
   // 结算内容在打开时冻结:点「再来一局」后底层已经是新一局,
   // 关闭动画期间不能把新数据闪出来。
   const [snapshot, setSnapshot] = useState({ metrics, rating, modeLabel });
+  const [companion, setCompanion] = useState<HalfCharacter>(() => pickRandom(HALF_CHARACTERS));
+  const [cheer, setCheer] = useState(() => pickCheer(rating.score, rating.stars));
+  const wasVisible = useRef(false);
+  const nextIsPrimary = !snapshot.rating.tooShort && (snapshot.rating.stars ?? 0) >= 4;
 
   useEffect(() => {
     if (visible) {
       setSnapshot({ metrics, rating, modeLabel });
     }
   }, [visible, metrics, rating, modeLabel]);
+
+  // 每次真正打开结算层时,随机换一个半身角色和一句鼓励;窗口内不重复刷新
+  useLayoutEffect(() => {
+    if (visible && !wasVisible.current) {
+      setCompanion((current) => pickRandom(HALF_CHARACTERS, current));
+      setCheer(pickCheer(rating.score, rating.stars));
+    }
+    wasVisible.current = visible;
+  }, [visible, rating.score, rating.stars]);
 
   useEffect(() => {
     if (visible) {
@@ -85,9 +107,9 @@ export default function ResultOverlay({
 
   useEffect(() => {
     if (visible && mounted) {
-      primaryRef.current?.focus({ preventScroll: true });
+      (nextIsPrimary ? nextRef : primaryRef).current?.focus({ preventScroll: true });
     }
-  }, [visible, mounted]);
+  }, [visible, mounted, nextIsPrimary]);
 
   if (!mounted) return null;
 
@@ -98,51 +120,40 @@ export default function ResultOverlay({
   const items = [
     { label: '净 WPM', value: Math.round(shownMetrics.netWpm).toString() },
     { label: '准确率', value: `${Math.round(shownMetrics.accuracy)}%` },
-    {
-      label: '一致性',
-      value:
-        shownMetrics.consistency === null
-          ? '—'
-          : Math.round(shownMetrics.consistency).toString(),
-    },
     { label: '每秒击键 KPS', value: shownMetrics.kps.toFixed(1) },
+    { label: '用时', value: formatDuration(shownMetrics.durationMs) },
+    { label: '错误', value: shownMetrics.errors.toString() },
   ];
 
   return createPortal(
     <div
       className={closing ? 'result result--closing' : 'result'}
       role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
     >
-      <div className="result__backdrop" aria-hidden="true" onMouseDown={onClose} />
+      <div className="result__backdrop" aria-hidden="true" />
 
-      <section
-        className="result__panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="result-title"
-      >
-        <button type="button" className="result__close" onClick={onClose} aria-label="关闭结算">
-          <CloseIcon />
+      <div className="result__stage">
+        <section
+          className="result__panel"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="result-title"
+        >
+        <button type="button" className="result__close" onClick={onClose} aria-label="返回闯关页" title="返回闯关页">
+          <BackIcon />
         </button>
 
-        <header className="result__head">
-          <span className="result__eyebrow">本局结算 · {shownMode}</span>
-          <h2 className="result__title" id="result-title">
-            {shownRating.stars === 5
-              ? '手感来了'
-              : shownRating.stars === 4
-                ? '状态不错'
-                : '这一局结束了'}
-          </h2>
-          <p className="result__sub">
-            {shownRating.tooShort
-              ? '不足 15 秒,本局不评级。'
-              : `综合 ${shownRating.score ?? '—'} 分`}
-          </p>
-        </header>
+        <div className="result__main">
+          <header className="result__head">
+            <span className="result__eyebrow">{shownMode.replace(/\s/g, '')}</span>
+            <h2 className="result__title" id="result-title">
+              {shownRating.stars === 5
+                ? '手感来了'
+                : shownRating.stars === 4
+                  ? '状态不错'
+                  : '这一局结束了'}
+            </h2>
+          </header>
 
         <div
           className={shownRating.tooShort ? 'result__stars result__stars--short' : 'result__stars'}
@@ -173,22 +184,39 @@ export default function ResultOverlay({
           ))}
         </div>
 
-        <div className="result__secondary">
-          <span>原始 WPM {Math.round(shownMetrics.rawWpm)}</span>
-          <span>用时 {formatDuration(shownMetrics.durationMs)}</span>
-          <span>提交 {shownMetrics.submittedChars} 字符</span>
-          <span>错误 {shownMetrics.errors}</span>
-        </div>
-
         <div className="result__actions">
-          <button type="button" className="button button--primary" ref={primaryRef} onClick={onRestart}>
-            重新开始
+          <button
+            type="button"
+            className={nextIsPrimary ? 'button' : 'button button--primary'}
+            ref={primaryRef}
+            onClick={onRestart}
+          >
+            再来一次
           </button>
-          <button type="button" className="button" onClick={onNext}>
+          <button
+            type="button"
+            className={nextIsPrimary ? 'button button--primary' : 'button'}
+            ref={nextRef}
+            onClick={onNext}
+          >
             {secondaryLabel}
           </button>
         </div>
-      </section>
+        </div>
+        </section>
+
+        <aside className="result__companion" aria-label="角色鼓励">
+          <div className="result__cheer">
+            <PlayfulBubble text={cheer} />
+          </div>
+          <img
+            className="result__character"
+            src={companion.src}
+            alt=""
+            draggable={false}
+          />
+        </aside>
+      </div>
     </div>,
     document.body,
   );

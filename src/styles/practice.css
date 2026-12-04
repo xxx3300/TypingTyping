@@ -6,6 +6,54 @@
  * 动效遵守 §9.6:只用 transform / opacity(字符着色按需求用 100ms color)。
  */
 
+/* ---------- 角色图片交叉淡入 ---------- */
+
+.character-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.character-image__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  will-change: opacity, transform;
+}
+
+.character-image__layer--in {
+  animation: character-in 380ms var(--ease-out) both;
+}
+
+.character-image__layer--out {
+  animation: character-out 380ms ease both;
+}
+
+@keyframes character-in {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes character-out {
+  to {
+    opacity: 0;
+  }
+}
+
 /* ---------- 关卡 → 打字的按键转场 ---------- */
 
 .key-transition {
@@ -16,7 +64,7 @@
   place-items: center;
   overflow: hidden;
   pointer-events: auto;
-  transition: opacity 240ms ease;
+  transition: opacity 300ms ease;
 }
 
 .key-transition--fade {
@@ -33,7 +81,7 @@
   box-shadow: 0 18px 40px rgb(20 18 35 / 20%),
     inset 0 -6px 0 color-mix(in srgb, var(--color-accent) 34%, var(--color-border));
   transform-origin: center center;
-  animation: key-launch 600ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation: key-launch 900ms cubic-bezier(0.4, 0, 0.2, 1) both;
   will-change: transform, opacity, border-radius, background-color;
 }
 
@@ -43,7 +91,7 @@
   font-size: 44px;
   font-weight: 800;
   line-height: 1;
-  animation: key-letter-out 600ms ease both;
+  animation: key-letter-out 900ms ease both;
 }
 
 @keyframes key-launch {
@@ -130,8 +178,8 @@
 }
 
 /*
- * 半身小玩偶:气泡在上方偏左,身体下缘贴在语言卡上边框。
- * 气泡按预设文案循环;每次出现时三条气泡从下往上依次弹出。
+ * 全身角色:4 张图随机切换;气泡按姿态在左/右侧,角色被放到相反一侧。
+ * 角色底部贴着语言卡上边框,气泡尾巴指向角色头部。
  */
 .home__practice {
   display: flex;
@@ -140,21 +188,34 @@
 }
 
 .home__pet-stage {
+  --character-height: 270px;
+
   position: relative;
-  width: min(520px, 100%);
-  height: 180px;
+  width: min(760px, 100%);
+  height: 300px;
   margin: 0 auto;
   z-index: 0;
 }
 
 .home__bubble-stack {
   position: absolute;
-  top: 0;
+  top: var(--bubble-top, 0px);
   left: 0;
   z-index: 3;
-  width: min(300px, 62%);
+  width: min(270px, 58%);
   animation: bubble-float 5.6s ease-in-out infinite;
   transition: opacity 260ms ease;
+}
+
+.home__bubble-stack--right {
+  right: 0;
+  left: auto;
+}
+
+.home__bubble-stack--right .home__bubble-tail {
+  right: auto;
+  left: -60px;
+  transform: scaleX(-1);
 }
 
 .home__bubble-stack.is-out {
@@ -166,10 +227,12 @@
   z-index: 2;
   width: 100%;
   height: 120px;
-  color: var(--color-text);
-  font-size: 14px;
-  font-weight: 500;
+  color: var(--color-bubble-ink);
+  font-family: var(--font-playful);
+  font-size: 16px;
+  font-weight: 600;
   line-height: 1.65;
+  letter-spacing: 0.01em;
   text-align: center;
   animation: bubble-main-in 260ms var(--ease-out) 220ms both;
 }
@@ -183,10 +246,10 @@
 }
 
 .home__bubble-shape path {
-  fill: var(--color-surface);
+  fill: var(--color-bubble-bg);
   fill-opacity: 0;
-  stroke: var(--color-accent-strong);
-  stroke-width: 2;
+  stroke: var(--color-bubble-ink);
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
@@ -202,15 +265,16 @@
   display: grid;
   place-items: center;
   margin: 0;
-  padding: 30px 38px;
+  padding: 24px 30px;
   opacity: 0;
+  white-space: pre-line;
   animation: bubble-text-in 260ms ease 460ms forwards;
 }
 
 /* 手绘尾巴:一条细曲线 + 两个空心圆环,从下往上先小后中 */
 .home__bubble-tail {
   position: absolute;
-  right: -34px;
+  right: -60px;
   bottom: -56px;
   z-index: 1;
   width: 90px;
@@ -221,18 +285,46 @@
 
 .home__bubble-tail-line {
   fill: none;
-  stroke: var(--color-accent-strong);
-  stroke-width: 1.8;
+  stroke: var(--color-bubble-ink);
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-dasharray: 80;
   stroke-dashoffset: 80;
   animation: bubble-tail-draw 240ms ease 220ms forwards;
 }
 
+/* 奶油描边衬在墨线下面,保证深色背景上尾巴也看得见 */
+.home__bubble-tail-halo {
+  fill: none;
+  stroke: var(--color-bubble-bg);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: bubble-tail-draw 240ms ease 220ms forwards;
+}
+
+.home__bubble-tail-halo-ring {
+  fill: none;
+  stroke: var(--color-bubble-bg);
+  stroke-width: 6;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.home__bubble-tail-halo-ring--mid {
+  animation: bubble-ring-in 180ms var(--ease-out) 110ms both;
+}
+
+.home__bubble-tail-halo-ring--small {
+  animation: bubble-ring-in 180ms var(--ease-out) 0ms both;
+}
+
 .home__bubble-tail-ring {
   fill: none;
-  stroke: var(--color-accent-strong);
-  stroke-width: 1.8;
+  stroke: var(--color-bubble-ink);
+  stroke-width: 2.2;
   opacity: 0;
   transform-box: fill-box;
   transform-origin: center;
@@ -249,12 +341,12 @@
 @keyframes bubble-main-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.96);
+    transform: translateY(8px) rotate(-1.2deg) scale(0.96);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0) rotate(-1.2deg) scale(1);
   }
 }
 
@@ -311,68 +403,44 @@
   }
 }
 
-.home__pet {
+.home__character {
   position: absolute;
-  right: 40px;
   bottom: 0;
-  z-index: 0;
-  width: 154px;
-  height: 176px;
-  pointer-events: none;
-}
-
-.home__pet-head {
-  position: absolute;
-  top: 0;
-  left: 31px;
-  z-index: 2;
-  width: 92px;
-  height: 92px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 50%;
-  background: var(--color-accent-soft);
-  box-shadow: var(--shadow-sm);
-}
-
-.home__pet-eye {
-  position: absolute;
-  top: 38px;
-  width: 6px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--color-accent-strong);
-}
-
-.home__pet-eye--left {
-  left: 27px;
-}
-
-.home__pet-eye--right {
-  right: 27px;
-}
-
-.home__pet-mouth {
-  position: absolute;
-  bottom: 23px;
-  left: 50%;
-  width: 12px;
-  height: 6px;
-  border-bottom: 2px solid var(--color-accent-strong);
-  border-radius: 0 0 12px 12px;
+  display: block;
+  width: calc(var(--character-height) * var(--character-aspect));
+  height: var(--character-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  appearance: none;
+  cursor: pointer;
   transform: translateX(-50%);
+  transition: filter 180ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.home__pet-body {
-  position: absolute;
-  bottom: 0;
-  left: 2px;
-  z-index: 1;
-  width: 150px;
-  height: 90px;
-  border: 1px solid var(--color-border-strong);
-  border-bottom: 0;
-  border-radius: 75px 75px 0 0;
-  background: var(--color-accent-soft);
+.home__character--left {
+  left: 42%;
+}
+
+.home__character--right {
+  left: 58%;
+}
+
+.home__character:hover {
+  filter: brightness(1.06);
+}
+
+.home__character:active {
+  filter: brightness(0.95);
+}
+
+.home__character:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 6px;
+  border-radius: 20px 20px 0 0;
 }
 
 .language-grid {
@@ -667,6 +735,7 @@
   --typing-font-size: 26px;
   --typing-letter-spacing: 0.01em;
 
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -675,6 +744,38 @@
   margin: 0 auto;
   padding: 14px 32px 24px;
   animation: practice-reveal 520ms var(--ease-out) both;
+}
+
+/* 底部半身角色:低透明度,压在语料下方;下半部分可点 */
+.practice-companion {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: auto;
+  z-index: 0;
+  width: auto;
+  height: clamp(360px, 60vh, 560px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0.2;
+  overflow: hidden;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 180ms ease, filter 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.practice-companion:hover {
+  opacity: 0.32;
+}
+
+.practice-companion:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+  border-radius: 24px 24px 0 0;
+  opacity: 0.32;
 }
 
 @keyframes practice-reveal {
@@ -829,6 +930,8 @@
 /* ---------- 实时指标:位置不变,仍在打字区上方 ---------- */
 
 .stats {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   width: min(100%, 840px);
@@ -901,6 +1004,7 @@
 
 .typing {
   position: relative;
+  z-index: 1;
   width: min(100%, 840px);
   height: calc(var(--typing-line-height) * var(--typing-visible-lines));
   margin: 10px auto 0;
@@ -1039,7 +1143,10 @@
 /* ---------- 底部折线 ---------- */
 
 .chart {
+  position: relative;
+  z-index: 1;
   width: min(100%, 840px);
+  pointer-events: none;
   margin: 6px auto 0;
   padding-top: 8px;
   border-top: 1px solid var(--color-border);
@@ -1155,17 +1262,61 @@
   animation: fade-in 160ms ease both;
 }
 
+.result__stage {
+  position: relative;
+  width: min(680px, 100%);
+}
+
 .result__panel {
   position: relative;
-  width: min(560px, 100%);
+  width: 100%;
   max-height: calc(100vh - 48px);
   padding: 26px 28px 22px;
-  overflow-y: auto;
+  overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 22px;
   background: var(--color-surface);
   box-shadow: var(--shadow-md);
   animation: result-rise 240ms var(--ease-out) both;
+}
+
+.result__main {
+  min-width: 0;
+}
+
+/* 角色站在卡片上边缘,而不是卡片内部 */
+.result__companion {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  z-index: 1;
+  width: 100%;
+  height: 310px;
+  pointer-events: none;
+  animation: result-companion-in 320ms var(--ease-out) both;
+}
+
+.result__character {
+  position: absolute;
+  right: 48px;
+  bottom: 0;
+  display: block;
+  width: auto;
+  height: 280px;
+  object-fit: contain;
+  object-position: center bottom;
+  user-select: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.result__cheer {
+  position: absolute;
+  right: 280px;
+  bottom: 180px;
+  z-index: 2;
+  width: 270px;
+  pointer-events: none;
 }
 
 @keyframes result-rise {
@@ -1177,6 +1328,18 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes result-companion-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -1198,6 +1361,10 @@
   animation: result-fall 200ms ease both;
 }
 
+.result--closing .result__companion {
+  animation: fade-out 200ms ease both;
+}
+
 @keyframes fade-out {
   to {
     opacity: 0;
@@ -1215,6 +1382,7 @@
   position: absolute;
   top: 14px;
   right: 14px;
+  z-index: 4;
   display: grid;
   place-items: center;
   width: 34px;
@@ -1251,11 +1419,6 @@
   font-weight: 720;
   letter-spacing: -0.02em;
   line-height: 1.2;
-}
-
-.result__sub {
-  color: var(--color-text-muted);
-  font-size: 13px;
 }
 
 .result__stars {
@@ -1311,7 +1474,7 @@
 
 .result__metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
   margin-top: 14px;
 }
@@ -1339,15 +1502,6 @@
   font-size: 11px;
 }
 
-.result__secondary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  margin-top: 12px;
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
-
 .result__actions {
   display: flex;
   gap: 10px;
@@ -1366,6 +1520,18 @@
   .level-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .result__stage {
+    width: min(620px, 100%);
+  }
+
+  .result__companion {
+    height: 280px;
+  }
+
+  .result__character {
+    height: 250px;
+  }
 }
 
 @media (width <= 720px) {
@@ -1374,15 +1540,22 @@
   }
 
   .home__pet-stage {
+    --character-height: 220px;
+
     width: 100%;
+    height: 250px;
   }
 
   .home__bubble-stack {
-    width: min(300px, 64%);
+    width: min(270px, 64%);
   }
 
-  .home__pet {
-    right: 8px;
+  .home__character--left {
+    left: 58%;
+  }
+
+  .home__character--right {
+    left: 42%;
   }
 
   .language-grid {
@@ -1443,6 +1616,15 @@
     animation: page-fade 160ms ease both !important;
   }
 
+  .character-image__layer {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .character-image__layer--out {
+    display: none !important;
+  }
+
   .home__bubble-stack {
     animation: none !important;
     transition: opacity 160ms ease !important;
@@ -1452,7 +1634,9 @@
   .home__bubble-shape path,
   .home__bubble-text,
   .home__bubble-tail-line,
-  .home__bubble-tail-ring {
+  .home__bubble-tail-halo,
+  .home__bubble-tail-ring,
+  .home__bubble-tail-halo-ring {
     animation: none !important;
     opacity: 1 !important;
   }
@@ -1462,7 +1646,8 @@
     fill-opacity: 1 !important;
   }
 
-  .home__bubble-tail-line {
+  .home__bubble-tail-line,
+  .home__bubble-tail-halo {
     stroke-dashoffset: 0 !important;
   }
 
@@ -1474,7 +1659,12 @@
     animation: page-fade 180ms ease both !important;
   }
 
-  .result--closing .result__panel {
+  .result__companion {
+    animation: page-fade 160ms ease both !important;
+  }
+
+  .result--closing .result__panel,
+  .result--closing .result__companion {
     animation: fade-out 160ms ease both !important;
   }
 

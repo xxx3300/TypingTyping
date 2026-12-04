@@ -9,12 +9,19 @@ import {
 import { createPortal } from 'react-dom';
 
 import { computeMetrics } from '../../core/metrics';
+import { LEVEL_COUNT } from '../../core/levels';
 import { computeRating } from '../../core/rating';
+import CrossfadeImage from '../components/CrossfadeImage';
 import { BackIcon } from '../components/PracticeIcons';
 import PracticeToolbar from '../components/PracticeToolbar';
 import ResultOverlay from '../components/ResultOverlay';
 import SpeedChart from '../components/SpeedChart';
 import TypingArea from '../components/TypingArea';
+import {
+  HALF_CHARACTERS,
+  pickRandom,
+  type HalfCharacter,
+} from '../characters';
 import { navigate } from '../router';
 import { usePracticeStore } from '../state/practice-store';
 
@@ -32,16 +39,28 @@ export default function PracticePage(): ReactElement {
   const targetTitle = usePracticeStore((state) => state.targetTitle);
   const run = usePracticeStore((state) => state.run);
   const resultVisible = usePracticeStore((state) => state.resultVisible);
+  const companionVisible = usePracticeStore((state) => state.companionVisible);
   const toast = usePracticeStore((state) => state.toast);
   const toastNonce = usePracticeStore((state) => state.toastNonce);
 
   const restart = usePracticeStore((state) => state.restart);
+  const startLevel = usePracticeStore((state) => state.startLevel);
   const nextEndless = usePracticeStore((state) => state.nextEndless);
   const tick = usePracticeStore((state) => state.tick);
   const pause = usePracticeStore((state) => state.pause);
   const setStrict = usePracticeStore((state) => state.setStrict);
+  const toggleCompanion = usePracticeStore((state) => state.toggleCompanion);
   const recordLevelStars = usePracticeStore((state) => state.recordLevelStars);
   const dismissResult = usePracticeStore((state) => state.dismissResult);
+
+  const [practiceCompanion, setPracticeCompanion] = useState<HalfCharacter>(() =>
+    pickRandom(HALF_CHARACTERS),
+  );
+
+  // 每开一局随机换一个半身角色
+  useEffect(() => {
+    setPracticeCompanion((current) => pickRandom(HALF_CHARACTERS, current));
+  }, [sessionId]);
 
   const frameRef = useRef<HTMLDivElement>(null);
   const focusTyping = useCallback((): void => {
@@ -111,7 +130,7 @@ export default function PracticePage(): ReactElement {
         if (event.key === 'Escape') {
           event.preventDefault();
           store.dismissResult();
-          focusTyping();
+          navigate('/levels');
         }
         return;
       }
@@ -173,6 +192,16 @@ export default function PracticePage(): ReactElement {
     focusTyping();
   }, [setStrict, config.strict, focusTyping]);
 
+  const handleToggleCompanion = useCallback((): void => {
+    toggleCompanion();
+    focusTyping();
+  }, [toggleCompanion, focusTyping]);
+
+  const handleChangeCompanion = useCallback((): void => {
+    setPracticeCompanion((current) => pickRandom(HALF_CHARACTERS, current));
+    focusTyping();
+  }, [focusTyping]);
+
   const handleOpenSettings = useCallback((): void => {
     pause(performance.now(), 'manual');
     navigate('/settings');
@@ -180,18 +209,23 @@ export default function PracticePage(): ReactElement {
 
   const handleCloseResult = useCallback((): void => {
     dismissResult();
-    focusTyping();
-  }, [dismissResult, focusTyping]);
+    navigate('/levels');
+  }, [dismissResult]);
 
   const handleSecondary = useCallback((): void => {
     if (run.kind === 'level') {
+      if (run.level.id < LEVEL_COUNT) {
+        startLevel(run.level.id + 1);
+        focusTyping();
+        return;
+      }
       dismissResult();
       navigate('/levels');
       return;
     }
     nextEndless();
     focusTyping();
-  }, [run.kind, dismissResult, nextEndless, focusTyping]);
+  }, [run, startLevel, dismissResult, nextEndless, focusTyping]);
 
   const isLevel = run.kind === 'level';
 
@@ -226,8 +260,10 @@ export default function PracticePage(): ReactElement {
 
         <PracticeToolbar
           strict={config.strict}
+          companionVisible={companionVisible}
           onRestart={handleRestart}
           onToggleStrict={handleToggleStrict}
+          onToggleCompanion={handleToggleCompanion}
           onOpenSettings={handleOpenSettings}
         />
       </header>
@@ -272,6 +308,19 @@ export default function PracticePage(): ReactElement {
 
       <SpeedChart samples={engine.samples} />
 
+      {companionVisible ? (
+        <button
+          type="button"
+          className="practice-companion"
+          style={{ aspectRatio: practiceCompanion.aspect }}
+          onClick={handleChangeCompanion}
+          aria-label="换一个角色形象"
+          title="主人，讨厌~"
+        >
+          <CrossfadeImage src={practiceCompanion.src} alt="" />
+        </button>
+      ) : null}
+
       {createPortal(
         <div
           className={toast === null ? 'toast' : 'toast is-visible'}
@@ -288,7 +337,7 @@ export default function PracticePage(): ReactElement {
       <ResultOverlay
         visible={resultVisible}
         modeLabel={targetTitle}
-        secondaryLabel={isLevel ? '返回闯关页' : '换一组'}
+        secondaryLabel={isLevel ? (run.level.id < LEVEL_COUNT ? '下一关' : '返回闯关页') : '换一组'}
         metrics={metrics}
         rating={rating}
         onRestart={handleRestart}

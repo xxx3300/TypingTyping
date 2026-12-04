@@ -5,7 +5,7 @@ import type { SamplePoint } from '../../core/types';
 /**
  * 底部实时折线:手写 SVG,不引图表库。
  *
- * 横轴是「最近 30 秒」的滑动窗口,按 1 秒 1 点滚动。
+ * 横轴按本局已用时间自适应:短局用 5 秒到当前时长,长局才用最近 30 秒滑动窗口。
  * 暂停期间没有采样点,横轴用的是活动时间,所以折线不会出现空档。
  */
 
@@ -15,7 +15,8 @@ const PAD_LEFT = 42;
 const PAD_RIGHT = 12;
 const PAD_TOP = 14;
 const PAD_BOTTOM = 24;
-const WINDOW_SECONDS = 30;
+const MAX_WINDOW_SECONDS = 30;
+const MIN_WINDOW_SECONDS = 5;
 
 export interface SpeedChartProps {
   readonly samples: readonly SamplePoint[];
@@ -24,7 +25,11 @@ export interface SpeedChartProps {
 function SpeedChart({ samples }: SpeedChartProps): ReactElement {
   const latest = samples.length > 0 ? (samples[samples.length - 1]?.t ?? 0) : 0;
   const latestSeconds = latest / 1_000;
-  const startSeconds = Math.max(0, latestSeconds - WINDOW_SECONDS);
+  const spanSeconds = Math.min(
+    MAX_WINDOW_SECONDS,
+    Math.max(MIN_WINDOW_SECONDS, Math.ceil(latestSeconds)),
+  );
+  const startSeconds = Math.max(0, latestSeconds - spanSeconds);
 
   const visible = samples.filter((sample) => sample.t / 1_000 >= startSeconds);
   const peak = Math.max(10, ...visible.map((sample) => sample.speed));
@@ -34,7 +39,7 @@ function SpeedChart({ samples }: SpeedChartProps): ReactElement {
   const plotHeight = HEIGHT - PAD_TOP - PAD_BOTTOM;
 
   const points = visible.map((sample) => {
-    const x = PAD_LEFT + ((sample.t / 1_000 - startSeconds) / WINDOW_SECONDS) * plotWidth;
+    const x = PAD_LEFT + ((sample.t / 1_000 - startSeconds) / spanSeconds) * plotWidth;
     const y = PAD_TOP + (1 - sample.speed / maxSpeed) * plotHeight;
     return { x, y };
   });
@@ -137,7 +142,7 @@ function SpeedChart({ samples }: SpeedChartProps): ReactElement {
             className="chart__axis-label"
             textAnchor="end"
           >
-            {Math.round(startSeconds + WINDOW_SECONDS)}s
+            {Math.round(startSeconds + spanSeconds)}s
           </text>
         </svg>
       </div>

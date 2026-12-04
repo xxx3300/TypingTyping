@@ -73,6 +73,8 @@ interface PracticeStore {
   readonly targetTitle: string;
   readonly engine: EngineState;
   readonly resultVisible: boolean;
+  /** 打字页底部的半身角色是否显示;只存在于本次会话 */
+  readonly companionVisible: boolean;
   /** 本次会话内拿到的关卡星级,按 levelId 索引;不落盘 */
   readonly levelStars: Readonly<Record<number, StarRating>>;
   readonly toast: string | null;
@@ -89,6 +91,7 @@ interface PracticeStore {
   readonly pause: (now: number, reason: PauseReason) => void;
   readonly setStrict: (strict: boolean) => void;
   readonly recordLevelStars: (levelId: number, stars: StarRating) => void;
+  readonly toggleCompanion: () => void;
   readonly dismissResult: () => void;
   readonly showToast: (message: string) => void;
 }
@@ -122,6 +125,7 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
     targetTitle: initialSession.title,
     engine: initialSession.engine,
     resultVisible: false,
+    companionVisible: true,
     levelStars: {},
     toast: null,
     toastNonce: 0,
@@ -229,6 +233,10 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
           [levelId]: stars,
         },
       });
+    },
+
+    toggleCompanion: () => {
+      set({ companionVisible: !get().companionVisible });
     },
 
     dismissResult: () => {

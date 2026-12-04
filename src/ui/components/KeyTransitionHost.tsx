@@ -8,13 +8,13 @@ import { useKeyTransitionStore } from '../state/key-transition-store';
  * 中央出现一个带 T 的圆角按键,按下后放大铺满屏幕;
  * 铺满时切到打字页,遮罩淡出,打字内容从中心渐显。
  *
- * 总时长约 840ms:600ms 按键动画 + 240ms 遮罩淡出。
+ * 总时长约 1.2 秒:900ms 按键动画 + 300ms 遮罩淡出。
  * prefers-reduced-motion 下不做按键动画,直接切页(页面退化为渐显)。
  */
 
 const KEY_SIZE = 112;
-const EXPAND_MS = 600;
-const FADE_MS = 240;
+const EXPAND_MS = 900;
+const FADE_MS = 300;
 
 export default function KeyTransitionHost(): ReactElement | null {
   const request = useKeyTransitionStore((state) => state.request);

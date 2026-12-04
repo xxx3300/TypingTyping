@@ -59,6 +59,12 @@
   /* 字体 */
   --font-sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
   --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
+  /* 小玩偶气泡专用:圆润俏皮,不跟随正文的严肃字体 */
+  --font-playful: "YouYuan", "幼圆", "FZShuTi", "方正舒体", "Comic Sans MS", "Microsoft YaHei", sans-serif;
+
+  /* 小玩偶气泡:固定奶油纸色 + 墨色描边,像贴在深色界面上的漫画贴纸 */
+  --color-bubble-bg: #f7f2ff;
+  --color-bubble-ink: #2d2547;
 
   /* 动效 */
   --transition-fast: 120ms ease;
