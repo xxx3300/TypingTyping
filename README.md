@@ -4,6 +4,8 @@
 
 当前进度：**M1.1** —— 英文引擎、实时指标、虚拟滚动、临时结算、首页语言入口、20 个生成式关卡与无尽模式、按键转场。
 
+交接文档：[HANDOVER.md](HANDOVER.md)
+
 ## 技术栈
 
 - Vite + TypeScript（strict）
