@@ -1313,7 +1313,7 @@
 .result__cheer {
   position: absolute;
   right: 280px;
-  bottom: 180px;
+  bottom: 250px;
   z-index: 2;
   width: 270px;
   pointer-events: none;
