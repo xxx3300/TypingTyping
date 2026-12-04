@@ -19,7 +19,7 @@ const MASCOT_LINES = [
   '卡住的时候，先深呼吸，再继续。',
 ] as const;
 
-const BUBBLE_SHOW_MS = 7000;
+const BUBBLE_SHOW_MS = 60_000;
 const BUBBLE_OUT_MS = 320;
 const BUBBLE_HIDDEN_MS = 3600;
 
