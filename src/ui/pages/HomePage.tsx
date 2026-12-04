@@ -85,15 +85,35 @@ export default function HomePage(): ReactElement {
               aria-live="polite"
               key={bubbleIndex}
             >
-              <div className="home__bubble">{MASCOT_LINES[bubbleIndex]}</div>
-              <span
-                className="home__bubble-dot home__bubble-dot--mid"
-                aria-hidden="true"
-              />
-              <span
-                className="home__bubble-dot home__bubble-dot--small"
-                aria-hidden="true"
-              />
+              <div className="home__bubble">
+                <svg
+                  className="home__bubble-shape"
+                  viewBox="0 0 300 120"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path d="M 26 26 C 55 8, 108 6, 158 9 C 210 12, 278 18, 288 46 C 298 72, 282 98, 252 108 C 214 120, 148 116, 100 110 C 56 105, 22 92, 14 68 C 6 44, 12 34, 26 26 Z" />
+                </svg>
+                <p className="home__bubble-text">{MASCOT_LINES[bubbleIndex]}</p>
+              </div>
+              <svg className="home__bubble-tail" viewBox="0 0 90 80" aria-hidden="true">
+                <path
+                  className="home__bubble-tail-line"
+                  d="M 8 8 C 24 30, 40 38, 57 46"
+                />
+                <circle
+                  className="home__bubble-tail-ring home__bubble-tail-ring--mid"
+                  cx="50"
+                  cy="48"
+                  r="9"
+                />
+                <circle
+                  className="home__bubble-tail-ring home__bubble-tail-ring--small"
+                  cx="71"
+                  cy="64"
+                  r="5.5"
+                />
+              </svg>
             </div>
           )}
 
