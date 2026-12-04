@@ -1,0 +1,20 @@
+# pnpm 工作区配置。
+#
+# pnpm 11 把安装相关设置统一放在这个文件里(.npmrc 里的同名设置不生效)。
+#
+# nodeLinker: hoisted
+#   默认的隔离式布局靠 Windows 目录联结(junction)指到虚拟 store,
+#   本机这些联结的 realpath 解析不正常,vitest 会报 ERR_MODULE_NOT_FOUND。
+#   单包应用用扁平 node_modules 更稳,后面 Electron 打包也更省事。
+#
+# allowBuilds
+#   默认不跑依赖的 install 脚本。本机沙箱下 pnpm 执行生命周期脚本时
+#   无法 spawn 子进程(EPERM),因此显式关闭:
+#     - esbuild:平台二进制在 @esbuild/win32-x64 包里,不跑脚本也能用
+#     - electron:打包阶段单独处理(见 docs/PLAN.md M6)
+#   显式写 false 而不是省略,否则 pnpm 会以 ERR_PNPM_IGNORED_BUILDS 中止安装。
+nodeLinker: hoisted
+
+allowBuilds:
+  esbuild: false
+  electron: false

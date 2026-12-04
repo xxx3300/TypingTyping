@@ -1,0 +1,64 @@
+import type { ReactElement } from 'react';
+
+import { RestartIcon, SettingsIcon, StrictIcon } from './PracticeIcons';
+
+/**
+ * 打字界面右上角工具栏(§9.5)。
+ *
+ * M1.1 起只保留三个:重新开始 / 严格模式 / 设置。
+ * 图标按钮、中文提示;严格模式开启时图标高亮。
+ */
+export interface PracticeToolbarProps {
+  readonly strict: boolean;
+  readonly onRestart: () => void;
+  readonly onToggleStrict: () => void;
+  readonly onOpenSettings: () => void;
+}
+
+export default function PracticeToolbar({
+  strict,
+  onRestart,
+  onToggleStrict,
+  onOpenSettings,
+}: PracticeToolbarProps): ReactElement {
+  return (
+    <div className="toolbar" role="toolbar" aria-label="练习工具栏">
+      <button
+        type="button"
+        className="toolbar__button"
+        onClick={onRestart}
+        aria-label="重新开始"
+      >
+        <RestartIcon />
+        <span className="toolbar__tip" role="tooltip" aria-hidden="true">
+          重新开始
+        </span>
+      </button>
+
+      <button
+        type="button"
+        className={strict ? 'toolbar__button toolbar__button--on' : 'toolbar__button'}
+        onClick={onToggleStrict}
+        aria-label={strict ? '严格模式：开' : '严格模式：关'}
+        aria-pressed={strict}
+      >
+        <StrictIcon />
+        <span className="toolbar__tip" role="tooltip" aria-hidden="true">
+          {strict ? '严格模式：开' : '严格模式：关'}
+        </span>
+      </button>
+
+      <button
+        type="button"
+        className="toolbar__button"
+        onClick={onOpenSettings}
+        aria-label="设置"
+      >
+        <SettingsIcon />
+        <span className="toolbar__tip" role="tooltip" aria-hidden="true">
+          设置
+        </span>
+      </button>
+    </div>
+  );
+}

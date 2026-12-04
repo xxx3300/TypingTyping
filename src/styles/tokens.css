@@ -1,0 +1,101 @@
+/*
+ * 设计令牌。
+ *
+ * 所有颜色、圆角、间距、字体都从变量取;组件样式里不写死颜色。
+ * 主题切换只改 <html data-theme>,变量整体换一套,组件无需感知。
+ */
+
+:root {
+  color-scheme: light;
+
+  /* 底色与表面 */
+  --color-bg: #f6f5fb;
+  --color-bg-glow: radial-gradient(1100px 560px at 50% -12%, #e6ddff 0%, transparent 72%);
+  --color-surface: #ffffff;
+  --color-surface-2: #f1eefb;
+  --color-border: #e3dff1;
+  --color-border-strong: #cdc6ea;
+
+  /* 文字 */
+  --color-text: #1c1a2b;
+  --color-text-muted: #66627c;
+  --color-text-faint: #9691ad;
+
+  /* 强调色:彩色活泼,配渐变用于品牌与进度 */
+  --color-accent: #6c4cff;
+  --color-accent-strong: #5233e0;
+  --color-accent-soft: #efeaff;
+  --color-danger: #d93a38;
+  --color-danger-soft: #fdeaea;
+  --gradient-accent: linear-gradient(135deg, #6c4cff 0%, #ff5fa2 100%);
+
+  /* 打字字符状态。正文对比度都 ≥ 4.5:1(白底) */
+  --color-correct: #157f3d;
+  --color-wrong: #c02b2b;
+  --color-star: #b87900;
+  --color-on-accent: #ffffff;
+
+  /* 圆角 */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  /* 间距 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 56px;
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px rgb(28 26 43 / 6%);
+  --shadow-md: 0 14px 36px rgb(28 26 43 / 10%);
+
+  /* 字体 */
+  --font-sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "JetBrains Mono", Consolas, "Courier New", monospace;
+
+  /* 动效 */
+  --transition-fast: 120ms ease;
+  --transition-base: 220ms ease;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* 布局 */
+  --content-width: 880px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #12111d;
+  --color-bg-glow: radial-gradient(1100px 560px at 50% -12%, #2a1f52 0%, transparent 72%);
+  --color-surface: #1b1929;
+  --color-surface-2: #242135;
+  --color-border: #2f2b45;
+  --color-border-strong: #443e63;
+
+  --color-text: #ece9f8;
+  --color-text-muted: #a5a0bd;
+  --color-text-faint: #7d7896;
+
+  --color-accent: #8b78ff;
+  --color-accent-strong: #a794ff;
+  --color-accent-soft: #2a2350;
+  --color-danger: #ff7a78;
+  --color-danger-soft: #3a1f24;
+  --gradient-accent: linear-gradient(135deg, #7c5cff 0%, #ff6fae 100%);
+
+  /* 深色底上的字符状态:同样过 4.5:1 */
+  --color-correct: #5fd08a;
+  --color-wrong: #ff8a86;
+  --color-star: #f5c451;
+  --color-on-accent: #16121f;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 16px 40px rgb(0 0 0 / 45%);
+}

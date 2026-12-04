@@ -1,0 +1,252 @@
+/**
+ * 领域类型与常量。
+ *
+ * 本文件只放类型声明与「全集」常量,不含任何业务逻辑,
+ * 供 core / storage / ui 三层共同引用。引擎运行时行为在 engine.ts。
+ */
+
+/** 练习语言。英文走物理按键,中文走输入法上屏,指标口径不同 */
+export type Language = 'en' | 'zh';
+
+/** 练习模式 */
+export type PracticeMode = 'words' | 'time' | 'text';
+
+/**
+ * 目标文本中单个字符的状态。
+ *
+ * idle:   还没输入
+ * correct: 一次就输对
+ * wrong:   当前显示为错误(严格模式下光标不前进时,下一次输入会覆盖这里)
+ * fixed:   曾经打错,退格后改对了 —— 展示同 correct,但保留「按历史提交计准确率」的语义
+ */
+export type CharStatus = 'idle' | 'correct' | 'wrong' | 'fixed';
+
+/** 暂停原因。idle = 连续 10 秒无输入;manual = 离开练习页或切走窗口 */
+export type PauseReason = 'idle' | 'manual';
+
+/**
+ * 规范化后的输入事件。
+ *
+ * 硬约束:引擎只接收这个类型,不接收 DOM Event。
+ * 所有事件都带 `t`(毫秒,由调用方提供,可来自 performance.now),
+ * 保证引擎是纯函数、可在测试里完全控制时间。
+ */
+export type InputEvent =
+  | { readonly type: 'char'; readonly ch: string; readonly t: number }
+  | { readonly type: 'commit'; readonly text: string; readonly t: number }
+  | { readonly type: 'backspace'; readonly t: number }
+  | { readonly type: 'tick'; readonly t: number }
+  | { readonly type: 'pause'; readonly t: number; readonly reason: PauseReason }
+  | { readonly type: 'resume'; readonly t: number };
+
+/** 创建引擎时的配置 */
+export interface EngineOptions {
+  /** 限时模式的时长上限;words / text 模式传 null 或省略 */
+  readonly limitMs?: number | null;
+  /** 严格模式:打错后光标不前进 */
+  readonly strict?: boolean;
+}
+
+/**
+ * 一次按键或一次上屏的明细。
+ * `t` 是墙钟毫秒,`activeT` 是排除暂停后的输入时间,采样与速度都用后者。
+ */
+export interface Keystroke {
+  readonly t: number;
+  readonly activeT: number;
+  /** 目标文本(中文可能一次对应多个字) */
+  readonly expected: string;
+  /** 实际输入的内容 */
+  readonly actual: string;
+  readonly correct: boolean;
+}
+
+/**
+ * 每秒采样点。
+ * 速度口径:英文 WPM,中文 CPM,单位随 language 变化,由展示层负责标签。
+ */
+export interface SamplePoint {
+  /** 相对开始的输入时间(毫秒),已排除暂停 */
+  readonly t: number;
+  /** 该秒内的即时净速度(正确字符),用于折线与一致性 */
+  readonly speed: number;
+  /** 该秒内的即时原始速度(全部字符,含错误) */
+  readonly rawSpeed: number;
+  /** 截至该采样点的累计准确率 0-100 */
+  readonly accuracy: number;
+  /** 该秒内的字符按键数/秒(含错误,不含退格) */
+  readonly kps: number;
+  /** 截至该采样点的累计错误字符数 */
+  readonly errors: number;
+}
+
+/** 引擎状态。纯数据、可 JSON 序列化,便于单元测试与回放 */
+export interface EngineState {
+  readonly target: string;
+  /** 光标所在的目标字符下标(按 Unicode 码点计) */
+  readonly cursor: number;
+  readonly status: readonly CharStatus[];
+  /** 输入法尚未上屏的内容,只用于渲染,不计分(M3 用) */
+  readonly composing: string;
+  /** 第一个字符键按下的墙钟时间;未开始为 null */
+  readonly startedAt: number | null;
+  readonly endedAt: number | null;
+  /** 最近一次事件/心跳的墙钟时间,指标用它算实时用时 */
+  readonly now: number;
+  /** 限时模式上限;其他模式为 null */
+  readonly limitMs: number | null;
+  readonly strict: boolean;
+  readonly keystrokes: readonly Keystroke[];
+  /** 当前暂停的起点;未暂停为 null */
+  readonly pausedAt: number | null;
+  readonly pauseReason: PauseReason | null;
+  /** 已经结束的暂停总时长 */
+  readonly pausedMs: number;
+  /** 最近一次字符/退格输入时间,用于 10 秒空闲暂停 */
+  readonly lastActivityAt: number | null;
+  readonly samples: readonly SamplePoint[];
+  /** 已生成采样点的输入时间(毫秒) */
+  readonly lastSampleActiveMs: number;
+  /** 连续正确提交字符数,只用于连击展示 */
+  readonly consecutiveCorrect: number;
+}
+
+/** 一次练习的实时/结算指标 */
+export interface PracticeMetrics {
+  /** 有效输入时长(毫秒),已排除暂停 */
+  readonly durationMs: number;
+  /** 最终文本中的正确字符数(含改正后的) */
+  readonly correctChars: number;
+  /** 最终文本中已输入的字符数 */
+  readonly typedChars: number;
+  /** 历史总提交字符数(含被退格删掉的) */
+  readonly submittedChars: number;
+  /** 历史正确提交字符数 */
+  readonly correctSubmissions: number;
+  /** 历史错误提交字符数 */
+  readonly errors: number;
+  /** 净速度:英文 WPM,中文 CPM(中文口径在 M3 接入) */
+  readonly netWpm: number;
+  /** 原始速度:英文 WPM,中文 CPM */
+  readonly rawWpm: number;
+  /** 准确率 0-100;没有提交时按 100 处理 */
+  readonly accuracy: number;
+  /** 每秒击键,含错误、不含退格与修饰键 */
+  readonly kps: number;
+  /** 一致性 0-100;样本不足 10 秒为 null,展示成「—」 */
+  readonly consistency: number | null;
+}
+
+/** 星级 */
+export type StarRating = 1 | 2 | 3 | 4 | 5;
+
+/** 结算评级输入 */
+export interface RatingInput {
+  /** 净速度:英文 WPM,中文 CPM */
+  readonly speed: number;
+  /** 准确率 0-100 */
+  readonly accuracy: number;
+  readonly durationMs: number;
+  /** 闯关关卡序号(1 起);自由练习 / 专项 / 无尽为 null 或省略 */
+  readonly levelIndex?: number | null;
+  /** 严格度 0-1,最右端 1 = 标准。默认 1 */
+  readonly strictness?: number;
+}
+
+/** 结算评级结果 */
+export interface RatingResult {
+  /** 局太短时为 null */
+  readonly stars: StarRating | null;
+  readonly score: number | null;
+  readonly speedScore: number;
+  readonly accuracyScore: number;
+  /** 本局实际使用的速度满分线 */
+  readonly targetSpeed: number;
+  readonly tooShort: boolean;
+}
+
+/** 一次完整练习的存档记录(M2 起使用) */
+export interface Session {
+  readonly id: string;
+  readonly startedAt: number;
+  readonly mode: PracticeMode;
+  readonly language: Language;
+  readonly durationMs: number;
+  /** 目标文本字符数 */
+  readonly textLength: number;
+  readonly correctChars: number;
+  readonly incorrectChars: number;
+  /** 净速度:英文为 WPM,中文为「字/分」,按 language 区分口径 */
+  readonly wpm: number;
+  /** 原始速度:含错误的输入量 */
+  readonly rawWpm: number;
+  /** 准确率 0-100 */
+  readonly accuracy: number;
+  /** 一致性 0-100 */
+  readonly consistency: number;
+  /** 逐键错误次数。英文有效,中文退化为空对象 */
+  readonly errorsByKey: Readonly<Record<string, number>>;
+  /** 使用了哪份语料 */
+  readonly contentId?: string;
+}
+
+/** 单词模式可选词数。顺序即界面展示顺序 */
+export const WORD_COUNTS = [10, 25, 50] as const;
+
+/** 限时模式可选秒数。顺序即界面展示顺序 */
+export const DURATION_OPTIONS = [15, 30, 60, 120] as const;
+
+/** 单词数量类型 */
+export type WordCount = (typeof WORD_COUNTS)[number];
+
+/** 限时时长类型 */
+export type DurationSec = (typeof DURATION_OPTIONS)[number];
+
+/**
+ * 练习偏好。只存严格模式这类界面偏好,不是成绩。
+ * M1.1 起档位由首页/关卡决定,不再存 wordCount / durationSec。
+ */
+export interface PracticeConfig {
+  readonly strict: boolean;
+}
+
+/** 一关的静态定义。M1.1 用固定 seed 生成目标;正式关卡内容在 M6 */
+export interface LevelDefinition {
+  /** 关卡序号,从 1 开始 */
+  readonly id: number;
+  /** 这一关抽多少个英文词 */
+  readonly wordCount: number;
+  /** 固定随机种子,保证同一关每次打开是同一段文本 */
+  readonly seed: number;
+}
+
+/** 当前这一局从哪来 */
+export type PracticeRun =
+  | { readonly kind: 'level'; readonly level: LevelDefinition }
+  | { readonly kind: 'endless' };
+
+/** 语言全集。顺序即设置页展示顺序 */
+export const LANGUAGES = ['en', 'zh'] as const satisfies readonly Language[];
+
+/** 练习模式全集。顺序即设置页展示顺序 */
+export const PRACTICE_MODES = ['words', 'time', 'text'] as const satisfies readonly PracticeMode[];
+
+/** 判断是否为支持的语言,用于校验外部输入(如导入的 JSON) */
+export function isLanguage(value: string): value is Language {
+  return (LANGUAGES as readonly string[]).includes(value);
+}
+
+/** 判断是否为支持的练习模式,用于校验外部输入 */
+export function isPracticeMode(value: string): value is PracticeMode {
+  return (PRACTICE_MODES as readonly string[]).includes(value);
+}
+
+/** 判断是否是可选的词数 */
+export function isWordCount(value: unknown): value is WordCount {
+  return (WORD_COUNTS as readonly unknown[]).includes(value);
+}
+
+/** 判断是否是可选的限时时长 */
+export function isDurationSec(value: unknown): value is DurationSec {
+  return (DURATION_OPTIONS as readonly unknown[]).includes(value);
+}
