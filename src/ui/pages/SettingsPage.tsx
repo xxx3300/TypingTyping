@@ -17,13 +17,13 @@ import {
   exportAll,
   importAll,
 } from '../../storage/sessions';
-import BackHomeLink from '../components/BackHomeLink';
 import ConfirmDialog from '../components/ConfirmDialog';
 import FontSwitcher from '../components/FontSwitcher';
 import PageCompanion from '../components/PageCompanion';
+import { BackIcon } from '../components/PracticeIcons';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import { formatBackupStamp } from '../format';
-import { navigate } from '../router';
+import { goBack } from '../router';
 import { usePracticeStore } from '../state/practice-store';
 
 /**
@@ -49,8 +49,6 @@ type DialogState =
   | null;
 
 export default function SettingsPage(): ReactElement {
-  const hasStarted = usePracticeStore((state) => state.engine.startedAt !== null);
-
   const [count, setCount] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -215,18 +213,17 @@ export default function SettingsPage(): ReactElement {
   return (
     <section className="page page--companion">
       <div className="page__nav">
-        <BackHomeLink />
-        {hasStarted ? (
-          <button
-            type="button"
-            className="back-home"
-            onClick={() => {
-              navigate('/practice');
-            }}
-          >
-            返回练习
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className="back-home"
+          aria-label="返回上一页"
+          onClick={() => {
+            goBack('/');
+          }}
+        >
+          <BackIcon />
+          <span>返回</span>
+        </button>
       </div>
 
       <div className="page__head">

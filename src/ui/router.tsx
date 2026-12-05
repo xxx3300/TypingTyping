@@ -43,7 +43,22 @@ export function useRoute(): RoutePath {
   return route;
 }
 
+/** 打开当前页之前的页面;用于设置页“返回上一页”。直接输入 URL 打开时为 null */
+let previousRoute: RoutePath | null = null;
+
 /** 跳转到指定路由 */
 export function navigate(to: RoutePath): void {
+  const current = parseHash(window.location.hash);
+  if (current !== to) previousRoute = current;
   window.location.hash = to;
+}
+
+/**
+ * 回到打开当前页之前的界面。
+ * 直接用 URL 打开当前页(没有站内来源)时回首页。
+ */
+export function goBack(fallback: RoutePath = '/'): void {
+  const target = previousRoute ?? fallback;
+  previousRoute = null;
+  window.location.hash = target;
 }
