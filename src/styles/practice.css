@@ -673,6 +673,7 @@
   gap: 16px;
   min-height: 100px;
   padding: 18px 28px;
+  overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
   border-radius: 20px;
   background: linear-gradient(135deg, var(--color-accent-soft), var(--color-surface));
@@ -713,15 +714,22 @@
   padding-right: 120px;
 }
 
+/*
+ * 章体比卡片大，右/下伸出卡片；卡片 overflow:hidden 后只留下左上部分。
+ * 旋转与噪声位移让圆环像真盖上去的，不再用折线画锯齿。
+ */
 .newbie-stamp {
   position: absolute;
-  top: 50%;
-  right: 24px;
-  width: 76px;
-  height: 76px;
+  right: -28px;
+  bottom: -78px;
+  width: 200px;
+  height: 200px;
   color: var(--color-correct);
-  opacity: 0.82;
-  transform: translateY(-50%) rotate(-12deg);
+  opacity: 0.8;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  transform: rotate(-12deg);
+  transform-origin: center;
 }
 
 .level-card {

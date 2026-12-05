@@ -1,11 +1,14 @@
-import type { ReactElement } from 'react';
+import { useId, type ReactElement } from 'react';
 
 /**
- * 新手村完成章：手绘感的绿色对勾 + 抖动的圆环。
+ * 新手村完成章：仿真实印章。
  *
- * 圆环用折线拼出，边缘故意不光滑；整体由 CSS 倾斜一点，像盖上去的。
+ * 边缘用 SVG 噪声位移做轻微毛糙，不是锯齿折线；
+ * 章体故意做得比卡片大，由卡片 overflow 裁掉右侧和下方，只露出左上部分。
  */
 export default function NewbieStamp(): ReactElement {
+  const filterId = `stamp-rough-${useId().replace(/:/g, '')}`;
+
   return (
     <svg
       className="newbie-stamp"
@@ -13,22 +16,37 @@ export default function NewbieStamp(): ReactElement {
       role="img"
       aria-label="新手村已通过"
     >
-      <path
-        d="M50 5 L58 7 L64 4 L71 9 L78 10 L81 17 L88 21 L86 29 L92 36 L87 43 L91 51 L85 58 L86 66 L79 70 L77 78 L69 80 L63 87 L55 85 L49 92 L42 86 L34 89 L28 82 L20 80 L17 73 L10 68 L13 60 L6 53 L10 46 L6 38 L12 32 L10 24 L17 19 L23 13 L31 14 L37 8 Z"
+      <defs>
+        <filter id={filterId} x="-12%" y="-12%" width="124%" height="124%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.06"
+            numOctaves="2"
+            seed="11"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="3.2"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+          <feGaussianBlur stdDeviation="0.08" />
+        </filter>
+      </defs>
+
+      <g
+        filter={`url(#${filterId})`}
         fill="none"
         stroke="currentColor"
-        strokeWidth="4"
-        strokeLinejoin="round"
         strokeLinecap="round"
-      />
-      <path
-        d="M31 51 L44 65 L70 36"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="5"
         strokeLinejoin="round"
-        strokeLinecap="round"
-      />
+      >
+        <circle cx="50" cy="50" r="41" strokeWidth="3.1" />
+        <circle cx="50" cy="50" r="33" strokeWidth="1.1" opacity="0.55" />
+        <path d="M30 40 L44 54 L72 26" strokeWidth="5.4" />
+      </g>
     </svg>
   );
 }
