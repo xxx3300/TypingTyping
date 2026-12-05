@@ -87,7 +87,7 @@
   /* 压在卡片上方,否则整张卡会把角色挡住;图片本身不吃点击 */
   z-index: 3;
   width: auto;
-  height: clamp(320px, 48vh, 520px);
+  height: clamp(360px, 52vh, 560px);
   padding: 0;
   border: 0;
   background: transparent;
