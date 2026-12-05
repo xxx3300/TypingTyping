@@ -792,7 +792,8 @@
   flex-direction: column;
   gap: 8px;
   width: min(1560px, 98vw);
-  min-height: 100vh;
+  /* body zoom 0.85 时 100vh 只有视口高度的 85%，补回去让角色贴到物理底边 */
+  min-height: 117.647vh;
   margin: 0 auto;
   padding: 20px 64px 32px;
   animation: practice-reveal 520ms var(--ease-out) both;
@@ -802,8 +803,7 @@
 .practice-companion {
   position: absolute;
   right: 0;
-  /* body zoom 0.85 后 100vh 比视口少约 1vh，往下补一点让角色紧贴底边 */
-  bottom: calc(-1vh - 1px);
+  bottom: 0;
   left: auto;
   z-index: 0;
   width: auto;

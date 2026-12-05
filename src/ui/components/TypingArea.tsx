@@ -254,9 +254,12 @@ function TypingArea({
     const measure = (): void => {
       const span = measureRef.current;
       if (!span) return;
-      const width = span.getBoundingClientRect().width / 10;
+      // 用布局宽度而不是 getBoundingClientRect：body 有 zoom 时后者会被缩放，
+      // 和未缩放的 clientWidth 混用会把每行字数算多，导致右侧字符被裁掉。
+      const width = span.offsetWidth / 10;
       if (width <= 0) return;
-      const count = Math.floor(viewport.clientWidth / width);
+      // 留 8px 余量，避免最后一个字符贴着裁切边
+      const count = Math.floor((viewport.clientWidth - 8) / width);
       // 中文单字宽度约是英文的两倍,最小行字数要跟着放低,否则会横向溢出
       const minChars = language === 'zh' ? 12 : MIN_CHARS_PER_LINE;
       setCharsPerLine(Math.min(MAX_CHARS_PER_LINE, Math.max(minChars, count)));
