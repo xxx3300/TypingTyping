@@ -1955,3 +1955,16 @@
     transform: none;
   }
 }
+
+/*
+ * 汉字图标统一用行书:
+ * 首页「中」、关卡页「新手」、专项练习「练」。
+ * 只影响这三个图标,不影响正文与标题。
+ */
+.language-card--zh .language-card__code,
+.newbie-card__symbol,
+.custom-card--drill .custom-card__symbol {
+  font-family: var(--font-zh-xing);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}

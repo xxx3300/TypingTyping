@@ -10,6 +10,7 @@
   - 自定义文本多篇管理：`src/storage/custom-text.ts` 重写，Dexie v3 新增 `customTexts` 表；备份 `SCHEMA_VERSION` 升到 3（v2 兼容透传）；`CustomTextPage` 支持上传 / 粘贴 / 切换 / 删除 / 超长提示；旧单篇 localStorage 自动迁移。
   - 专项练习：`src/core/drills.ts`（分组与打反检测）、`src/content/drills.ts`（18 组 × 10 篇，4 句拼成）、`src/ui/pages/DrillsPage.tsx`、路由 `/drills`、关卡页入口、`drills.css`。
 - 闯关长度调整：英文每关统一 50 词；中文 1–5 关 70 字、6–12 关 30 词、13–20 关从短文截约 70 字，全部落在 50–100 字。
+- 汉字图标统一为行书：首页「中」、关卡页「新手」「练」三个图标固定 `--font-zh-xing`，不随设置页中文字体切换。
   - 打反检测：`PracticeConfig.detectReversal`（默认开，随备份）、设置页开关、结算层建议条与一键进入专项。
   - Session 新增 `runKind='drill'` 与 `drillId`；结果页 / 历史 / PB / 统计适配；PB 按语言分别读当前文本 id。
   - `vite.config.ts` 忽略编辑器 `.tmpdir`，避免 Windows 下 Vite watcher EBUSY。
@@ -85,6 +86,7 @@
 - 英文专项 5 组 × 10 篇（含 `o / i / u` 单字母组）；中文专项 13 组 × 10 篇。
 - 英文 `o / i / u` 第 1 篇实测 35 词；中文专项每篇约 4 句 45–70 字。
 - 英文第 1 关目标 50 词；中文第 1 关 70 字、第 6 关 63 字、第 13 关 79 字，均在 50–100 字区间。
+- 首页「中」、关卡页「新手」「练」均已按行书渲染（截图 `.tmp-shots/m5c-home-zh-icon.png`、`.tmp-shots/m5c-level-icons.png`）。
 - 中文 j/q/x 第 1 篇：标题「j / q / x 专项」；开启拼音模式后拼音显示在汉字上方；键入 `jiejiezaijieshangmaixie,shunbianqujixin.` → 296 字/分、100% 准确、0 错误。
 - 自定义文本「the thin thread」故意把 3 个 th 打成 ht → 结算出现「可能是 th / ht 打反（3 次）…」+「去练 th / ht」；点击后进入 th/ht 专项第一篇，标题与正文正确。
 - 设置关闭打反检测 → 同样输入不再出现建议条；刷新后开关仍为关；再打开恢复。
@@ -131,7 +133,7 @@
 | `src/ui/components/ResultOverlay.tsx` | 结算建议条 |
 | `src/ui/format.ts` | 专项历史抬头 |
 | `src/ui/router.tsx` / `App.tsx` | 新增 `/drills` |
-| `src/styles/drills.css` / `custom.css` / `app.css` / `practice.css` | 专项页、文本列表、开关、建议条 |
+| `src/styles/drills.css` / `custom.css` / `app.css` / `practice.css` | 专项页、文本列表、开关、建议条、汉字图标行书 |
 | `vite.config.ts` | 忽略 `**/*.tmpdir/**`，避免 watcher EBUSY |
 
 ## 6. 必须保持的规则
