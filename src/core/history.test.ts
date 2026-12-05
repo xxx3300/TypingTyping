@@ -45,11 +45,24 @@ describe('sessionBucketKey', () => {
     expect(sessionBucketKey(makeSession({ language: 'zh', levelId: 3 }))).toBe('level:zh:3');
   });
 
-  it('无尽按语言分桶', () => {
+  it('无尽按语言分桶（旧记录）', () => {
     expect(sessionBucketKey(makeSession({ runKind: 'endless' }))).toBe('endless:en');
     expect(sessionBucketKey(makeSession({ language: 'zh', runKind: 'endless' }))).toBe(
       'endless:zh',
     );
+  });
+
+  it('自定义文本按语言 + 当前文本标识分桶', () => {
+    expect(
+      sessionBucketKey(
+        makeSession({ runKind: 'custom', contentId: 'en-abc' }),
+      ),
+    ).toBe('custom:en:en-abc');
+    expect(
+      sessionBucketKey(
+        makeSession({ language: 'zh', runKind: 'custom', contentId: 'zh-def' }),
+      ),
+    ).toBe('custom:zh:zh-def');
   });
 });
 

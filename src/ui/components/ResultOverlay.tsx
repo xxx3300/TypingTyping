@@ -39,6 +39,8 @@ export interface ResultOverlayProps {
   readonly rating: RatingResult;
   /** 速度口径:英文「净 WPM」,中文「字/分」 */
   readonly speedLabel?: string;
+  /** 左上角返回键的提示文案 */
+  readonly closeLabel?: string;
   readonly onRestart: () => void;
   readonly onNext: () => void;
   readonly onClose: () => void;
@@ -51,6 +53,7 @@ export default function ResultOverlay({
   metrics,
   rating,
   speedLabel = '净 WPM',
+  closeLabel = '返回闯关页',
   onRestart,
   onNext,
   onClose,
@@ -137,7 +140,7 @@ export default function ResultOverlay({
           aria-modal="true"
           aria-labelledby="result-title"
         >
-        <BackButton label="返回闯关页" className="result__close" onClick={onClose} />
+        <BackButton label={closeLabel} className="result__close" onClick={onClose} />
 
         <div className="result__main">
           <header className="result__head">

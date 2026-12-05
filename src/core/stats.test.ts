@@ -247,6 +247,20 @@ describe('buildPersonalBestBoards', () => {
     makeSession({ id: 'en-l2', language: 'en', levelId: 2, wpm: 50 }),
     makeSession({ id: 'en-endless', language: 'en', runKind: 'endless', wpm: 80 }),
     makeSession({
+      id: 'en-custom',
+      language: 'en',
+      runKind: 'custom',
+      wpm: 85,
+      contentId: 'en-current',
+    }),
+    makeSession({
+      id: 'zh-custom',
+      language: 'zh',
+      runKind: 'custom',
+      wpm: 45,
+      contentId: 'zh-current',
+    }),
+    makeSession({
       id: 'en-short',
       language: 'en',
       levelId: 1,
@@ -259,35 +273,54 @@ describe('buildPersonalBestBoards', () => {
     makeSession({ id: 'zh-short', language: 'zh', wpm: 400, stars: null, score: null }),
   ];
 
-  it('中英分开,各语言内部的关卡与无尽也分开', () => {
-    const [en, zh] = buildPersonalBestBoards(sessions);
+  it('中英分开,当前文本与关卡也分开', () => {
+    const [en, zh] = buildPersonalBestBoards(sessions, 'en-current');
 
     expect(en?.language).toBe('en');
-    expect(en?.ratedSessions).toBe(4);
-    expect(en?.endless?.bestWpm).toBe(80);
+    expect(en?.ratedSessions).toBe(5);
+    expect(en?.custom?.bestWpm).toBe(85);
     expect(en?.levels.map((level) => level.levelId)).toEqual([1, 2]);
     expect(en?.levels[0]?.best.bestWpm).toBe(70);
     expect(en?.levels[1]?.best.bestWpm).toBe(50);
 
     expect(zh?.language).toBe('zh');
-    expect(zh?.ratedSessions).toBe(2);
-    expect(zh?.endless?.bestWpm).toBe(40);
+    expect(zh?.ratedSessions).toBe(3);
+    // 当前文本是英文，中文卡不混用英文文本的 PB
+    expect(zh?.custom).toBeNull();
     expect(zh?.levels).toEqual([
       { levelId: 1, best: expect.objectContaining({ bestWpm: 90 }) },
     ]);
   });
 
+  it('文本更新后内容标识变化,当前文本 PB 清零', () => {
+    const [en] = buildPersonalBestBoards(sessions, 'en-new-text');
+
+    expect(en?.custom).toBeNull();
+  });
+
   it('局太短的记录不进 PB', () => {
-    const [en] = buildPersonalBestBoards(sessions);
+    const [en] = buildPersonalBestBoards(sessions, 'en-current');
 
     expect(en?.levels[0]?.best.bestWpm).toBe(70);
-    expect(en?.endless?.bestWpm).toBe(80);
+    expect(en?.custom?.bestWpm).toBe(85);
   });
 
   it('没有记录的语言返回空榜', () => {
     const [en, zh] = buildPersonalBestBoards([]);
 
-    expect(en).toEqual({ language: 'en', ratedSessions: 0, endless: null, levels: [] });
-    expect(zh).toEqual({ language: 'zh', ratedSessions: 0, endless: null, levels: [] });
+    expect(en).toEqual({
+      language: 'en',
+      ratedSessions: 0,
+      custom: null,
+      endless: null,
+      levels: [],
+    });
+    expect(zh).toEqual({
+      language: 'zh',
+      ratedSessions: 0,
+      custom: null,
+      endless: null,
+      levels: [],
+    });
   });
 });

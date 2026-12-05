@@ -69,10 +69,13 @@ export interface LevelPersonalBest {
   readonly best: PersonalBest;
 }
 
-/** 一种语言的 PB 榜:闯关按关卡分桶,无尽单独一个桶 */
+/** 一种语言的 PB 榜:闯关按关卡分桶,自定义文本按当前文本标识分桶 */
 export interface LanguagePersonalBestBoard {
   readonly language: Language;
   readonly ratedSessions: number;
+  /** 当前自定义文本的 PB;没有当前文本时为 null */
+  readonly custom: PersonalBest | null;
+  /** 旧无尽记录,只做历史兼容;界面不再展示 */
   readonly endless: PersonalBest | null;
   readonly levels: readonly LevelPersonalBest[];
 }
@@ -282,16 +285,27 @@ export function summarizePractice(sessions: readonly Session[]): PracticeSummary
 /**
  * 中英分开的 PB 榜。
  *
- * 桶完全沿用 M2:`level:<语言>:<关卡>` 与 `endless:<语言>`,
- * 同一关的不同局互相比,不同关 / 不同语言不混排。
+ * 关卡按 `level:<语言>:<关卡>` 分桶；当前文本按内容标识分桶，
+ * 文本一变标识就变，旧文本的局不会计入。不同语言不混排。
  */
 export function buildPersonalBestBoards(
   sessions: readonly Session[],
+  currentCustomId: string | null = null,
 ): readonly LanguagePersonalBestBoard[] {
   return LANGUAGES.map((language) => {
     const rated = sessions.filter(
       (session) => session.language === language && countsForPersonalBest(session),
     );
+
+    const custom =
+      currentCustomId === null
+        ? null
+        : summarizePersonalBest(
+            rated.filter(
+              (session) =>
+                session.runKind === 'custom' && session.contentId === currentCustomId,
+            ),
+          );
 
     const endless = summarizePersonalBest(
       rated.filter((session) => session.runKind === 'endless'),
@@ -316,6 +330,7 @@ export function buildPersonalBestBoards(
     return {
       language,
       ratedSessions: rated.length,
+      custom,
       endless,
       levels,
     };

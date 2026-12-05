@@ -33,6 +33,8 @@ body {
   background-repeat: no-repeat;
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
+  /* 浏览器里整体缩小一档；桌面应用里同样生效，避免元素过大 */
+  zoom: 0.85;
   /* 主题切换时颜色平滑过渡,避免闪白 */
   transition: background-color var(--transition-base), color var(--transition-base);
 }

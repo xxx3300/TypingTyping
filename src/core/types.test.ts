@@ -25,7 +25,7 @@ describe('LANGUAGES', () => {
 
 describe('RUN_KINDS', () => {
   it('M1.1 起只有关卡与无尽', () => {
-    expect(RUN_KINDS).toEqual(['level', 'endless']);
+    expect(RUN_KINDS).toEqual(['level', 'custom', 'endless']);
   });
 
   it('isRunKind 只接受全集内的值', () => {

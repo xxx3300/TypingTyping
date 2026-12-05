@@ -57,7 +57,6 @@ export default function PracticePage(): ReactElement {
 
   const restart = usePracticeStore((state) => state.restart);
   const startLevel = usePracticeStore((state) => state.startLevel);
-  const nextEndless = usePracticeStore((state) => state.nextEndless);
   const tick = usePracticeStore((state) => state.tick);
   const pause = usePracticeStore((state) => state.pause);
   const setStrict = usePracticeStore((state) => state.setStrict);
@@ -299,8 +298,8 @@ export default function PracticePage(): ReactElement {
 
   const handleCloseResult = useCallback((): void => {
     dismissResult();
-    navigate('/levels');
-  }, [dismissResult]);
+    navigate(run.kind === 'custom' ? '/custom' : '/levels');
+  }, [dismissResult, run.kind]);
 
   const handleSecondary = useCallback((): void => {
     if (run.kind === 'level') {
@@ -313,9 +312,11 @@ export default function PracticePage(): ReactElement {
       navigate('/levels');
       return;
     }
-    nextEndless();
-    focusTyping();
-  }, [run, startLevel, dismissResult, nextEndless, focusTyping]);
+
+    // 自定义文本没有「下一组」,主按钮重开同一篇,次按钮回文本页
+    dismissResult();
+    navigate('/custom');
+  }, [run, startLevel, dismissResult]);
 
   const handleSwitchMode = useCallback(
     (mode: 'hanzi' | 'pinyin'): void => {
@@ -350,7 +351,9 @@ export default function PracticePage(): ReactElement {
           />
 
           <div className="practice-top__heading">
-            <span className="practice-top__eyebrow">{isLevel ? '闯关模式' : '自由练习'}</span>
+            <span className="practice-top__eyebrow">
+              {isLevel ? '闯关模式' : run.kind === 'custom' ? '自定义' : '自由练习'}
+            </span>
             <span className="practice-top__title">{targetTitle}</span>
           </div>
 
@@ -365,12 +368,12 @@ export default function PracticePage(): ReactElement {
         <PracticeToolbar
           strict={config.strict}
           companionVisible={companionVisible}
-          pinyinMode={language === 'zh' ? zhMode : undefined}
+          pinyinMode={language === 'zh' && zh !== null ? zhMode : undefined}
           onRestart={handleRestart}
           onToggleStrict={handleToggleStrict}
           onToggleCompanion={handleToggleCompanion}
           onOpenSettings={handleOpenSettings}
-          onTogglePinyin={language === 'zh' ? handleTogglePinyin : undefined}
+          onTogglePinyin={language === 'zh' && zh !== null ? handleTogglePinyin : undefined}
         />
       </header>
 
@@ -462,10 +465,17 @@ export default function PracticePage(): ReactElement {
       <ResultOverlay
         visible={resultVisible}
         modeLabel={targetTitle}
-        secondaryLabel={isLevel ? (run.level.id < LEVEL_COUNT ? '下一关' : '返回闯关页') : '换一组'}
+        secondaryLabel={
+          isLevel
+            ? run.level.id < LEVEL_COUNT
+              ? '下一关'
+              : '返回闯关页'
+            : '完成'
+        }
         metrics={metrics}
         rating={rating}
         speedLabel={speedLabel}
+        closeLabel={run.kind === 'custom' ? '返回自定义文本' : '返回闯关页'}
         onRestart={handleRestart}
         onNext={handleSecondary}
         onClose={handleCloseResult}

@@ -127,6 +127,16 @@ function spansByChar(owner: readonly number[], charCount: number): { start: numb
 }
 
 /**
+ * 无注音中文文本的计字单元:每个汉字算一个字,标点 / 空格不计。
+ * 自定义文本没有预注音，中文只走汉字模式，用它保持中文指标口径。
+ */
+export function buildHanziUnits(text: string): ZhUnit[] {
+  return splitChars(text).flatMap((ch, index) =>
+    isHanChar(ch) ? [{ charIndex: index, start: index, end: index + 1 }] : [],
+  );
+}
+
+/**
  * 生成某种模式下的引擎目标。
  *
  * 汉字模式:目标 = 原文,每个汉字一个单元。

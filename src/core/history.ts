@@ -28,11 +28,15 @@ export interface PersonalBest {
 
 /** 分桶键。同一个键的局互相比较 */
 export function sessionBucketKey(
-  session: Pick<Session, 'language' | 'runKind' | 'levelId'>,
+  session: Pick<Session, 'language' | 'runKind' | 'levelId' | 'contentId'>,
 ): string {
-  return session.runKind === 'level'
-    ? `level:${session.language}:${session.levelId ?? 0}`
-    : `endless:${session.language}`;
+  if (session.runKind === 'level') {
+    return `level:${session.language}:${session.levelId ?? 0}`;
+  }
+  if (session.runKind === 'custom') {
+    return `custom:${session.language}:${session.contentId ?? 'unknown'}`;
+  }
+  return `endless:${session.language}`;
 }
 
 /** 是否参与 PB:必须有评级(局太短不算) */

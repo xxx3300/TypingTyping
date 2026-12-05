@@ -8,7 +8,15 @@ import { useEffect, useState } from 'react';
  */
 
 /** 全部路由 */
-export const ROUTES = ['/', '/levels', '/practice', '/result', '/stats', '/settings'] as const;
+export const ROUTES = [
+  '/',
+  '/levels',
+  '/custom',
+  '/practice',
+  '/result',
+  '/stats',
+  '/settings',
+] as const;
 
 export type RoutePath = (typeof ROUTES)[number];
 

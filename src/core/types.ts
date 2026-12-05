@@ -8,8 +8,13 @@
 /** 练习语言。英文走物理按键,中文走输入法上屏,指标口径不同 */
 export type Language = 'en' | 'zh';
 
-/** 一局从哪来:M1.1 起只有闯关与无尽 */
-export type RunKind = 'level' | 'endless';
+/**
+ * 一局从哪来。
+ *
+ * level：闯关；custom：自定义文本（2026-12-05 起替代无尽）；
+ * endless：旧无尽记录，只用于历史兼容，不再产生新记录。
+ */
+export type RunKind = 'level' | 'custom' | 'endless';
 
 /**
  * 中文判分模式(§7.2)。
@@ -252,7 +257,7 @@ export interface Session {
 export const LANGUAGES = ['en', 'zh'] as const satisfies readonly Language[];
 
 /** 来源全集。顺序即界面展示顺序 */
-export const RUN_KINDS = ['level', 'endless'] as const satisfies readonly RunKind[];
+export const RUN_KINDS = ['level', 'custom', 'endless'] as const satisfies readonly RunKind[];
 
 /** 星级全集 */
 export const STAR_RATINGS = [1, 2, 3, 4, 5] as const satisfies readonly StarRating[];
@@ -354,7 +359,13 @@ export interface LevelDefinition {
   readonly textIds?: readonly string[];
 }
 
-/** 当前这一局从哪来 */
+/** 当前这一局从哪来。旧无尽记录只在 Session 历史里保留，不再生成新局 */
 export type PracticeRun =
   | { readonly kind: 'level'; readonly level: LevelDefinition }
-  | { readonly kind: 'endless'; readonly language: Language };
+  | {
+      readonly kind: 'custom';
+      readonly language: Language;
+      readonly text: string;
+      /** 当前文本标识；PB 只统计同一标识的局 */
+      readonly contentId: string;
+    };

@@ -7,6 +7,7 @@ import {
   summarizePractice,
 } from '../../core/stats';
 import type { Session } from '../../core/types';
+import { readCustomText } from '../../storage/custom-text';
 import { listSessions } from '../../storage/sessions';
 import BackHomeLink from '../components/BackHomeLink';
 import PageCompanion from '../components/PageCompanion';
@@ -86,7 +87,8 @@ export default function StatsPage(): ReactElement {
   const enTrend = buildDailyStats(rows, range, now, 'en');
   const zhTrend = buildDailyStats(rows, range, now, 'zh');
   const heatDays = buildDailyStats(rows, HEATMAP_DAYS, now);
-  const boards = buildPersonalBestBoards(rows);
+  const currentCustom = readCustomText();
+  const boards = buildPersonalBestBoards(rows, currentCustom?.id ?? null);
 
   return (
     <section className="page stats-page page--companion">

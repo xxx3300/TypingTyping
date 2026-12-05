@@ -1,10 +1,6 @@
 import { create } from 'zustand';
 
-import {
-  buildChineseEndlessSource,
-  buildChineseLevelSource,
-  EN_ALL_WORDS,
-} from '../../content';
+import { buildChineseLevelSource, EN_ALL_WORDS } from '../../content';
 import {
   activeElapsedMs,
   applyEvent,
@@ -12,12 +8,13 @@ import {
   isRunning,
   setStrict as withStrict,
 } from '../../core/engine';
-import { buildEndlessTarget, buildLevelTarget, getLevel } from '../../core/levels';
+import { buildLevelTarget, getLevel } from '../../core/levels';
 import { computeMetrics } from '../../core/metrics';
 import { computeRating } from '../../core/rating';
 import { buildSession } from '../../core/session';
 import {
   annotateChinese,
+  buildHanziUnits,
   buildZhTarget,
   convertZhEngine,
   isChinesePunctuationEquivalent,
@@ -46,7 +43,7 @@ import { saveSession } from '../../storage/sessions';
 /**
  * 练习状态。
  *
- * M1.1 起一局的来源是「关卡」或「无尽」;M3 增加中文:同一份原文在
+ * 一局的来源是「关卡」或「自定义文本」;M3 增加中文:同一份原文在
  * 汉字模式(输入法上屏)与拼音模式(英文键盘逐字母)下对应不同的引擎目标,
  * 两者都保留在 store 里,随时可切且不重置本局。
  * 状态留在 Zustand 里:去设置页会卸载 PracticePage,回来这一局不丢。
@@ -76,12 +73,12 @@ const IME_NOTICE_TEXT: Readonly<Record<ImeNotice['kind'], string>> = {
   'need-english': '检测到输入法仍在中文状态，已暂停计时；请切换到英文键盘（Win + 空格）',
 };
 
-/** 一局的语言:关卡自身带语言,无尽单独记 */
+/** 一局的语言:关卡自身带语言,自定义文本单独记 */
 function runLanguage(run: PracticeRun): Language {
   return run.kind === 'level' ? run.level.language : run.language;
 }
 
-/** 按关卡 / 无尽生成一局 */
+/** 按关卡 / 自定义文本生成一局 */
 function createRun(run: PracticeRun, config: PracticeConfig, zhMode: ZhMode): BuiltRun {
   let target: string;
   let displayTarget: string;
@@ -104,17 +101,12 @@ function createRun(run: PracticeRun, config: PracticeConfig, zhMode: ZhMode): Bu
       displayTarget = target;
     }
   } else {
-    title = '无尽模式';
+    // 自定义文本没有预注音：中文只按汉字计字，标点 / 空格不计
+    title = '自定义文本';
+    target = run.text;
+    displayTarget = run.text;
     if (run.language === 'zh') {
-      const source = buildChineseEndlessSource();
-      zh = annotateChinese(source.text, source.pinyin);
-      built = buildZhTarget(zh, zhMode);
-      target = built.target;
-      displayTarget = zh.text;
-      units = built.units;
-    } else {
-      target = buildEndlessTarget(EN_ALL_WORDS, Math.random);
-      displayTarget = target;
+      units = buildHanziUnits(run.text);
     }
   }
 
@@ -168,11 +160,10 @@ interface PracticeStore {
   readonly setLanguage: (language: Language) => void;
   readonly setZhMode: (mode: ZhMode) => void;
   readonly startLevel: (levelId: number) => void;
-  readonly startEndless: () => void;
+  /** 用当前自定义文本开一局；contentId 用于当前文本 PB */
+  readonly startCustom: (text: string, contentId: string) => void;
   /** 重开当前文本(同一段),Tab 与工具栏都用它 */
   readonly restart: (now: number) => void;
-  /** 无尽模式换一组新文本 */
-  readonly nextEndless: () => void;
   readonly dispatch: (event: InputEvent) => void;
   readonly tick: (now: number) => void;
   readonly pause: (now: number, reason: PauseReason) => void;
@@ -363,10 +354,14 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
       replaceRun(createRun({ kind: 'level', level }, state.config, state.zhMode));
     },
 
-    startEndless: () => {
+    startCustom: (text, contentId) => {
       const state = get();
       replaceRun(
-        createRun({ kind: 'endless', language: state.language }, state.config, state.zhMode),
+        createRun(
+          { kind: 'custom', language: state.language, text, contentId },
+          state.config,
+          state.zhMode,
+        ),
       );
     },
 
@@ -394,12 +389,6 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
 
       // §9.5:本局超过 5 秒才提示,免得高频操作一直闪
       if (duration > 5_000) get().showToast('已重新开始');
-    },
-
-    nextEndless: () => {
-      const state = get();
-      if (state.run.kind !== 'endless') return;
-      replaceRun(createRun(state.run, state.config, state.zhMode));
     },
 
     dispatch: (event) => {

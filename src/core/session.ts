@@ -73,6 +73,7 @@ export function buildSession(input: BuildSessionInput): Session {
 
   return {
     ...base,
-    runKind: 'endless',
+    runKind: 'custom',
+    contentId: run.contentId,
   };
 }

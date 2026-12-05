@@ -5,8 +5,8 @@ import type { LanguagePersonalBestBoard, LevelPersonalBest } from '../../core/st
 /**
  * 一种语言的 PB 榜。
  *
- * 分桶沿用 M2:无尽模式一个桶,闯关每关一个桶。
- * 页面只展示无尽 + 最快的那一关,不逐关铺开;中英分别渲染两张卡片。
+ * 分桶沿用 M2:当前自定义文本一个桶,闯关每关一个桶。
+ * 页面只展示当前文本 + 最快的那一关,不逐关铺开;中英分别渲染两张卡片。
  */
 
 function starsText(stars: number | null): string {
@@ -44,25 +44,25 @@ export default function PersonalBestBoard({
         </div>
       ) : (
         <>
-          {board.endless === null ? (
-            <p className="pb-board__empty">无尽模式暂无 PB</p>
+          {board.custom === null ? (
+            <p className="pb-board__empty">当前文本暂无 PB</p>
           ) : (
             <div
               className="pb-feature"
-              data-testid={`pb-${board.language}-endless`}
-              title={`${board.endless.sessions} 局`}
+              data-testid={`pb-${board.language}-custom`}
+              title={`${board.custom.sessions} 局`}
             >
               <div className="pb-feature__main">
-                <span className="pb-feature__label">无尽模式</span>
+                <span className="pb-feature__label">当前文本</span>
                 <span className="pb-feature__speed">
-                  {Math.round(board.endless.bestWpm)}
+                  {Math.round(board.custom.bestWpm)}
                   <small>{unit}</small>
                 </span>
               </div>
               <div className="pb-feature__meta">
-                <span>准确率 {Math.round(board.endless.bestAccuracy)}%</span>
-                <span>{starsText(board.endless.bestStars)}</span>
-                <span>KPS {board.endless.bestKps.toFixed(1)}</span>
+                <span>准确率 {Math.round(board.custom.bestAccuracy)}%</span>
+                <span>{starsText(board.custom.bestStars)}</span>
+                <span>KPS {board.custom.bestKps.toFixed(1)}</span>
               </div>
             </div>
           )}

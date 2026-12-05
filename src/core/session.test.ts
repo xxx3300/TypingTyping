@@ -55,7 +55,7 @@ describe('buildSession', () => {
     expect(session.errorsByKey).toEqual({});
   });
 
-  it('无尽局不带 levelId', () => {
+  it('自定义文本局不带 levelId，并记录当前文本标识', () => {
     const engine = createEngine('ab');
     const metrics = computeMetrics(engine);
 
@@ -64,14 +64,15 @@ describe('buildSession', () => {
       engine,
       metrics,
       rating,
-      run: { kind: 'endless', language: 'en' },
+      run: { kind: 'custom', language: 'en', text: 'ab', contentId: 'en-abc' },
       language: 'en',
       startedAt: 5_000,
       endedAt: 9_999,
     });
 
-    expect(session.runKind).toBe('endless');
+    expect(session.runKind).toBe('custom');
     expect(session.levelId).toBeUndefined();
+    expect(session.contentId).toBe('en-abc');
   });
 
   it('墙钟时间由调用方传入,不使用引擎的 performance.now', () => {
@@ -83,7 +84,7 @@ describe('buildSession', () => {
       engine,
       metrics,
       rating,
-      run: { kind: 'endless', language: 'en' },
+      run: { kind: 'custom', language: 'en', text: 'abc', contentId: 'en-def' },
       language: 'en',
       startedAt: 1_760_000_000_000,
       endedAt: 1_760_000_020_000,

@@ -598,7 +598,7 @@
   outline-offset: 2px;
 }
 
-.endless-card {
+.custom-card {
   display: flex;
   align-items: center;
   gap: 18px;
@@ -613,25 +613,25 @@
     box-shadow 180ms ease;
 }
 
-.endless-card:hover {
+.custom-card:hover {
   border-color: var(--color-accent);
   box-shadow: var(--shadow-md);
   transform: translateY(-2px);
 }
 
-.endless-card__symbol {
+.custom-card__symbol {
   color: var(--color-accent-strong);
   font-family: var(--font-mono);
   font-size: 42px;
   line-height: 1;
 }
 
-.endless-card__title {
+.custom-card__title {
   font-size: 18px;
   font-weight: 700;
 }
 
-.endless-card__action {
+.custom-card__action {
   margin-left: auto;
   color: var(--color-accent-strong);
   font-size: 14px;
@@ -1835,7 +1835,7 @@
 
   .toolbar__button:active,
   .level-card:hover,
-  .endless-card:hover,
+  .custom-card:hover,
   .language-card:hover:not(:disabled) {
     transform: none;
   }

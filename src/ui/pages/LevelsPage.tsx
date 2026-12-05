@@ -10,7 +10,7 @@ import { useKeyTransitionStore } from '../state/key-transition-store';
 import { usePracticeStore } from '../state/practice-store';
 
 /**
- * 关卡页:中英各一条 20 关 + 无尽模式。
+ * 关卡页:中英各一条 20 关 + 自定义文本。
  *
  * 只保留关数、目标速度与星级;不显示「20 关」计数或操作说明。
  * 星级从 IndexedDB 的历史记录回填,按语言分开,刷新后不再丢。
@@ -18,7 +18,6 @@ import { usePracticeStore } from '../state/practice-store';
 export default function LevelsPage(): ReactElement {
   const language = usePracticeStore((state) => state.language);
   const startLevel = usePracticeStore((state) => state.startLevel);
-  const startEndless = usePracticeStore((state) => state.startEndless);
   const levelStars = usePracticeStore((state) => state.levelStars);
   const hydrateLevelStars = usePracticeStore((state) => state.hydrateLevelStars);
   const startKeyTransition = useKeyTransitionStore((state) => state.start);
@@ -47,9 +46,8 @@ export default function LevelsPage(): ReactElement {
     startKeyTransition('/practice');
   };
 
-  const openEndless = (): void => {
-    startEndless();
-    startKeyTransition('/practice');
+  const openCustom = (): void => {
+    navigate('/custom');
   };
 
   return (
@@ -64,12 +62,12 @@ export default function LevelsPage(): ReactElement {
         <h1 className="levels__title">{language === 'zh' ? '中文打字' : '英文打字'}</h1>
       </header>
 
-      <button type="button" className="endless-card" onClick={openEndless}>
-        <span className="endless-card__symbol" aria-hidden="true">
-          ∞
+      <button type="button" className="custom-card" onClick={openCustom}>
+        <span className="custom-card__symbol" aria-hidden="true">
+          TXT
         </span>
-        <span className="endless-card__title">无尽模式</span>
-        <span className="endless-card__action">开始</span>
+        <span className="custom-card__title">自定义文本</span>
+        <span className="custom-card__action">开始</span>
       </button>
 
       <section className="levels__section">

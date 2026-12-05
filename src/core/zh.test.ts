@@ -4,6 +4,7 @@ import { applyEvent, createEngine } from './engine';
 import type { EngineState } from './types';
 import {
   annotateChinese,
+  buildHanziUnits,
   buildZhTarget,
   convertZhEngine,
   isChinesePunctuationEquivalent,
@@ -54,6 +55,14 @@ describe('isHanChar / normalizePunctuation', () => {
     expect(normalizePunctuation('？')).toBe('?');
     expect(normalizePunctuation('！')).toBe('!');
     expect(normalizePunctuation('a')).toBe('a');
+  });
+});
+
+describe('buildHanziUnits', () => {
+  it('只把汉字算作单元，标点与空格不计', () => {
+    const units = buildHanziUnits('你好，世界 A');
+    expect(units).toHaveLength(4);
+    expect(units.map((unit) => unit.charIndex)).toEqual([0, 1, 3, 4]);
   });
 });
 

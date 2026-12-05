@@ -1,0 +1,36 @@
+/* 自定义文本页：单块编辑区 + 上传 / 开始 */
+
+.custom-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 28px 32px 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.custom-editor__input {
+  width: 100%;
+  min-height: 48vh;
+  padding: 22px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-2);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 1.8;
+  resize: vertical;
+}
+
+.custom-editor__input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.custom-editor__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
