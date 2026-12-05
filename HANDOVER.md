@@ -5,15 +5,15 @@
 
 ## 0. 快照
 
-- 最后提交：`e8e6b41 M5 调整: 新手村印章改为大尺寸裁切拟真章`（2026-12-05）；本轮改动尚未提交。
+- 最后提交：`b885d26 M5 修复: 我的文本改用结果页同款左滑删除`（2026-12-06）。
 - 本轮新增 / 改动：
   - 自定义文本多篇管理：`src/storage/custom-text.ts` 重写，Dexie v3 新增 `customTexts` 表；备份 `SCHEMA_VERSION` 升到 3（v2 兼容透传）；`CustomTextPage` 支持上传 / 粘贴 / 切换 / 删除 / 超长提示；旧单篇 localStorage 自动迁移。
   - 专项练习：`src/core/drills.ts`（分组与打反检测）、`src/content/drills.ts`（18 组 × 10 篇，4 句拼成）、`src/ui/pages/DrillsPage.tsx`、路由 `/drills`、关卡页入口、`drills.css`。
-- 闯关长度调整：英文每关统一 50 词；中文 1–5 关 70 字、6–12 关 30 词、13–20 关从短文截约 70 字，全部落在 50–100 字。
-- 汉字图标统一为行书：首页「中」、关卡页「新手」「练」三个图标固定 `--font-zh-xing`，不随设置页中文字体切换。
-- 「我的文本」删除改为与结果页历史一致：抽出通用 `SwipeToDeleteRow`，左滑露出圆形删除按钮、无二次确认；删除当前文本后自动切到最近一篇。
   - 打反检测：`PracticeConfig.detectReversal`（默认开，随备份）、设置页开关、结算层建议条与一键进入专项。
   - Session 新增 `runKind='drill'` 与 `drillId`；结果页 / 历史 / PB / 统计适配；PB 按语言分别读当前文本 id。
+  - 闯关长度调整：英文每关统一 50 词；中文 1–5 关 70 字、6–12 关 30 词、13–20 关从短文截约 70 字，全部落在 50–100 字。
+  - 汉字图标统一为行书：首页「中」、关卡页「新手」「练」三个图标固定 `--font-zh-xing`，不随设置页中文字体切换。
+  - 「我的文本」删除改为与结果页历史一致：抽出通用 `SwipeToDeleteRow`，左滑露出圆形删除按钮、无二次确认；删除当前文本后自动切到最近一篇。
   - `vite.config.ts` 忽略编辑器 `.tmpdir`，避免 Windows 下 Vite watcher EBUSY。
 - 验证：`pnpm test` **19 文件 / 266 用例通过**；`pnpm build` 通过。
 - 浏览器验收地址：`http://127.0.0.1:5199/`（`pnpm dev --port 5199 --host 127.0.0.1`）。
