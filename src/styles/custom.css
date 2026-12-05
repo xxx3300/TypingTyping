@@ -2,7 +2,7 @@
 
 .custom-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 460px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   align-items: start;
   gap: 24px;
 }
@@ -71,8 +71,7 @@
   flex-direction: column;
   gap: 8px;
   margin: 0;
-  /* 左侧留出 64px 滑动空间,和结果页历史列表一样,左滑时正文不会被裁 */
-  padding: 0 0 0 64px;
+  padding: 0;
   list-style: none;
 }
 
