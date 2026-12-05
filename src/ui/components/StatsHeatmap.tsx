@@ -141,7 +141,6 @@ export default function StatsHeatmap({ days }: StatsHeatmapProps): ReactElement 
           />
         ))}
         <span>多</span>
-        <span className="stats-heatmap__scale-note">按当天有效练习时长</span>
       </div>
     </div>
   );

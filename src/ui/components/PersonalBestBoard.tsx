@@ -27,26 +27,23 @@ export default function PersonalBestBoard({
   return (
     <article className="pb-board" data-testid={`pb-board-${board.language}`}>
       <header className="pb-board__head">
-        <div>
-          <h3 className="pb-board__title">{title}</h3>
-          <p className="pb-board__note">{board.ratedSessions} 局有评级</p>
-        </div>
+        <h3 className="pb-board__title">{title}</h3>
         <span className="pb-board__unit">{unit}</span>
       </header>
 
       {board.ratedSessions === 0 ? (
         <div className="stats-empty stats-empty--compact">
-          <span className="stats-empty__title">还没有有评级的记录</span>
+          <span className="stats-empty__title">暂无 PB</span>
         </div>
       ) : (
         <>
           {board.endless === null ? (
-            <p className="pb-board__empty">无尽模式还没有有评级的记录</p>
+            <p className="pb-board__empty">无尽模式暂无 PB</p>
           ) : (
             <div
               className="pb-feature"
               data-testid={`pb-${board.language}-endless`}
-              title={`${board.endless.sessions} 局有评级`}
+              title={`${board.endless.sessions} 局`}
             >
               <div className="pb-feature__main">
                 <span className="pb-feature__label">无尽模式</span>
@@ -66,7 +63,7 @@ export default function PersonalBestBoard({
           <h4 className="pb-board__subtitle">闯关</h4>
 
           {board.levels.length === 0 ? (
-            <p className="pb-board__empty">闯关还没有有评级的记录</p>
+            <p className="pb-board__empty">闯关暂无 PB</p>
           ) : (
             <div className="pb-levels">
               {board.levels.map(({ levelId, best }) => (
@@ -74,7 +71,7 @@ export default function PersonalBestBoard({
                   className="pb-level"
                   key={levelId}
                   data-testid={`pb-${board.language}-level-${levelId}`}
-                  title={`${best.sessions} 局有评级 · KPS ${best.bestKps.toFixed(1)}`}
+                  title={`${best.sessions} 局 · KPS ${best.bestKps.toFixed(1)}`}
                 >
                   <span className="pb-level__label">第 {levelId} 关</span>
                   <span className="pb-level__speed">

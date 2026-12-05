@@ -20,14 +20,15 @@
 .back-home {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   align-self: flex-start;
-  padding: 6px 14px 6px 8px;
+  min-height: 44px;
+  padding: 10px 20px 10px 12px;
   border: 0;
   border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-text-muted);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--transition-fast), color var(--transition-fast);
@@ -39,8 +40,8 @@
 }
 
 .back-home .icon {
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
 }
 
 /* ---------- 页面骨架 ---------- */

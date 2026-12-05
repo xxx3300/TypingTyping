@@ -86,7 +86,6 @@ export default function StatsPage(): ReactElement {
   const enTrend = buildDailyStats(rows, range, now, 'en');
   const zhTrend = buildDailyStats(rows, range, now, 'zh');
   const heatDays = buildDailyStats(rows, HEATMAP_DAYS, now);
-  const activeHeatDays = heatDays.filter((day) => day.sessions > 0).length;
   const boards = buildPersonalBestBoards(rows);
 
   return (
@@ -137,7 +136,6 @@ export default function StatsPage(): ReactElement {
                 {streak.current}
                 <small>天</small>
               </span>
-              <span className="stats-summary__note">最长 {streak.longest} 天</span>
             </div>
 
             <div className="stats-summary__item">
@@ -146,7 +144,6 @@ export default function StatsPage(): ReactElement {
                 {summary.practiceDays}
                 <small>天</small>
               </span>
-              <span className="stats-summary__note">有记录的不同日期</span>
             </div>
 
             <div className="stats-summary__item">
@@ -155,9 +152,6 @@ export default function StatsPage(): ReactElement {
                 {summary.totalSessions}
                 <small>局</small>
               </span>
-              <span className="stats-summary__note">
-                其中 {summary.ratedSessions} 局有评级
-              </span>
             </div>
 
             <div className="stats-summary__item">
@@ -165,7 +159,6 @@ export default function StatsPage(): ReactElement {
               <span className="stats-summary__value stats-summary__value--text">
                 {formatPracticeTime(summary.totalPracticeMs)}
               </span>
-              <span className="stats-summary__note">有效输入时长</span>
             </div>
           </div>
 
@@ -175,12 +168,7 @@ export default function StatsPage(): ReactElement {
             data-range={range}
           >
             <header className="stats-card__head">
-              <div>
-                <h2 className="stats-card__title">净速度趋势</h2>
-                <p className="stats-card__note">
-                  最近 {range} 天的日均净速度，带 7 日滑动平均
-                </p>
-              </div>
+              <h2 className="stats-card__title">净速度趋势</h2>
 
               <div className="segmented stats-range" role="group" aria-label="统计时间范围">
                 {RANGES.map((value) => (
@@ -225,11 +213,7 @@ export default function StatsPage(): ReactElement {
 
           <section className="stats-card" data-testid="stats-heatmap-card">
             <header className="stats-card__head">
-              <div>
-                <h2 className="stats-card__title">练习日历</h2>
-                <p className="stats-card__note">最近一年，按当天有效练习时长着色</p>
-              </div>
-              <span className="stats-card__aside">{activeHeatDays} 天有记录</span>
+              <h2 className="stats-card__title">练习日历</h2>
             </header>
 
             <StatsHeatmap days={heatDays} />
@@ -238,7 +222,6 @@ export default function StatsPage(): ReactElement {
           <section className="stats-pb" data-testid="stats-pb">
             <header className="stats-pb__head">
               <h2 className="stats-pb__title">PB 榜</h2>
-              <span className="stats-pb__note">只统计 ≥15 秒的局，中英分开</span>
             </header>
 
             <div className="stats-pb__grid">

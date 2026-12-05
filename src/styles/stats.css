@@ -57,11 +57,6 @@
   letter-spacing: -0.01em;
 }
 
-.stats-summary__note {
-  color: var(--color-text-faint);
-  font-size: 14px;
-}
-
 /* ---------- 通用卡片 ---------- */
 
 .stats-card {
@@ -87,18 +82,6 @@
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.25;
-}
-
-.stats-card__note {
-  margin-top: 4px;
-  color: var(--color-text-faint);
-  font-size: 15px;
-}
-
-.stats-card__aside {
-  color: var(--color-text-faint);
-  font-size: 15px;
-  white-space: nowrap;
 }
 
 /* ---------- 趋势 ---------- */
@@ -349,10 +332,6 @@
   background: var(--heat-4);
 }
 
-.stats-heatmap__scale-note {
-  margin-left: 8px;
-}
-
 /* ---------- PB 榜 ---------- */
 
 .stats-pb {
@@ -408,12 +387,6 @@
   font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.01em;
-}
-
-.pb-board__note {
-  margin-top: 1px;
-  color: var(--color-text-faint);
-  font-size: 14px;
 }
 
 .pb-board__unit {
