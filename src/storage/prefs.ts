@@ -7,7 +7,13 @@
  * 这里只存「界面偏好」,不存任何成绩。成绩从 M2 起进 IndexedDB。
  */
 
-import { isLanguage, type Language, type PracticeConfig } from '../core/types';
+import {
+  isLanguage,
+  isZhFont,
+  type Language,
+  type PracticeConfig,
+  type ZhFont,
+} from '../core/types';
 
 /** 界面主题偏好 */
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -18,6 +24,7 @@ export const THEME_MODES = ['light', 'dark', 'system'] as const satisfies readon
 const THEME_KEY = 'typingtyping.theme';
 const PRACTICE_KEY = 'typingtyping.practice';
 const LANGUAGE_KEY = 'typingtyping.language';
+const ZH_FONT_KEY = 'typingtyping.zhFont';
 
 /** 一次性提示:清理完成 / 导入完成。只放在 sessionStorage,刷新一次即消费 */
 const CLEAR_NOTICE_KEY = 'typingtyping.notice.cleared';
@@ -33,6 +40,9 @@ const DEFAULT_PRACTICE: PracticeConfig = {
 
 /** 未设置过时的默认语言 */
 const DEFAULT_LANGUAGE: Language = 'en';
+
+/** 未设置过时的中文字体:楷体 */
+const DEFAULT_ZH_FONT: ZhFont = 'kai';
 
 /** 判断是否为支持的主题 */
 export function isThemeMode(value: unknown): value is ThemeMode {
@@ -105,6 +115,25 @@ export function writeLanguage(language: Language): void {
   }
 }
 
+/** 读取中文汉字字体。localStorage 不可用时回退楷体 */
+export function readZhFont(): ZhFont {
+  try {
+    const raw = window.localStorage.getItem(ZH_FONT_KEY);
+    return isZhFont(raw) ? raw : DEFAULT_ZH_FONT;
+  } catch {
+    return DEFAULT_ZH_FONT;
+  }
+}
+
+/** 写入中文汉字字体。失败时静默忽略 */
+export function writeZhFont(font: ZhFont): void {
+  try {
+    window.localStorage.setItem(ZH_FONT_KEY, font);
+  } catch {
+    // 忽略写入失败
+  }
+}
+
 /**
  * 清除本应用写入 localStorage 的偏好。
  * 只删自己的键,不动同源下别人的数据。
@@ -114,6 +143,7 @@ export function clearPreferences(): void {
     window.localStorage.removeItem(THEME_KEY);
     window.localStorage.removeItem(PRACTICE_KEY);
     window.localStorage.removeItem(LANGUAGE_KEY);
+    window.localStorage.removeItem(ZH_FONT_KEY);
   } catch {
     // 忽略失败
   }

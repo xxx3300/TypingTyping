@@ -9,7 +9,7 @@ import {
   type BackupPrefs,
 } from './backup';
 
-const prefs: BackupPrefs = { theme: 'dark', strict: true, language: 'en' };
+const prefs: BackupPrefs = { theme: 'dark', strict: true, language: 'en', zhFont: 'kai' };
 
 let nextId = 1;
 
@@ -156,7 +156,12 @@ describe('parseBackup', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.payload.prefs).toEqual({ theme: 'system', strict: false, language: 'en' });
+    expect(result.payload.prefs).toEqual({
+      theme: 'system',
+      strict: false,
+      language: 'en',
+      zhFont: 'kai',
+    });
   });
 });
 
@@ -211,12 +216,13 @@ describe('parseBackup · v1 迁移', () => {
 });
 
 describe('parseBackup · 中文记录(M3)', () => {
-  it('zhMode 与 prefs.language 能原样往返', () => {
+  it('zhMode 与 prefs.language / zhFont 能原样往返', () => {
     const session = makeSession({ language: 'zh', zhMode: 'pinyin' });
     const payload = buildExport([session], {
       theme: 'dark',
       strict: false,
       language: 'zh',
+      zhFont: 'song',
     });
     const result = parseBackup(JSON.stringify(payload));
 
@@ -225,6 +231,7 @@ describe('parseBackup · 中文记录(M3)', () => {
     expect(result.payload.sessions[0]?.language).toBe('zh');
     expect(result.payload.sessions[0]?.zhMode).toBe('pinyin');
     expect(result.payload.prefs.language).toBe('zh');
+    expect(result.payload.prefs.zhFont).toBe('song');
   });
 
   it('旧 v2 备份没有 language / zhMode 时回退英文且不报错', () => {
@@ -240,6 +247,7 @@ describe('parseBackup · 中文记录(M3)', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.payload.prefs.language).toBe('en');
+    expect(result.payload.prefs.zhFont).toBe('kai');
     expect(result.payload.sessions[0]?.zhMode).toBeUndefined();
   });
 

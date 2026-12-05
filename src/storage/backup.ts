@@ -8,8 +8,8 @@
  * 备份里只有 sessions 与界面偏好,不包含任何设备信息。
  */
 
-import { isLanguage, isRunKind, isStarRating, isZhMode } from '../core/types';
-import type { Language, SamplePoint, Session, StarRating, ZhMode } from '../core/types';
+import { isLanguage, isRunKind, isStarRating, isZhFont, isZhMode } from '../core/types';
+import type { Language, SamplePoint, Session, StarRating, ZhFont, ZhMode } from '../core/types';
 import { isThemeMode, type ThemeMode } from './prefs';
 import { migrateSessionV1, SCHEMA_VERSION, type LegacySessionV1 } from './schema';
 
@@ -25,6 +25,8 @@ export interface BackupPrefs {
   readonly strict: boolean;
   /** 上次选择的练习语言;旧备份没有这个字段时回退英文 */
   readonly language: Language;
+  /** 中文汉字字体;旧备份没有这个字段时回退楷体 */
+  readonly zhFont: ZhFont;
 }
 
 /** 一个可直接 JSON.stringify 的备份对象 */
@@ -52,6 +54,7 @@ const DEFAULT_PREFS: BackupPrefs = {
   theme: 'system',
   strict: false,
   language: 'en',
+  zhFont: 'kai',
 };
 
 /** 组装备份。sessions 会按开始时间从新到旧排好 */
@@ -70,6 +73,7 @@ export function buildExport(
       theme: prefs.theme,
       strict: prefs.strict,
       language: prefs.language,
+      zhFont: prefs.zhFont,
     },
   };
 }
@@ -317,6 +321,7 @@ function parsePrefs(value: unknown): BackupPrefs {
     theme: isThemeMode(record['theme']) ? record['theme'] : DEFAULT_PREFS.theme,
     strict: typeof record['strict'] === 'boolean' ? record['strict'] : DEFAULT_PREFS.strict,
     language: isLanguage(record['language']) ? record['language'] : DEFAULT_PREFS.language,
+    zhFont: isZhFont(record['zhFont']) ? record['zhFont'] : DEFAULT_PREFS.zhFont,
   };
 }
 

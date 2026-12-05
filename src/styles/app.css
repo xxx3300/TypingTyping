@@ -277,6 +277,22 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* 中文字体选择:选项各自用自己的字体渲染,下面一行预览当前字体 */
+.font-switcher {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.font-preview {
+  color: var(--color-text-muted);
+  font-size: 30px;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
 .button {
   padding: 11px 24px;
   border: 1px solid var(--color-border-strong);
@@ -338,6 +354,10 @@
 
   .card__row {
     flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .font-switcher {
     align-items: flex-start;
   }
 }

@@ -665,6 +665,8 @@
 .level-card {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  min-height: 132px;
   gap: 20px;
   padding: 24px;
   border: 1px solid var(--color-border);
@@ -683,26 +685,12 @@
   transform: translateY(-2px);
 }
 
-.level-card__top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .level-card__num {
   font-family: var(--font-mono);
   font-size: 34px;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
-}
-
-.level-card__goal {
-  color: var(--color-text-faint);
-  font-size: 13px;
-  line-height: 1.4;
-  text-align: right;
 }
 
 .level-card__stars {
@@ -734,6 +722,8 @@
   --typing-visible-lines: 4;
   --typing-font-size: clamp(46px, 3.4vw, 58px);
   --typing-letter-spacing: 0.01em;
+  /* 汉字之间留出气口,拼音模式与汉字模式共用同一个步进 */
+  --zh-letter-spacing: 0.14em;
 
   position: relative;
   display: flex;
@@ -798,8 +788,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 72px;
-  padding: 8px 0 14px;
+  min-height: 88px;
+  padding: 10px 0 16px;
   background: color-mix(in srgb, var(--color-bg) 88%, transparent);
   backdrop-filter: blur(12px);
 }
@@ -816,32 +806,26 @@
   min-width: 0;
 }
 
-.practice-top__right {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 0 0 auto;
-}
-
 .practice-top__heading {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
 }
 
 .practice-top__eyebrow {
   color: var(--color-text-faint);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
 }
 
 .practice-top__title {
   overflow: hidden;
-  font-size: 26px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 36px;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -869,44 +853,6 @@
   display: flex;
   flex: 0 0 auto;
   gap: 4px;
-}
-
-/* 中文判分模式:汉字 / 拼音。放在工具栏左侧,不占图标按钮的位置 */
-.zh-mode {
-  display: inline-flex;
-  flex: 0 0 auto;
-  gap: 2px;
-  padding: 3px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface-2);
-}
-
-.zh-mode__button {
-  padding: 5px 13px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  transition: background-color 140ms ease, color 140ms ease;
-}
-
-.zh-mode__button:hover {
-  color: var(--color-text);
-}
-
-.zh-mode__button:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 1px;
-}
-
-.zh-mode__button.is-active {
-  background: var(--color-accent-soft);
-  color: var(--color-accent-strong);
 }
 
 /* 模式与输入环境不符的顶部提示:只提示,不打断正文 */
@@ -1138,6 +1084,12 @@
   white-space: pre;
 }
 
+/* 中文按汉字的实际宽度 + 字距量,保证加大字距后不会横向溢出 */
+.typing__measure--zh {
+  font-family: var(--font-zh);
+  letter-spacing: var(--zh-letter-spacing);
+}
+
 .typing__sizer {
   position: relative;
   width: 100%;
@@ -1220,10 +1172,17 @@
   opacity: 1;
 }
 
-/* ---------- 拼音模式:汉字一格 + 拼音一行,逐字母着色 ---------- */
+/* ---------- 拼音模式:拼音在上、汉字在下,逐字母着色 ---------- */
 
 .typing__line--pinyin {
   white-space: nowrap;
+  letter-spacing: 0;
+}
+
+/* 汉字模式:用设置里的中文字体,并把字距拉开 */
+.typing--zh .typing__line:not(.typing__line--pinyin) {
+  font-family: var(--font-zh);
+  letter-spacing: var(--zh-letter-spacing);
 }
 
 .pchar {
@@ -1231,7 +1190,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-width: 1em;
+  min-width: calc(1em + var(--zh-letter-spacing));
   height: var(--typing-line-height);
   vertical-align: top;
   text-align: center;
@@ -1240,10 +1199,10 @@
 
 .pchar__han {
   color: var(--color-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-zh);
   font-size: var(--typing-font-size);
   font-weight: 500;
-  letter-spacing: var(--typing-letter-spacing);
+  letter-spacing: 0;
   line-height: 1.05;
   transition: color 100ms ease;
 }
@@ -1252,11 +1211,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 0.5em;
-  margin-top: 0.06em;
+  height: 1.05em;
+  margin: 0 0 0.1em;
   color: var(--color-text-faint);
   font-family: var(--font-mono);
-  font-size: calc(var(--typing-font-size) * 0.3);
+  font-size: calc(var(--typing-font-size) * 0.42);
   font-weight: 500;
   letter-spacing: 0;
   line-height: 1;

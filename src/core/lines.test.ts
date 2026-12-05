@@ -59,6 +59,38 @@ describe('wrapChars', () => {
     expect(lines.length).toBeGreaterThan(0);
     expect(reconstruct(chars, lines)).toBe('abcdefghijkl');
   });
+
+  it('不开启避头尾时,标点可能落到行首', () => {
+    const chars = Array.from('一二三四五六七八，九十');
+    const lines = wrapChars(chars, 8);
+    expect(chars.slice(lines[0]?.start ?? 0, lines[0]?.end ?? 0).join('')).toBe('一二三四五六七八');
+  });
+});
+
+describe('wrapChars · 中文避头尾', () => {
+  it('行首的收尾标点留在上一行', () => {
+    const chars = Array.from('一二三四五六七八，九十');
+    const lines = wrapChars(chars, 8, { hangingPunctuation: true });
+    expect(chars.slice(0, lines[0]?.end ?? 0).join('')).toBe('一二三四五六七八，');
+    expect(chars[lines[1]?.start ?? 0]).toBe('九');
+  });
+
+  it('行尾的开引号推到下一行', () => {
+    const chars = Array.from('一二三四五六七（九十');
+    const lines = wrapChars(chars, 8, { hangingPunctuation: true });
+    expect(chars.slice(0, lines[0]?.end ?? 0).join('')).toBe('一二三四五六七');
+    expect(chars[lines[1]?.start ?? 0]).toBe('（');
+  });
+
+  it('不会无限加长,仍然不增删字符', () => {
+    const text = '天刚亮的时候，窗外的颜色还带着一点灰，像一块没有洗干净的布。';
+    const chars = Array.from(text);
+    const lines = wrapChars(chars, 15, { hangingPunctuation: true });
+    expect(reconstruct(chars, lines)).toBe(text);
+    for (const line of lines) {
+      expect(line.end - line.start).toBeLessThanOrEqual(16);
+    }
+  });
 });
 
 describe('findLineIndex', () => {

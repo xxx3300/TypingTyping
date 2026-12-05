@@ -13,9 +13,11 @@ import {
   readLanguage,
   readPracticeConfig,
   readTheme,
+  readZhFont,
   writeLanguage,
   writePracticeConfig,
   writeTheme,
+  writeZhFont,
 } from './prefs';
 
 /** 保存一条记录。重复 id 直接覆盖(不会出现两条同 id) */
@@ -54,6 +56,7 @@ export function readBackupPrefs(): BackupPrefs {
     theme: readTheme(),
     strict: readPracticeConfig().strict,
     language: readLanguage(),
+    zhFont: readZhFont(),
   };
 }
 
@@ -82,6 +85,7 @@ export async function importAll(payload: ExportPayload): Promise<void> {
   writeTheme(payload.prefs.theme);
   writePracticeConfig({ strict: payload.prefs.strict });
   writeLanguage(payload.prefs.language);
+  writeZhFont(payload.prefs.zhFont);
 }
 
 /**

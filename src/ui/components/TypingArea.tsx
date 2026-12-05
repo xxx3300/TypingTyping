@@ -170,11 +170,11 @@ function renderPinyinLine({
         className={`pchar pchar--${charStatus}${ch === ' ' ? ' pchar--space' : ''}`}
         key={index}
       >
-        <span className="pchar__han">{shownHan === '\n' ? ' ' : shownHan}</span>
         <span className="pchar__pin" aria-hidden="true">
           {pinyin === null ? '\u00a0' : letterNodes}
           {caretHere ? <span className="plet plet--caret" /> : null}
         </span>
+        <span className="pchar__han">{shownHan === '\n' ? ' ' : shownHan}</span>
       </span>,
     );
   }
@@ -230,7 +230,12 @@ function TypingArea({
   const composingRef = useRef(false);
   const skipInputRef = useRef(false);
 
-  const lines = useMemo(() => wrapChars(chars, charsPerLine), [chars, charsPerLine]);
+  // 中文多留一格给避头尾:行首是收尾标点时把它留在上一行
+  const wrapLimit = language === 'zh' ? Math.max(8, charsPerLine - 1) : charsPerLine;
+  const lines = useMemo(
+    () => wrapChars(chars, wrapLimit, { hangingPunctuation: language === 'zh' }),
+    [chars, wrapLimit, language],
+  );
   const totalHeight = lines.length * LINE_HEIGHT;
   const cursorChar =
     pinyinTarget !== null
@@ -293,10 +298,13 @@ function TypingArea({
     : lines.length;
   const showIme = language === 'zh';
   const imeEnabled = showIme && !finished;
+  const typingClasses = ['typing'];
+  if (paused) typingClasses.push('typing--paused');
+  if (language === 'zh') typingClasses.push('typing--zh');
 
   return (
     <div
-      className={paused ? 'typing typing--paused' : 'typing'}
+      className={typingClasses.join(' ')}
       ref={frameRef}
       tabIndex={0}
       role="textbox"
@@ -316,7 +324,11 @@ function TypingArea({
           setScrollTop(event.currentTarget.scrollTop);
         }}
       >
-        <span className="typing__measure" ref={measureRef} aria-hidden="true">
+        <span
+          className={language === 'zh' ? 'typing__measure typing__measure--zh' : 'typing__measure'}
+          ref={measureRef}
+          aria-hidden="true"
+        >
           {language === 'zh' ? '中中中中中中中中中中' : '0000000000'}
         </span>
 

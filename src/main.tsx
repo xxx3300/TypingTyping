@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import App from './ui/App';
+import { initFont } from './ui/state/font-store';
 import { initTheme } from './ui/state/theme-store';
 import './styles/tokens.css';
 import './styles/base.css';
@@ -9,8 +10,9 @@ import './styles/app.css';
 import './styles/practice.css';
 import './styles/data.css';
 
-// 渲染前先套用主题,避免首屏闪一下浅色
+// 渲染前先套用主题与中文字体,避免首屏闪一下默认值
 initTheme();
+initFont();
 
 const container = document.getElementById('root');
 if (!container) {

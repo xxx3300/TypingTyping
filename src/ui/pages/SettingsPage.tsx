@@ -19,6 +19,7 @@ import {
 } from '../../storage/sessions';
 import BackHomeLink from '../components/BackHomeLink';
 import ConfirmDialog from '../components/ConfirmDialog';
+import FontSwitcher from '../components/FontSwitcher';
 import PageCompanion from '../components/PageCompanion';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import { formatBackupStamp } from '../format';
@@ -240,6 +241,14 @@ export default function SettingsPage(): ReactElement {
             <div className="card__hint">跟随系统时,系统切换深浅色会立即生效</div>
           </div>
           <ThemeSwitcher />
+        </div>
+
+        <div className="card__row card__row--font">
+          <div>
+            <div className="card__label">中文字体</div>
+            <div className="card__hint">只影响中文打字区的汉字；拼音、英文和界面文字不变</div>
+          </div>
+          <FontSwitcher />
         </div>
       </div>
 

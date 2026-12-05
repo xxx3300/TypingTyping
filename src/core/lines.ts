@@ -15,11 +15,30 @@ export interface LineRange {
 /** 每行最少字符数,防止容器极窄时算出 0 个字符的死循环 */
 const MIN_CHARS_PER_LINE = 8;
 
+/** 中文避头标点:不能出现在行首 */
+const CLOSING_PUNCTUATION = new Set(
+  Array.from('，。！？；：、）》」』”’…·'),
+);
+
+/** 中文避尾标点:不能出现在行尾 */
+const OPENING_PUNCTUATION = new Set(Array.from('（《「『“‘'));
+
+/** 换行选项 */
+export interface WrapOptions {
+  /**
+   * 中文避头尾。开启时:
+   * - 行首是收尾标点 → 把它留在上一行(允许该行多 1 个字符)
+   * - 行尾是开启标点 → 把它推到下一行
+   */
+  readonly hangingPunctuation?: boolean;
+}
+
 /**
  * 按最大字符数贪心换行,优先在空格处断行,避免把英文单词拆开。
  *
  * 规则:
  * - 每行长度不超过 maxCharsPerLine
+ * - 中文开启 `hangingPunctuation` 时按避头尾微调(最多 ±1 字符)
  * - 尽量在行尾附近最后一个空格后断行;找不到合适空格时硬切
  * - 不增删任何字符,所有行的切片拼起来就是原文
  * - 遇到 \n 一定断行(中文段落/M5 导入可能带换行)
@@ -27,6 +46,7 @@ const MIN_CHARS_PER_LINE = 8;
 export function wrapChars(
   chars: readonly string[],
   maxCharsPerLine: number,
+  options: WrapOptions = {},
 ): readonly LineRange[] {
   const limit = Math.max(MIN_CHARS_PER_LINE, Math.floor(maxCharsPerLine));
   const total = chars.length;
@@ -44,6 +64,17 @@ export function wrapChars(
       lines.push({ start, end: newline + 1 });
       start = newline + 1;
       continue;
+    }
+
+    if (options.hangingPunctuation === true && end < total) {
+      // 行尾悬着开引号/开括号不美观,把它推到下一行
+      while (end > start + 1 && OPENING_PUNCTUATION.has(chars[end - 1] ?? '')) {
+        end -= 1;
+      }
+      // 行首是收尾标点,把它留在上一行(只多允许 1 个字符)
+      if (CLOSING_PUNCTUATION.has(chars[end] ?? '')) {
+        end += 1;
+      }
     }
 
     if (end < total) {

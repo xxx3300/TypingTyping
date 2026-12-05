@@ -100,6 +100,28 @@ export function StrictIcon(): ReactElement {
   );
 }
 
+/** 拼音模式:键帽 + 带声调的「ā」 */
+export function PinyinIcon(): ReactElement {
+  return (
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect x="3" y="4.5" width="18" height="15" rx="3.5" />
+      <path d="M8.6 9h5.2" />
+      <circle cx="11.7" cy="14.1" r="2.1" />
+      <path d="M13.8 12.1v4.2" />
+    </svg>
+  );
+}
+
 /** 半身角色显隐:头肩剪影 + 一点闪光 */
 export function CompanionIcon(): ReactElement {
   return (

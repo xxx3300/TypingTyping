@@ -62,6 +62,16 @@
   /* 小玩偶气泡专用:圆润俏皮,不跟随正文的严肃字体 */
   --font-playful: "YouYuan", "幼圆", "FZShuTi", "方正舒体", "Comic Sans MS", "Microsoft YaHei", sans-serif;
 
+  /*
+   * 中文汉字字体预设(设置页可切)。全部走系统字体栈,不打包字体文件;
+   * 行书优先华文行楷(STXingkai),没有时退回楷体,保证不出现豆腐块。
+   */
+  --font-zh-kai: "KaiTi", "楷体", "STKaiti", "华文楷体", "Kaiti SC", serif;
+  --font-zh-xing: "STXingkai", "华文行楷", "Xingkai SC", "方正行楷", "FZxingkai", "行楷",
+    "KaiTi", "楷体", serif;
+  --font-zh-song: "SimSun", "宋体", "Songti SC", "Noto Serif CJK SC", serif;
+  --font-zh: var(--font-zh-kai);
+
   /* 小玩偶气泡:固定奶油纸色 + 墨色描边,像贴在深色界面上的漫画贴纸 */
   --color-bubble-bg: #f7f2ff;
   --color-bubble-ink: #2d2547;
@@ -73,6 +83,18 @@
 
   /* 布局 */
   --content-width: min(1560px, 98vw);
+}
+
+[data-zh-font='kai'] {
+  --font-zh: var(--font-zh-kai);
+}
+
+[data-zh-font='xing'] {
+  --font-zh: var(--font-zh-xing);
+}
+
+[data-zh-font='song'] {
+  --font-zh: var(--font-zh-song);
 }
 
 [data-theme='dark'] {

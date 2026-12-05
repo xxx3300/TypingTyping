@@ -2,7 +2,6 @@ import { useEffect, type ReactElement } from 'react';
 
 import { bestStarsByLevel } from '../../core/history';
 import { levelsFor } from '../../core/levels';
-import { levelBaseSpeed } from '../../core/rating';
 import { listSessions } from '../../storage/sessions';
 import { BackIcon, StarIcon } from '../components/PracticeIcons';
 import { navigate } from '../router';
@@ -52,8 +51,6 @@ export default function LevelsPage(): ReactElement {
     startKeyTransition('/practice');
   };
 
-  const speedUnit = language === 'zh' ? '字/分' : 'WPM';
-
   return (
     <section className="levels">
       <header className="levels__head">
@@ -95,14 +92,7 @@ export default function LevelsPage(): ReactElement {
                   openLevel(level.id);
                 }}
               >
-                <span className="level-card__top">
-                  <span className="level-card__num">{String(level.id).padStart(2, '0')}</span>
-                  <span className="level-card__goal">
-                    {level.id === 1
-                      ? '入门关'
-                      : `目标 ${Math.round(levelBaseSpeed(level.id))} ${speedUnit}`}
-                  </span>
-                </span>
+                <span className="level-card__num">{String(level.id).padStart(2, '0')}</span>
 
                 <span className="level-card__stars" aria-label={`${stars} 星`}>
                   {[1, 2, 3, 4, 5].map((index) => (

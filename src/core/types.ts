@@ -20,6 +20,17 @@ export type RunKind = 'level' | 'endless';
 export type ZhMode = 'hanzi' | 'pinyin';
 
 /**
+ * 中文汉字字体预设(§9.7 / M3 验收反馈)。
+ *
+ * 只影响中文打字区的汉字;拼音、英文和界面文字不跟着变。
+ * 用系统字体栈,不打包字体文件。
+ */
+export type ZhFont = 'kai' | 'xing' | 'song';
+
+/** 中文字体全集。顺序即设置页展示顺序 */
+export const ZH_FONTS = ['kai', 'xing', 'song'] as const satisfies readonly ZhFont[];
+
+/**
  * 目标文本中单个字符的状态。
  *
  * idle:   还没输入
@@ -264,6 +275,11 @@ export function isStarRating(value: unknown): value is StarRating {
 /** 判断是否为支持的中文判分模式 */
 export function isZhMode(value: unknown): value is ZhMode {
   return value === 'hanzi' || value === 'pinyin';
+}
+
+/** 判断是否为支持的中文字体 */
+export function isZhFont(value: unknown): value is ZhFont {
+  return typeof value === 'string' && (ZH_FONTS as readonly string[]).includes(value);
 }
 
 /**

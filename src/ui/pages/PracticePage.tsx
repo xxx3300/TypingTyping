@@ -12,7 +12,6 @@ import { computeMetrics } from '../../core/metrics';
 import { LEVEL_COUNT } from '../../core/levels';
 import { computeRating } from '../../core/rating';
 import { splitChars } from '../../core/text';
-import type { ZhMode } from '../../core/types';
 import { isHanChar } from '../../core/zh';
 import CrossfadeImage from '../components/CrossfadeImage';
 import { BackIcon } from '../components/PracticeIcons';
@@ -319,7 +318,7 @@ export default function PracticePage(): ReactElement {
   }, [run, startLevel, dismissResult, nextEndless, focusTyping]);
 
   const handleSwitchMode = useCallback(
-    (mode: ZhMode): void => {
+    (mode: 'hanzi' | 'pinyin'): void => {
       setZhMode(mode);
       // 切换后焦点要落到新的输入元素上(汉字模式用隐藏 textarea)
       window.setTimeout(() => {
@@ -332,6 +331,10 @@ export default function PracticePage(): ReactElement {
     },
     [setZhMode],
   );
+
+  const handleTogglePinyin = useCallback((): void => {
+    handleSwitchMode(zhMode === 'pinyin' ? 'hanzi' : 'pinyin');
+  }, [handleSwitchMode, zhMode]);
 
   const isLevel = run.kind === 'level';
 
@@ -364,43 +367,16 @@ export default function PracticePage(): ReactElement {
           </span>
         </div>
 
-        <div className="practice-top__right">
-          {language === 'zh' ? (
-            <div className="zh-mode" role="group" aria-label="中文判分模式">
-              <button
-                type="button"
-                className={zhMode === 'hanzi' ? 'zh-mode__button is-active' : 'zh-mode__button'}
-                aria-pressed={zhMode === 'hanzi'}
-                title="汉字模式：用系统中文输入法上屏"
-                onClick={() => {
-                  handleSwitchMode('hanzi');
-                }}
-              >
-                汉字
-              </button>
-              <button
-                type="button"
-                className={zhMode === 'pinyin' ? 'zh-mode__button is-active' : 'zh-mode__button'}
-                aria-pressed={zhMode === 'pinyin'}
-                title="拼音模式：切换英文键盘，直接敲拼音字母（ü 输入 v）"
-                onClick={() => {
-                  handleSwitchMode('pinyin');
-                }}
-              >
-                拼音
-              </button>
-            </div>
-          ) : null}
-
-          <PracticeToolbar
-            strict={config.strict}
-            companionVisible={companionVisible}
-            onRestart={handleRestart}
-            onToggleStrict={handleToggleStrict}
-            onToggleCompanion={handleToggleCompanion}
-            onOpenSettings={handleOpenSettings}
-          />
-        </div>
+        <PracticeToolbar
+          strict={config.strict}
+          companionVisible={companionVisible}
+          pinyinMode={language === 'zh' ? zhMode : undefined}
+          onRestart={handleRestart}
+          onToggleStrict={handleToggleStrict}
+          onToggleCompanion={handleToggleCompanion}
+          onOpenSettings={handleOpenSettings}
+          onTogglePinyin={language === 'zh' ? handleTogglePinyin : undefined}
+        />
       </header>
 
       {imeNotice !== null ? (

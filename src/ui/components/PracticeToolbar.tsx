@@ -1,32 +1,55 @@
 import type { ReactElement } from 'react';
 
-import { CompanionIcon, RestartIcon, SettingsIcon, StrictIcon } from './PracticeIcons';
+import type { ZhMode } from '../../core/types';
+import { CompanionIcon, PinyinIcon, RestartIcon, SettingsIcon, StrictIcon } from './PracticeIcons';
 
 /**
  * 打字界面右上角工具栏(§9.5)。
  *
  * M1.1 起保留四个:重新开始 / 严格模式 / 角色显隐 / 设置。
- * 图标按钮、中文提示;严格模式开启时图标高亮。
+ * M3 中文局在最前面多一个拼音模式开关(图标按钮,不用文字标签)。
  */
 export interface PracticeToolbarProps {
   readonly strict: boolean;
   readonly companionVisible: boolean;
+  /** 中文局的判分模式;英文局不传,不显示拼音按钮 */
+  readonly pinyinMode?: ZhMode;
   readonly onRestart: () => void;
   readonly onToggleStrict: () => void;
   readonly onToggleCompanion: () => void;
   readonly onOpenSettings: () => void;
+  readonly onTogglePinyin?: () => void;
 }
 
 export default function PracticeToolbar({
   strict,
   companionVisible,
+  pinyinMode,
   onRestart,
   onToggleStrict,
   onToggleCompanion,
   onOpenSettings,
+  onTogglePinyin,
 }: PracticeToolbarProps): ReactElement {
+  const pinyinOn = pinyinMode === 'pinyin';
+
   return (
     <div className="toolbar" role="toolbar" aria-label="练习工具栏">
+      {onTogglePinyin !== undefined ? (
+        <button
+          type="button"
+          className={pinyinOn ? 'toolbar__button toolbar__button--on' : 'toolbar__button'}
+          onClick={onTogglePinyin}
+          aria-label={pinyinOn ? '拼音模式：开' : '拼音模式：关'}
+          aria-pressed={pinyinOn}
+        >
+          <PinyinIcon />
+          <span className="toolbar__tip" role="tooltip" aria-hidden="true">
+            {pinyinOn ? '拼音模式：开' : '拼音模式：关'}
+          </span>
+        </button>
+      ) : null}
+
       <button
         type="button"
         className="toolbar__button"
