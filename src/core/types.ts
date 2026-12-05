@@ -8,8 +8,8 @@
 /** 练习语言。英文走物理按键,中文走输入法上屏,指标口径不同 */
 export type Language = 'en' | 'zh';
 
-/** 练习模式 */
-export type PracticeMode = 'words' | 'time' | 'text';
+/** 一局从哪来:M1.1 起只有闯关与无尽 */
+export type RunKind = 'level' | 'endless';
 
 /**
  * 目标文本中单个字符的状态。
@@ -168,39 +168,70 @@ export interface RatingResult {
 /** 一次完整练习的存档记录(M2 起使用) */
 export interface Session {
   readonly id: string;
+  /** 第一个字符键按下的墙钟时间;没开始就结束的局不会有记录 */
   readonly startedAt: number;
-  readonly mode: PracticeMode;
+  readonly endedAt: number;
   readonly language: Language;
+  readonly runKind: RunKind;
+  /** runKind === 'level' 时为关卡序号 */
+  readonly levelId?: number;
+  /** 有效输入时长(毫秒),已排除暂停 */
   readonly durationMs: number;
   /** 目标文本字符数 */
   readonly textLength: number;
+  /** 最终文本中的正确字符数(含改正后的) */
   readonly correctChars: number;
-  readonly incorrectChars: number;
+  /** 最终文本中已输入的字符数 */
+  readonly typedChars: number;
+  /** 历史总提交字符数(含被退格删掉的) */
+  readonly submittedChars: number;
+  /** 历史错误提交字符数 */
+  readonly errors: number;
   /** 净速度:英文为 WPM,中文为「字/分」,按 language 区分口径 */
   readonly wpm: number;
   /** 原始速度:含错误的输入量 */
   readonly rawWpm: number;
   /** 准确率 0-100 */
   readonly accuracy: number;
-  /** 一致性 0-100 */
-  readonly consistency: number;
+  /** 一致性 0-100;样本不足 10 秒为 null,展示成「—」 */
+  readonly consistency: number | null;
+  /** 每秒击键,含错误、不含退格与修饰键 */
+  readonly kps: number;
   /** 逐键错误次数。英文有效,中文退化为空对象 */
   readonly errorsByKey: Readonly<Record<string, number>>;
+  /** 结算星级;局太短为 null */
+  readonly stars: StarRating | null;
+  /** 结算综合分;局太短为 null */
+  readonly score: number | null;
+  /** 本局每秒采样点;结果页/M4 趋势用 */
+  readonly samples: readonly SamplePoint[];
   /** 使用了哪份语料 */
   readonly contentId?: string;
 }
 
-/** 单词模式可选词数。顺序即界面展示顺序 */
-export const WORD_COUNTS = [10, 25, 50] as const;
+/** 语言全集。顺序即设置页展示顺序 */
+export const LANGUAGES = ['en', 'zh'] as const satisfies readonly Language[];
 
-/** 限时模式可选秒数。顺序即界面展示顺序 */
-export const DURATION_OPTIONS = [15, 30, 60, 120] as const;
+/** 来源全集。顺序即界面展示顺序 */
+export const RUN_KINDS = ['level', 'endless'] as const satisfies readonly RunKind[];
 
-/** 单词数量类型 */
-export type WordCount = (typeof WORD_COUNTS)[number];
+/** 星级全集 */
+export const STAR_RATINGS = [1, 2, 3, 4, 5] as const satisfies readonly StarRating[];
 
-/** 限时时长类型 */
-export type DurationSec = (typeof DURATION_OPTIONS)[number];
+/** 判断是否为支持的语言,用于校验外部输入(如导入的 JSON) */
+export function isLanguage(value: unknown): value is Language {
+  return typeof value === 'string' && (LANGUAGES as readonly string[]).includes(value);
+}
+
+/** 判断是否为支持的来源,用于校验外部输入 */
+export function isRunKind(value: unknown): value is RunKind {
+  return typeof value === 'string' && (RUN_KINDS as readonly string[]).includes(value);
+}
+
+/** 判断是否为合法星级 */
+export function isStarRating(value: unknown): value is StarRating {
+  return (STAR_RATINGS as readonly unknown[]).includes(value);
+}
 
 /**
  * 练习偏好。只存严格模式这类界面偏好,不是成绩。
@@ -225,28 +256,3 @@ export type PracticeRun =
   | { readonly kind: 'level'; readonly level: LevelDefinition }
   | { readonly kind: 'endless' };
 
-/** 语言全集。顺序即设置页展示顺序 */
-export const LANGUAGES = ['en', 'zh'] as const satisfies readonly Language[];
-
-/** 练习模式全集。顺序即设置页展示顺序 */
-export const PRACTICE_MODES = ['words', 'time', 'text'] as const satisfies readonly PracticeMode[];
-
-/** 判断是否为支持的语言,用于校验外部输入(如导入的 JSON) */
-export function isLanguage(value: string): value is Language {
-  return (LANGUAGES as readonly string[]).includes(value);
-}
-
-/** 判断是否为支持的练习模式,用于校验外部输入 */
-export function isPracticeMode(value: string): value is PracticeMode {
-  return (PRACTICE_MODES as readonly string[]).includes(value);
-}
-
-/** 判断是否是可选的词数 */
-export function isWordCount(value: unknown): value is WordCount {
-  return (WORD_COUNTS as readonly unknown[]).includes(value);
-}
-
-/** 判断是否是可选的限时时长 */
-export function isDurationSec(value: unknown): value is DurationSec {
-  return (DURATION_OPTIONS as readonly unknown[]).includes(value);
-}

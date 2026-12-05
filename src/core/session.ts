@@ -1,0 +1,71 @@
+/**
+ * 把一局结束时的引擎状态、指标与评级组装成可存档的 Session。
+ *
+ * 纯函数:时间、id 都由调用方传入,便于单测。
+ * 结果页展示的四项指标直接取这里存下的未取整值,
+ * 保证与练习页实时值同源、只差展示层的四舍五入。
+ */
+
+import type {
+  EngineState,
+  Language,
+  PracticeMetrics,
+  PracticeRun,
+  RatingResult,
+  Session,
+} from './types';
+
+export interface BuildSessionInput {
+  readonly id: string;
+  readonly engine: EngineState;
+  readonly metrics: PracticeMetrics;
+  readonly rating: RatingResult;
+  readonly run: PracticeRun;
+  readonly language: Language;
+  /** 第一个字符键按下的墙钟时间(不是 performance.now) */
+  readonly startedAt: number;
+  /** 本局结束的墙钟时间 */
+  readonly endedAt: number;
+}
+
+/** 组装一条练习记录。调用前必须保证这一局已经结束 */
+export function buildSession(input: BuildSessionInput): Session {
+  const { id, engine, metrics, rating, run, language, startedAt, endedAt } = input;
+  // 系统时钟回拨等极端情况也不让 endedAt 早于 startedAt
+  const safeEndedAt = Math.max(endedAt, startedAt);
+
+  const base = {
+    id,
+    startedAt,
+    endedAt: safeEndedAt,
+    language,
+    durationMs: metrics.durationMs,
+    textLength: Array.from(engine.target).length,
+    correctChars: metrics.correctChars,
+    typedChars: metrics.typedChars,
+    submittedChars: metrics.submittedChars,
+    errors: metrics.errors,
+    wpm: metrics.netWpm,
+    rawWpm: metrics.rawWpm,
+    accuracy: metrics.accuracy,
+    consistency: metrics.consistency,
+    kps: metrics.kps,
+    errorsByKey: {} as Readonly<Record<string, number>>,
+    stars: rating.stars,
+    score: rating.score,
+    samples: engine.samples,
+  };
+
+  if (run.kind === 'level') {
+    return {
+      ...base,
+      runKind: 'level',
+      levelId: run.level.id,
+    };
+  }
+
+  return {
+    ...base,
+    runKind: 'endless',
+  };
+}

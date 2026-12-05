@@ -1,7 +1,9 @@
-import type { ReactElement } from 'react';
+import { useEffect, type ReactElement } from 'react';
 
+import { bestStarsByLevel } from '../../core/history';
 import { LEVELS } from '../../core/levels';
 import { levelBaseSpeed } from '../../core/rating';
+import { listSessions } from '../../storage/sessions';
 import { BackIcon, StarIcon } from '../components/PracticeIcons';
 import { navigate } from '../router';
 import { useKeyTransitionStore } from '../state/key-transition-store';
@@ -11,12 +13,30 @@ import { usePracticeStore } from '../state/practice-store';
  * 英文关卡页:20 个生成式关卡 + 无尽模式。
  *
  * 只保留关数、目标 WPM 和星级;不显示「20 关」计数或操作说明。
+ * M2 起星级从 IndexedDB 的历史记录回填,刷新后不再丢。
  */
 export default function LevelsPage(): ReactElement {
   const startLevel = usePracticeStore((state) => state.startLevel);
   const startEndless = usePracticeStore((state) => state.startEndless);
   const levelStars = usePracticeStore((state) => state.levelStars);
+  const hydrateLevelStars = usePracticeStore((state) => state.hydrateLevelStars);
   const startKeyTransition = useKeyTransitionStore((state) => state.start);
+
+  // 读历史里的关卡最高星;读失败不阻塞关卡页,本次会话的星仍然有效
+  useEffect(() => {
+    let cancelled = false;
+    void listSessions()
+      .then((sessions) => {
+        if (!cancelled) hydrateLevelStars(bestStarsByLevel(sessions));
+      })
+      .catch((error: unknown) => {
+        console.error('读取关卡星级失败', error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrateLevelStars]);
 
   const openLevel = (levelId: number): void => {
     startLevel(levelId);

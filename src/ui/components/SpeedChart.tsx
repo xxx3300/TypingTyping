@@ -9,12 +9,12 @@ import type { SamplePoint } from '../../core/types';
  * 暂停期间没有采样点,横轴用的是活动时间,所以折线不会出现空档。
  */
 
-const WIDTH = 640;
-const HEIGHT = 132;
-const PAD_LEFT = 42;
-const PAD_RIGHT = 12;
-const PAD_TOP = 14;
-const PAD_BOTTOM = 24;
+const WIDTH = 1200;
+const HEIGHT = 200;
+const PAD_LEFT = 48;
+const PAD_RIGHT = 16;
+const PAD_TOP = 16;
+const PAD_BOTTOM = 28;
 const MAX_WINDOW_SECONDS = 30;
 const MIN_WINDOW_SECONDS = 5;
 

@@ -140,9 +140,31 @@ export function CloseIcon(): ReactElement {
   );
 }
 
-/** 五角星。filled=false 时只描边 */
-export function StarIcon({ filled }: { readonly filled: boolean }): ReactElement {
+/** 删除:垃圾桶(盖子 + 桶身 + 两条竖线) */
+export function TrashIcon(): ReactElement {
   return (
+    <svg
+      className="icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M4 7h16" />
+      <path d="M9 7V5h6v2" />
+      <path d="M6.5 7l.8 12.5h9.4L17.5 7" />
+      <path d="M10 10.5v6" />
+      <path d="M14 10.5v6" />
+    </svg>
+  );
+}
+
+/** 五角星。filled=false 时只描边 */
+export function StarIcon({ filled }: { readonly filled: boolean }): ReactElement {  return (
     <svg
       className="star-icon"
       viewBox="0 0 24 24"

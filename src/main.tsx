@@ -7,6 +7,7 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/app.css';
 import './styles/practice.css';
+import './styles/data.css';
 
 // 渲染前先套用主题,避免首屏闪一下浅色
 initTheme();

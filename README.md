@@ -48,4 +48,4 @@ pnpm preview
 
 ## 里程碑
 
-详见 [AGENTS.md](AGENTS.md)。当前完成 M0 / M1 / M1.1；下一个目标是 M2（存档 + 结果页 + 导出导入）。
+详见 [AGENTS.md](AGENTS.md)。当前完成 M0 / M1 / M1.1；M2（存档 + 结果页 + 导出导入）已实现，待用户验收。

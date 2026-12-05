@@ -5,6 +5,10 @@ import fullSittingCrossed from '../assets/characters/full/04-sitting-crossed.web
 import halfFront from '../assets/characters/half/05-half-front.webp';
 import halfSide from '../assets/characters/half/06-half-side.webp';
 import halfLowered from '../assets/characters/half/07-half-lowered.webp';
+import halfDisgust from '../assets/characters/half/08-half-disgust.webp';
+import halfSurprise from '../assets/characters/half/09-half-surprise.webp';
+import halfSurpriseGlow from '../assets/characters/half/09b-half-surprise-glow.webp';
+import type { StarRating } from '../core/types';
 
 export type BubbleSide = 'left' | 'right';
 
@@ -65,6 +69,25 @@ export const HALF_CHARACTERS: readonly HalfCharacter[] = [
   { id: 'half-side', src: halfSide, aspect: 0.758 },
   { id: 'half-lowered', src: halfLowered, aspect: 0.77 },
 ];
+
+/** 结算页情绪形象:1–2 星嫌弃,4–5 星惊喜,3 星用上面几张随机 */
+export const DISGUST_HALF: HalfCharacter = {
+  id: 'half-disgust',
+  src: halfDisgust,
+  aspect: 0.75,
+};
+
+export const SURPRISE_HALVES: readonly HalfCharacter[] = [
+  { id: 'half-surprise', src: halfSurprise, aspect: 0.75 },
+  { id: 'half-surprise-glow', src: halfSurpriseGlow, aspect: 0.75 },
+];
+
+/** 按星级选结算页角色池;局太短(null)与 3 星用普通半身 */
+export function resultCharacterPool(stars: StarRating | null): readonly HalfCharacter[] {
+  if (stars === 1 || stars === 2) return [DISGUST_HALF];
+  if (stars === 4 || stars === 5) return SURPRISE_HALVES;
+  return HALF_CHARACTERS;
+}
 
 /** 随机挑一个,尽量避免和上一个相同 */
 export function pickRandom<T>(items: readonly T[], current?: T): T {

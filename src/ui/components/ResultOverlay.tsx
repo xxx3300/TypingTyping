@@ -10,16 +10,18 @@ import { createPortal } from 'react-dom';
 
 import type { PracticeMetrics, RatingResult } from '../../core/types';
 import {
-  HALF_CHARACTERS,
   pickCheer,
   pickRandom,
+  resultCharacterPool,
   type HalfCharacter,
 } from '../characters';
+import { formatDuration } from '../format';
 import { BackIcon, StarIcon } from './PracticeIcons';
 import PlayfulBubble from './PlayfulBubble';
 
 /**
- * 临时结算层(M1 不存档)。
+ * 结算层。M2 起这一局的成绩已由 practice-store 自动存档,
+ * 这里只负责当场展示,不改动已保存的数据。
  *
  * 从底部浮起 240ms;星级逐颗点亮,间隔 70ms。
  * 关闭时也走淡出,不允许元素突然消失(§9.6)。
@@ -37,16 +39,6 @@ export interface ResultOverlayProps {
   readonly onRestart: () => void;
   readonly onNext: () => void;
   readonly onClose: () => void;
-}
-
-function formatDuration(durationMs: number): string {
-  const seconds = durationMs / 1_000;
-  if (seconds >= 60) {
-    const minutes = Math.floor(seconds / 60);
-    const rest = Math.round(seconds % 60);
-    return `${minutes} 分 ${rest} 秒`;
-  }
-  return `${seconds.toFixed(1)} 秒`;
 }
 
 export default function ResultOverlay({
@@ -67,7 +59,9 @@ export default function ResultOverlay({
   // 结算内容在打开时冻结:点「再来一局」后底层已经是新一局,
   // 关闭动画期间不能把新数据闪出来。
   const [snapshot, setSnapshot] = useState({ metrics, rating, modeLabel });
-  const [companion, setCompanion] = useState<HalfCharacter>(() => pickRandom(HALF_CHARACTERS));
+  const [companion, setCompanion] = useState<HalfCharacter>(() =>
+    pickRandom(resultCharacterPool(rating.stars)),
+  );
   const [cheer, setCheer] = useState(() => pickCheer(rating.score, rating.stars));
   const wasVisible = useRef(false);
   const nextIsPrimary = !snapshot.rating.tooShort && (snapshot.rating.stars ?? 0) >= 4;
@@ -78,10 +72,10 @@ export default function ResultOverlay({
     }
   }, [visible, metrics, rating, modeLabel]);
 
-  // 每次真正打开结算层时,随机换一个半身角色和一句鼓励;窗口内不重复刷新
+  // 每次真正打开结算层时,按星级换角色(1–2 嫌弃、4–5 惊喜、3 普通随机)和一句鼓励
   useLayoutEffect(() => {
     if (visible && !wasVisible.current) {
-      setCompanion((current) => pickRandom(HALF_CHARACTERS, current));
+      setCompanion(pickRandom(resultCharacterPool(rating.stars)));
       setCheer(pickCheer(rating.score, rating.stars));
     }
     wasVisible.current = visible;

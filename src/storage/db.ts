@@ -1,24 +1,22 @@
 import Dexie, { type EntityTable } from 'dexie';
 
 import type { Session } from '../core/types';
+import { migrateSessions } from './schema';
 
 /**
  * IndexedDB 封装。所有持久化读写都收在这一层,
  * 其他目录不得直接碰 indexedDB / localStorage。
+ *
+ * 所有业务读写都在 storage/sessions.ts,本文件只负责连接与 schema。
  */
 
-/** 键值元数据表:存 schemaVersion、待清理标记等 */
+/** 键值元数据表:存 schemaVersion、最近导入时间等 */
 export interface MetaRow {
   readonly key: string;
   readonly value: string;
 }
 
-/**
- * 数据结构版本。
- * 改动 Session 结构时递增,并在构造函数的 upgrade 回调里写迁移,
- * 不允许让老数据变成无法读取的垃圾。
- */
-export const SCHEMA_VERSION = 1;
+export { SCHEMA_VERSION } from './schema';
 
 export class TypingDatabase extends Dexie {
   sessions!: EntityTable<Session, 'id'>;
@@ -26,11 +24,29 @@ export class TypingDatabase extends Dexie {
 
   constructor() {
     super('TypingTyping');
-    this.version(SCHEMA_VERSION).stores({
-      // startedAt 供趋势查询,[language+mode] 供 PB 分桶查询
+
+    // 必须保留 v1 声明,否则老库不会走 upgrade 回调
+    this.version(1).stores({
       sessions: 'id, startedAt, [language+mode]',
       meta: 'key',
     });
+
+    this.version(2)
+      .stores({
+        // startedAt 供历史列表/趋势查询;[language+runKind] 与 [runKind+levelId] 供 PB 分桶
+        sessions: 'id, startedAt, [language+runKind], [runKind+levelId]',
+        meta: 'key',
+      })
+      .upgrade(async (transaction) => {
+        const table = transaction.table('sessions');
+        const rows: unknown[] = await table.toArray();
+        const migrated = migrateSessions(1, rows);
+
+        await table.clear();
+        if (migrated.length > 0) {
+          await table.bulkPut(migrated);
+        }
+      });
   }
 }
 

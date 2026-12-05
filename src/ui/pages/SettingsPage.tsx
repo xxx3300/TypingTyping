@@ -1,20 +1,218 @@
-import type { ReactElement } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactElement } from 'react';
 
+import {
+  MAX_BACKUP_CHARS,
+  parseBackup,
+  type ExportPayload,
+} from '../../storage/backup';
+import {
+  consumeClearNotice,
+  consumeImportNotice,
+  markClearNotice,
+  markImportNotice,
+} from '../../storage/prefs';
+import {
+  clearAppData,
+  countSessions,
+  exportAll,
+  importAll,
+} from '../../storage/sessions';
 import BackHomeLink from '../components/BackHomeLink';
+import ConfirmDialog from '../components/ConfirmDialog';
+import PageCompanion from '../components/PageCompanion';
 import ThemeSwitcher from '../components/ThemeSwitcher';
+import { formatBackupStamp } from '../format';
 import { navigate } from '../router';
 import { usePracticeStore } from '../state/practice-store';
 
 /**
- * 设置页。M0 只实到「能用的部分」:主题切换。
- * 数据相关入口先占位并禁用,等 M2 存档落地后再接上真实逻辑
- * (清除数据的完整路径提示、二次确认、延迟删除进程都在 AGENTS.md 6.2 里锁死)。
+ * 设置页。M2 接上网页阶段的数据能力:
+ * - 导出全部记录 + 界面偏好为单个 JSON
+ * - 导入时二次确认,策略是「替换」而不是静默合并
+ * - 清除本机练习数据:显示将删除的条数,清 Dexie 与应用 localStorage
+ *
+ * 数据位置只显示「浏览器本地存储（IndexedDB）」,不写假的 %APPDATA% 路径。
+ * 完整目录清理(含 Chromium 缓存)属于 M9,这里不谎称完成。
  */
+
+type Feedback = { readonly kind: 'ok' | 'error'; readonly text: string } | null;
+
+type DialogState =
+  | { readonly kind: 'clear'; readonly count: number }
+  | {
+      readonly kind: 'import';
+      readonly payload: ExportPayload;
+      readonly currentCount: number;
+      readonly notes: readonly string[];
+    }
+  | null;
+
 export default function SettingsPage(): ReactElement {
   const hasStarted = usePracticeStore((state) => state.engine.startedAt !== null);
 
+  const [count, setCount] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback>(null);
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // 首次进入:读记录数,并消费清理/导入后的一次性提示
+  useEffect(() => {
+    let cancelled = false;
+
+    if (consumeClearNotice()) {
+      setFeedback({ kind: 'ok', text: '数据已清除' });
+    } else {
+      const imported = consumeImportNotice();
+      if (imported !== null) {
+        setFeedback({ kind: 'ok', text: `已导入 ${imported} 条练习记录` });
+      }
+    }
+
+    void countSessions()
+      .then((value) => {
+        if (!cancelled) setCount(value);
+      })
+      .catch((error: unknown) => {
+        console.error('读取记录数失败', error);
+        if (!cancelled) {
+          setFeedback((current) =>
+            current ?? { kind: 'error', text: '读取本机记录失败，请确认浏览器允许本地存储。' },
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleExport = async (): Promise<void> => {
+    if (busy) return;
+    setBusy(true);
+    setFeedback(null);
+
+    try {
+      const payload = await exportAll();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {
+        type: 'application/json;charset=utf-8',
+      });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `TypingTyping-backup-${formatBackupStamp(new Date())}.json`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      // 立刻 revoke 在部分浏览器会取消下载,延迟释放
+      window.setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1_000);
+
+      setCount(payload.sessions.length);
+      setFeedback({ kind: 'ok', text: `已导出 ${payload.sessions.length} 条练习记录` });
+    } catch (error: unknown) {
+      console.error('导出失败', error);
+      setFeedback({ kind: 'error', text: '导出失败，请检查浏览器存储权限。' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleFileChange = async (event: ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (file === undefined) return;
+
+    if (file.size > MAX_BACKUP_CHARS) {
+      setFeedback({ kind: 'error', text: '备份文件过大，无法导入。' });
+      return;
+    }
+
+    setBusy(true);
+    setFeedback(null);
+
+    try {
+      const text = await file.text();
+      const parsed = parseBackup(text);
+      if (!parsed.ok) {
+        setFeedback({ kind: 'error', text: `导入失败：${parsed.error}` });
+        return;
+      }
+
+      const currentCount = await countSessions().catch(() => 0);
+      setDialog({
+        kind: 'import',
+        payload: parsed.payload,
+        currentCount,
+        notes: parsed.notes,
+      });
+    } catch (error: unknown) {
+      console.error('读取备份文件失败', error);
+      setFeedback({ kind: 'error', text: '读取备份文件失败，请重试。' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleOpenClear = async (): Promise<void> => {
+    if (busy) return;
+    setBusy(true);
+    setFeedback(null);
+
+    try {
+      await usePracticeStore.getState().awaitPendingSave();
+      const currentCount = await countSessions();
+      setCount(currentCount);
+      setDialog({ kind: 'clear', count: currentCount });
+    } catch (error: unknown) {
+      console.error('读取记录数失败', error);
+      setFeedback({ kind: 'error', text: '读取本机记录失败，无法清除。' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleConfirmClear = async (): Promise<void> => {
+    if (dialog?.kind !== 'clear' || busy) return;
+    setBusy(true);
+
+    try {
+      await usePracticeStore.getState().awaitPendingSave();
+      await clearAppData();
+      markClearNotice();
+      window.location.reload();
+    } catch (error: unknown) {
+      console.error('清除数据失败', error);
+      setBusy(false);
+      setDialog(null);
+      setFeedback({ kind: 'error', text: '清除失败，请关闭其他标签页后重试。' });
+    }
+  };
+
+  const handleConfirmImport = async (): Promise<void> => {
+    if (dialog?.kind !== 'import' || busy) return;
+    setBusy(true);
+
+    try {
+      await usePracticeStore.getState().awaitPendingSave();
+      await importAll(dialog.payload);
+      markImportNotice(dialog.payload.sessions.length);
+      window.location.reload();
+    } catch (error: unknown) {
+      console.error('导入失败', error);
+      setBusy(false);
+      setDialog(null);
+      setFeedback({ kind: 'error', text: '导入失败，当前数据未被改动。' });
+    }
+  };
+
+  const closeDialog = (): void => {
+    if (!busy) setDialog(null);
+  };
+
   return (
-    <section className="page">
+    <section className="page page--companion">
       <div className="page__nav">
         <BackHomeLink />
         {hasStarted ? (
@@ -32,7 +230,6 @@ export default function SettingsPage(): ReactElement {
 
       <div className="page__head">
         <h1 className="page__title">设置</h1>
-        <p className="page__desc">外观现在就能调;数据相关入口等存档做完再开放。</p>
       </div>
 
       <div className="card">
@@ -48,27 +245,127 @@ export default function SettingsPage(): ReactElement {
 
       <div className="card">
         <h2 className="card__title">数据</h2>
+
         <div className="card__row">
           <div>
             <div className="card__label">导出全部数据</div>
-            <div className="card__hint">单个 JSON 文件,跨设备迁移的唯一手段</div>
+            <div className="card__hint">
+              当前 {count ?? '—'} 条记录；单个 JSON 文件,跨设备迁移的唯一手段
+            </div>
+            <div className="card__hint card__hint--note">
+              导出位置：浏览器默认下载文件夹（具体路径由浏览器设置决定）
+            </div>
           </div>
-          <button type="button" className="button" disabled>
-            即将可用
+          <button
+            type="button"
+            className="button"
+            disabled={busy}
+            onClick={() => {
+              void handleExport();
+            }}
+          >
+            导出
           </button>
         </div>
+
         <div className="card__row">
           <div>
-            <div className="card__label">清除所有用户数据</div>
-            <div className="card__hint">会删除整个 %APPDATA%\TypingTyping 目录,包括缓存与日志</div>
+            <div className="card__label">导入恢复</div>
+            <div className="card__hint">选择之前导出的 JSON；会替换当前全部记录与偏好</div>
           </div>
-          <button type="button" className="button button--danger" disabled>
-            即将可用
+          <button
+            type="button"
+            className="button"
+            disabled={busy}
+            onClick={() => {
+              fileInputRef.current?.click();
+            }}
+          >
+            选择文件
           </button>
         </div>
+
+        <div className="card__row">
+          <div>
+            <div className="card__label">清除本机练习数据</div>
+            <div className="card__hint">删除练习记录与本应用的偏好设置，删除后不可恢复</div>
+            <div className="card__hint card__hint--note">
+              数据存放位置：浏览器本地存储（IndexedDB）
+            </div>
+          </div>
+          <button
+            type="button"
+            className="button button--danger"
+            disabled={busy}
+            onClick={() => {
+              void handleOpenClear();
+            }}
+          >
+            清除本机练习数据
+          </button>
+        </div>
+
+        {feedback !== null ? (
+          <p
+            className={
+              feedback.kind === 'error' ? 'data-status data-status--error' : 'data-status data-status--ok'
+            }
+            role="status"
+          >
+            {feedback.text}
+          </p>
+        ) : null}
       </div>
 
-      <p className="page__foot">TypingTyping 0.1.0 · 本地优先,不联网、不上传、不埋点</p>
+      <p className="page__foot">TypingTyping 0.1.0</p>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        className="file-input"
+        accept=".json,application/json"
+        onChange={(event) => {
+          void handleFileChange(event);
+        }}
+      />
+
+      <ConfirmDialog
+        open={dialog !== null}
+        title={dialog?.kind === 'clear' ? '清除本机练习数据？' : '用备份替换当前数据？'}
+        confirmLabel={dialog?.kind === 'clear' ? '确认清除' : '替换并导入'}
+        danger={dialog?.kind === 'clear'}
+        busy={busy}
+        onCancel={closeDialog}
+        onConfirm={() => {
+          if (dialog?.kind === 'clear') {
+            void handleConfirmClear();
+          } else if (dialog?.kind === 'import') {
+            void handleConfirmImport();
+          }
+        }}
+      >
+        {dialog?.kind === 'clear' ? (
+          <>
+            <p>
+              将删除 <b>{dialog.count}</b> 条练习记录和本应用的界面偏好。
+            </p>
+            <p>删除范围：浏览器本地存储（IndexedDB）。删除后不可恢复。</p>
+          </>
+        ) : dialog?.kind === 'import' ? (
+          <>
+            <p>
+              备份中有 <b>{dialog.payload.sessions.length}</b> 条记录，当前有{' '}
+              <b>{dialog.currentCount}</b> 条。
+            </p>
+            <p>导入会替换当前全部记录与偏好设置，不会合并。</p>
+            {dialog.notes.map((note) => (
+              <p key={note}>{note}</p>
+            ))}
+          </>
+        ) : null}
+      </ConfirmDialog>
+
+      <PageCompanion />
     </section>
   );
 }

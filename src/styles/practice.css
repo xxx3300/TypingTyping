@@ -146,11 +146,11 @@
 .home {
   display: flex;
   flex-direction: column;
-  gap: clamp(30px, 5vh, 48px);
-  width: min(1080px, 100%);
+  gap: clamp(40px, 5.5vh, 64px);
+  width: min(1560px, 98vw);
   min-height: 100vh;
   margin: 0 auto;
-  padding: 16px 32px 56px;
+  padding: 20px 64px 64px;
   animation: page-fade 220ms ease both;
 }
 
@@ -158,6 +158,17 @@
   display: flex;
   justify-content: flex-end;
   width: 100%;
+}
+
+.home__top .icon-button {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+
+.home__top .icon {
+  width: 24px;
+  height: 24px;
 }
 
 .home__hero {
@@ -171,7 +182,7 @@
 
 .home__brand {
   color: var(--color-text);
-  font-size: clamp(48px, 7vw, 84px);
+  font-size: clamp(60px, 8vw, 110px);
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 1;
@@ -188,11 +199,11 @@
 }
 
 .home__pet-stage {
-  --character-height: 270px;
+  --character-height: 360px;
 
   position: relative;
-  width: min(760px, 100%);
-  height: 300px;
+  width: min(1120px, 100%);
+  height: 400px;
   margin: 0 auto;
   z-index: 0;
 }
@@ -202,7 +213,7 @@
   top: var(--bubble-top, 0px);
   left: 0;
   z-index: 3;
-  width: min(270px, 58%);
+  width: min(360px, 58%);
   animation: bubble-float 5.6s ease-in-out infinite;
   transition: opacity 260ms ease;
 }
@@ -226,10 +237,10 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 120px;
+  height: 160px;
   color: var(--color-bubble-ink);
   font-family: var(--font-playful);
-  font-size: 16px;
+  font-size: 19px;
   font-weight: 600;
   line-height: 1.65;
   letter-spacing: 0.01em;
@@ -448,8 +459,8 @@
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  width: min(760px, 100%);
+  gap: 24px;
+  width: min(1260px, 100%);
   margin: 0 auto;
 }
 
@@ -458,12 +469,12 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  min-height: 170px;
-  padding: 22px 24px;
+  gap: 10px;
+  min-height: 260px;
+  padding: 36px 42px;
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 22px;
+  border-radius: 28px;
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
   color: var(--color-text);
@@ -482,7 +493,7 @@
 .language-card__code {
   color: var(--color-accent);
   font-family: var(--font-mono);
-  font-size: 52px;
+  font-size: 72px;
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 1;
@@ -490,7 +501,7 @@
 
 .language-card__title {
   margin-top: auto;
-  font-size: 20px;
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -507,38 +518,44 @@
 
 .language-card__badge {
   position: absolute;
-  top: 18px;
-  right: 18px;
-  padding: 3px 9px;
+  top: 24px;
+  right: 24px;
+  padding: 5px 14px;
   border-radius: var(--radius-full);
   background: var(--color-surface-2);
   color: var(--color-text-muted);
-  font-size: 11px;
+  font-size: 15px;
   font-weight: 650;
 }
 
 .home__links {
   display: flex;
   justify-content: center;
-  gap: 10px;
+  gap: 16px;
+  width: min(1260px, 100%);
+  margin: 0 auto;
 }
 
 .home__link {
-  padding: 8px 22px;
+  min-width: 200px;
+  padding: 18px 44px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
+  border-radius: 20px;
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   color: var(--color-text-muted);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 650;
+  text-align: center;
   cursor: pointer;
   transition: background-color var(--transition-fast), border-color var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .home__link:hover {
   border-color: var(--color-accent);
   background: var(--color-accent-soft);
+  box-shadow: var(--shadow-md);
   color: var(--color-accent-strong);
 }
 
@@ -547,23 +564,23 @@
 .levels {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  width: min(1080px, 100%);
+  gap: 30px;
+  width: min(1560px, 98vw);
   min-height: 100vh;
   margin: 0 auto;
-  padding: 16px 32px 56px;
+  padding: 20px 64px 64px;
   animation: page-fade 220ms ease both;
 }
 
 .levels__head {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   padding-top: 8px;
 }
 
 .levels__title {
-  font-size: 28px;
+  font-size: 36px;
   font-weight: 720;
   letter-spacing: -0.02em;
 }
@@ -642,33 +659,33 @@
 .levels__section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .levels__section-head {
   display: flex;
   align-items: baseline;
-  gap: 8px;
+  gap: 10px;
 }
 
 .levels__section-title {
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 700;
 }
 
 .level-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 18px;
 }
 
 .level-card {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px;
+  gap: 20px;
+  padding: 24px;
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: 20px;
   background: var(--color-surface);
   color: var(--color-text);
   text-align: left;
@@ -692,7 +709,7 @@
 
 .level-card__num {
   font-family: var(--font-mono);
-  font-size: 24px;
+  font-size: 34px;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -700,21 +717,21 @@
 
 .level-card__goal {
   color: var(--color-text-faint);
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1.4;
   text-align: right;
 }
 
 .level-card__stars {
   display: flex;
-  gap: 2px;
+  gap: 3px;
 }
 
 .level-star {
   display: grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   color: var(--color-border-strong);
 }
 
@@ -723,26 +740,26 @@
 }
 
 .level-star .star-icon {
-  width: 14px;
-  height: 14px;
+  width: 18px;
+  height: 18px;
 }
 
 /* ---------- 打字页 ---------- */
 
 .practice-screen {
-  --typing-line-height: 52px;
-  --typing-visible-lines: 6;
-  --typing-font-size: 26px;
+  --typing-line-height: 96px;
+  --typing-visible-lines: 4;
+  --typing-font-size: clamp(46px, 3.4vw, 58px);
   --typing-letter-spacing: 0.01em;
 
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  width: min(1120px, 100%);
+  width: min(1560px, 98vw);
   min-height: 100vh;
   margin: 0 auto;
-  padding: 14px 32px 24px;
+  padding: 20px 64px 32px;
   animation: practice-reveal 520ms var(--ease-out) both;
 }
 
@@ -798,35 +815,42 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 6px 0 10px;
+  min-height: 72px;
+  padding: 8px 0 14px;
   background: color-mix(in srgb, var(--color-bg) 88%, transparent);
   backdrop-filter: blur(12px);
+}
+
+.practice-top .icon-button {
+  width: 44px;
+  height: 44px;
 }
 
 .practice-top__left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
 }
 
 .practice-top__heading {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
 
 .practice-top__eyebrow {
   color: var(--color-text-faint);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
 }
 
 .practice-top__title {
   overflow: hidden;
-  font-size: 16px;
-  font-weight: 650;
+  font-size: 26px;
+  font-weight: 700;
   letter-spacing: -0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -934,8 +958,8 @@
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  width: min(100%, 840px);
-  margin: 0 auto;
+  width: min(100%, 1200px);
+  margin: clamp(40px, 7vh, 88px) auto 0;
   padding: 8px 0 14px;
   border-bottom: 1px solid var(--color-border);
 }
@@ -1005,7 +1029,7 @@
 .typing {
   position: relative;
   z-index: 1;
-  width: min(100%, 840px);
+  width: min(100%, 1200px);
   height: calc(var(--typing-line-height) * var(--typing-visible-lines));
   margin: 10px auto 0;
   padding: 0 4px;
@@ -1145,10 +1169,10 @@
 .chart {
   position: relative;
   z-index: 1;
-  width: min(100%, 840px);
+  width: min(100%, 1200px);
   pointer-events: none;
-  margin: 6px auto 0;
-  padding-top: 8px;
+  margin: 10px auto 0;
+  padding-top: 10px;
   border-top: 1px solid var(--color-border);
 }
 
@@ -1161,7 +1185,7 @@
 
 .chart__title {
   color: var(--color-text-faint);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -1169,7 +1193,7 @@
 .chart__now {
   color: var(--color-accent-strong);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1182,13 +1206,13 @@
   display: block;
   width: 100%;
   height: auto;
-  max-height: 132px;
+  max-height: 200px;
 }
 
 .chart__axis-label {
   fill: var(--color-text-faint);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .chart__grid {

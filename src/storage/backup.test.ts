@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest';
+
+import type { Session } from '../core/types';
+import {
+  BACKUP_APP,
+  BACKUP_KIND,
+  buildExport,
+  parseBackup,
+  type BackupPrefs,
+} from './backup';
+
+const prefs: BackupPrefs = { theme: 'dark', strict: true };
+
+let nextId = 1;
+
+function makeSession(overrides: Partial<Session> = {}): Session {
+  const id = overrides.id ?? `s-${nextId++}`;
+  return {
+    id,
+    startedAt: 1_000,
+    endedAt: 61_000,
+    language: 'en',
+    runKind: 'level',
+    levelId: 1,
+    durationMs: 60_000,
+    textLength: 200,
+    correctChars: 200,
+    typedChars: 200,
+    submittedChars: 200,
+    errors: 0,
+    wpm: 60,
+    rawWpm: 60,
+    accuracy: 100,
+    consistency: 90,
+    kps: 4,
+    errorsByKey: {},
+    stars: 5,
+    score: 100,
+    samples: [],
+    ...overrides,
+  };
+}
+
+describe('buildExport', () => {
+  it('生成带 app / kind / schemaVersion / prefs 的单文件备份', () => {
+    const payload = buildExport([makeSession()], prefs, new Date('2026-12-05T10:00:00Z'));
+
+    expect(payload.app).toBe(BACKUP_APP);
+    expect(payload.kind).toBe(BACKUP_KIND);
+    expect(payload.schemaVersion).toBe(2);
+    expect(payload.exportedAt).toBe('2026-12-05T10:00:00.000Z');
+    expect(payload.prefs).toEqual(prefs);
+    expect(payload.sessions).toHaveLength(1);
+  });
+
+  it('记录按开始时间从新到旧排', () => {
+    const payload = buildExport(
+      [makeSession({ id: 'old', startedAt: 1_000 }), makeSession({ id: 'new', startedAt: 9_000 })],
+      prefs,
+    );
+
+    expect(payload.sessions.map((session) => session.id)).toEqual(['new', 'old']);
+  });
+});
+
+describe('parseBackup', () => {
+  it('导出的 JSON 能完整读回', () => {
+    const session = makeSession({
+      samples: [
+        { t: 1_000, speed: 50, rawSpeed: 55, accuracy: 98, kps: 3.5, errors: 1 },
+      ],
+    });
+    const payload = buildExport([session], prefs);
+    const result = parseBackup(JSON.stringify(payload));
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.payload.sessions).toHaveLength(1);
+    expect(result.payload.sessions[0]).toEqual(session);
+    expect(result.payload.prefs).toEqual(prefs);
+    expect(result.notes).toEqual([]);
+  });
+
+  it('拒绝非 JSON', () => {
+    const result = parseBackup('{oops');
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toMatch(/JSON/);
+  });
+
+  it('拒绝其他应用的 JSON', () => {
+    const result = parseBackup(JSON.stringify({ app: 'OtherApp', schemaVersion: 2, sessions: [] }));
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toMatch(/TypingTyping/);
+  });
+
+  it('拒绝高于当前版本的备份', () => {
+    const result = parseBackup(
+      JSON.stringify({ app: BACKUP_APP, kind: BACKUP_KIND, schemaVersion: 99, sessions: [] }),
+    );
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toMatch(/高于当前应用/);
+  });
+
+  it('拒绝重复 id', () => {
+    const duplicated = [makeSession({ id: 'same' }), makeSession({ id: 'same' })];
+    const result = parseBackup(JSON.stringify(buildExport(duplicated, prefs)));
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toMatch(/id 重复/);
+  });
+
+  it('拒绝字段不一致的记录', () => {
+    const broken = { ...makeSession(), correctChars: 999 };
+    const result = parseBackup(JSON.stringify(buildExport([broken], prefs)));
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toMatch(/correctChars/);
+  });
+
+  it('关卡记录必须带 levelId', () => {
+    const session = makeSession();
+    const broken = { ...session, levelId: undefined };
+    const result = parseBackup(JSON.stringify(buildExport([broken], prefs)));
+
+    expect(result.ok).toBe(false);
+  });
+
+  it('无尽记录不允许带 levelId', () => {
+    const broken = { ...makeSession({ runKind: 'endless' }), levelId: 3 };
+    const result = parseBackup(JSON.stringify(buildExport([broken], prefs)));
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toMatch(/levelId/);
+  });
+
+  it('偏好缺失或非法时回退默认值', () => {
+    const result = parseBackup(
+      JSON.stringify({
+        app: BACKUP_APP,
+        kind: BACKUP_KIND,
+        schemaVersion: 2,
+        sessions: [],
+        prefs: { theme: 'neon', strict: 'yes' },
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.prefs).toEqual({ theme: 'system', strict: false });
+  });
+});
+
+describe('parseBackup · v1 迁移', () => {
+  const legacyRow = {
+    id: 'old-1',
+    startedAt: 1_000,
+    mode: 'time',
+    language: 'en',
+    durationMs: 60_000,
+    textLength: 300,
+    correctChars: 250,
+    incorrectChars: 10,
+    wpm: 50,
+    rawWpm: 52,
+    accuracy: 96,
+    consistency: 88,
+  };
+
+  it('把 v1 记录迁移成当前 Session,并给出提示', () => {
+    const result = parseBackup(
+      JSON.stringify({
+        app: BACKUP_APP,
+        schemaVersion: 1,
+        sessions: [legacyRow],
+        prefs,
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.payload.schemaVersion).toBe(2);
+    expect(result.payload.sessions[0]?.runKind).toBe('endless');
+    expect(result.payload.sessions[0]?.stars).toBe(4);
+    expect(result.notes[0]).toMatch(/旧版记录/);
+  });
+
+  it('v1 记录字段非法时拒绝导入', () => {
+    const result = parseBackup(
+      JSON.stringify({
+        app: BACKUP_APP,
+        schemaVersion: 1,
+        sessions: [{ ...legacyRow, mode: 'unknown' }],
+      }),
+    );
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toMatch(/mode/);
+  });
+});

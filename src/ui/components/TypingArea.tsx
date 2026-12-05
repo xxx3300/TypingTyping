@@ -11,12 +11,12 @@ import type { CharStatus } from '../../core/types';
  * 上下各留 1 行 overscan,所以同时最多 8 行 × 48 = 384 个字符节点,
  * 保持在 M1 验收的 ≤400 以内。
  *
- * 行高 52、可见 6 行必须与 practice.css 里的变量保持一致。
+ * 行高 96、可见 4 行必须与 practice.css 里的变量保持一致。
  * 行宽由实际字体量出来,避免窄窗口下折行错位。
  */
 
-const LINE_HEIGHT = 52;
-const VISIBLE_LINES = 6;
+const LINE_HEIGHT = 96;
+const VISIBLE_LINES = 4;
 const VIRTUAL_THRESHOLD = VISIBLE_LINES + 2;
 const MIN_CHARS_PER_LINE = 24;
 const MAX_CHARS_PER_LINE = 48;
@@ -92,7 +92,7 @@ function TypingArea({
   const totalHeight = lines.length * LINE_HEIGHT;
   const cursorLine = findLineIndex(lines, Math.min(cursor, chars.length));
 
-  // 短文本不必硬留 6 行空位;最少 3 行,最多 6 行,让折线跟得紧一点
+  // 短文本不必硬留 4 行空位;最少 3 行,最多 4 行,让折线跟得紧一点
   const frameLines = Math.min(VISIBLE_LINES, Math.max(3, lines.length));
 
   // 量出等宽字体的单字符宽度,换算每行能放几个字符

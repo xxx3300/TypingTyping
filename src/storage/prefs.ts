@@ -12,8 +12,15 @@ import type { PracticeConfig } from '../core/types';
 /** 界面主题偏好 */
 export type ThemeMode = 'light' | 'dark' | 'system';
 
+/** 主题全集 */
+export const THEME_MODES = ['light', 'dark', 'system'] as const satisfies readonly ThemeMode[];
+
 const THEME_KEY = 'typingtyping.theme';
 const PRACTICE_KEY = 'typingtyping.practice';
+
+/** 一次性提示:清理完成 / 导入完成。只放在 sessionStorage,刷新一次即消费 */
+const CLEAR_NOTICE_KEY = 'typingtyping.notice.cleared';
+const IMPORT_NOTICE_KEY = 'typingtyping.notice.imported';
 
 /** 未设置过时的默认值:跟随系统 */
 const DEFAULT_THEME: ThemeMode = 'system';
@@ -23,8 +30,9 @@ const DEFAULT_PRACTICE: PracticeConfig = {
   strict: false,
 };
 
-function isThemeMode(value: unknown): value is ThemeMode {
-  return value === 'light' || value === 'dark' || value === 'system';
+/** 判断是否为支持的主题 */
+export function isThemeMode(value: unknown): value is ThemeMode {
+  return typeof value === 'string' && (THEME_MODES as readonly string[]).includes(value);
 }
 
 /** 读取主题偏好。localStorage 不可用(隐私模式等)时回退默认值 */
@@ -74,3 +82,57 @@ export function writePracticeConfig(config: PracticeConfig): void {
   }
 }
 
+/**
+ * 清除本应用写入 localStorage 的偏好。
+ * 只删自己的键,不动同源下别人的数据。
+ */
+export function clearPreferences(): void {
+  try {
+    window.localStorage.removeItem(THEME_KEY);
+    window.localStorage.removeItem(PRACTICE_KEY);
+  } catch {
+    // 忽略失败
+  }
+}
+
+/** 清理完成后的下一次页面加载显示「数据已清除」 */
+export function markClearNotice(): void {
+  try {
+    window.sessionStorage.setItem(CLEAR_NOTICE_KEY, '1');
+  } catch {
+    // 忽略失败
+  }
+}
+
+/** 读取并清除清理提示 */
+export function consumeClearNotice(): boolean {
+  try {
+    const value = window.sessionStorage.getItem(CLEAR_NOTICE_KEY);
+    window.sessionStorage.removeItem(CLEAR_NOTICE_KEY);
+    return value === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** 导入完成后的下一次页面加载显示导入了多少条 */
+export function markImportNotice(count: number): void {
+  try {
+    window.sessionStorage.setItem(IMPORT_NOTICE_KEY, String(count));
+  } catch {
+    // 忽略失败
+  }
+}
+
+/** 读取并清除导入提示;没有时返回 null */
+export function consumeImportNotice(): number | null {
+  try {
+    const raw = window.sessionStorage.getItem(IMPORT_NOTICE_KEY);
+    window.sessionStorage.removeItem(IMPORT_NOTICE_KEY);
+    if (raw === null) return null;
+    const count = Number(raw);
+    return Number.isInteger(count) && count >= 0 ? count : null;
+  } catch {
+    return null;
+  }
+}
