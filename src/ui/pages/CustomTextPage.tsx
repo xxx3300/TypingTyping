@@ -15,7 +15,7 @@ import {
 } from '../../storage/custom-text';
 import type { CustomText } from '../../core/custom';
 import BackButton from '../components/BackButton';
-import ConfirmDialog from '../components/ConfirmDialog';
+import SwipeToDeleteRow from '../components/SwipeToDeleteRow';
 import { formatStartedAt } from '../format';
 import { navigate } from '../router';
 import { usePracticeStore } from '../state/practice-store';
@@ -45,8 +45,8 @@ export default function CustomTextPage(): ReactElement {
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [notice, setNotice] = useState<Notice>(null);
-  const [pendingDelete, setPendingDelete] = useState<CustomText | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // 切语言或首次进入:先迁移旧版单篇文本,再读该语言的列表与当前选中
   useEffect(() => {
@@ -141,29 +141,29 @@ export default function CustomTextPage(): ReactElement {
     setNotice(null);
   };
 
-  const handleDelete = async (): Promise<void> => {
-    if (pendingDelete === null || deleting) return;
-    setDeleting(true);
+  const handleDelete = async (target: CustomText): Promise<void> => {
+    if (deletingId !== null) return;
+    setDeletingId(target.id);
+    setOpenId(null);
 
     try {
-      await deleteCustomTextById(pendingDelete.id);
-      const rows = (texts ?? []).filter((row) => row.id !== pendingDelete.id);
+      await deleteCustomTextById(target.id);
+      const rows = (texts ?? []).filter((row) => row.id !== target.id);
       setTexts(rows);
 
-      if (currentId === pendingDelete.id) {
+      if (currentId === target.id) {
         // 删掉当前文本后自动切到最近更新的一篇；一篇不剩才回到空状态
         const next = rows[0] ?? null;
         writeCurrentCustomTextId(language, next?.id ?? null);
         setCurrentId(next?.id ?? null);
         setDraft(next?.text ?? '');
       }
-      setPendingDelete(null);
       setNotice({ kind: 'ok', text: '文本已删除' });
     } catch (error: unknown) {
       console.error('删除自定义文本失败', error);
       setNotice({ kind: 'error', text: '删除失败，请稍后重试' });
     } finally {
-      setDeleting(false);
+      setDeletingId(null);
     }
   };
 
@@ -242,61 +242,42 @@ export default function CustomTextPage(): ReactElement {
             <h2 className="custom-list__title">我的文本</h2>
             <ul className="custom-list__items">
               {texts.map((row) => (
-                <li
-                  className={
-                    row.id === currentId ? 'custom-text-row custom-text-row--active' : 'custom-text-row'
-                  }
+                <SwipeToDeleteRow
                   key={row.id}
+                  active={row.id === currentId}
+                  open={openId === row.id}
+                  deleting={deletingId === row.id}
+                  className="history__item--custom"
+                  deleteLabel={`删除文本 ${previewOf(row.text)}`}
+                  onOpen={(open) => {
+                    setOpenId(open ? row.id : null);
+                  }}
+                  onActivate={() => {
+                    setOpenId(null);
+                    handleSelect(row);
+                  }}
+                  onDelete={() => {
+                    void handleDelete(row);
+                  }}
                 >
-                  <button
-                    type="button"
-                    className="custom-text-row__main"
-                    title={previewOf(row.text)}
-                    onClick={() => {
-                      handleSelect(row);
-                    }}
-                  >
-                    <span className="custom-text-row__preview">{previewOf(row.text)}</span>
-                    <span className="custom-text-row__meta">
+                  <span className="history__main">
+                    <span className="history__label" title={previewOf(row.text)}>
+                      {previewOf(row.text)}
+                    </span>
+                    <span className="history__time">
                       {row.text.length} 字 · {formatStartedAt(row.updatedAt)}
                     </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="custom-text-row__delete"
-                    aria-label="删除这篇文本"
-                    title="删除"
-                    onClick={() => {
-                      setPendingDelete(row);
-                    }}
-                  >
-                    删除
-                  </button>
-                </li>
+                  </span>
+                  {row.id === currentId ? (
+                    <span className="custom-list__badge">当前</span>
+                  ) : null}
+                </SwipeToDeleteRow>
               ))}
             </ul>
           </aside>
         ) : null}
       </div>
 
-      <ConfirmDialog
-        open={pendingDelete !== null}
-        title="删除这篇文本？"
-        confirmLabel="确认删除"
-        danger
-        busy={deleting}
-        onCancel={() => {
-          if (!deleting) setPendingDelete(null);
-        }}
-        onConfirm={() => {
-          void handleDelete();
-        }}
-      >
-        <p>文本会从本机删除，删除后不可恢复。</p>
-        {pendingDelete !== null && currentId === pendingDelete.id ? (
-          <p>它正是当前文本，删除后当前文本 PB 会从零开始。</p>
-        ) : null}
-      </ConfirmDialog>
     </section>
   );
 }

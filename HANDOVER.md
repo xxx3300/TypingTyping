@@ -11,6 +11,7 @@
   - 专项练习：`src/core/drills.ts`（分组与打反检测）、`src/content/drills.ts`（18 组 × 10 篇，4 句拼成）、`src/ui/pages/DrillsPage.tsx`、路由 `/drills`、关卡页入口、`drills.css`。
 - 闯关长度调整：英文每关统一 50 词；中文 1–5 关 70 字、6–12 关 30 词、13–20 关从短文截约 70 字，全部落在 50–100 字。
 - 汉字图标统一为行书：首页「中」、关卡页「新手」「练」三个图标固定 `--font-zh-xing`，不随设置页中文字体切换。
+- 「我的文本」删除改为与结果页历史一致：抽出通用 `SwipeToDeleteRow`，左滑露出圆形删除按钮、无二次确认；删除当前文本后自动切到最近一篇。
   - 打反检测：`PracticeConfig.detectReversal`（默认开，随备份）、设置页开关、结算层建议条与一键进入专项。
   - Session 新增 `runKind='drill'` 与 `drillId`；结果页 / 历史 / PB / 统计适配；PB 按语言分别读当前文本 id。
   - `vite.config.ts` 忽略编辑器 `.tmpdir`，避免 Windows 下 Vite watcher EBUSY。
@@ -43,7 +44,7 @@
 - 文本存 IndexedDB `customTexts` 表（Dexie v3），字段 `id / language / text / updatedAt`；按 `updatedAt` 从新到旧。
 - 当前文本 id 按语言存 `typingtyping.currentCustomText.en|zh`；旧版单篇 `typingtyping.customText` 首次打开自动迁移，不丢用户文本。
 - 上传 `.txt` / `.md` 或粘贴；清洗规则沿用 `normalizeCustomText`；清洗后 > 5000 字**阻止开始**并提示「文本超过 5000 字，请删减后再开始练习」。
-- 列表可切换；删除走二次确认；删除当前文本后自动切到最近一篇，一篇不剩回到「空空如也 (・ω・)」。
+- 列表可切换；删除与结果页历史一致：左滑露出圆形删除按钮、无二次确认；删除当前文本后自动切到最近一篇，一篇不剩回到「空空如也 (・ω・)」。
 - 文本不参与导出，备份仍只含 Session 与偏好。
 
 ### 3.2 当前文本 PB
@@ -87,6 +88,7 @@
 - 英文 `o / i / u` 第 1 篇实测 35 词；中文专项每篇约 4 句 45–70 字。
 - 英文第 1 关目标 50 词；中文第 1 关 70 字、第 6 关 63 字、第 13 关 79 字，均在 50–100 字区间。
 - 首页「中」、关卡页「新手」「练」均已按行书渲染（截图 `.tmp-shots/m5c-home-zh-icon.png`、`.tmp-shots/m5c-level-icons.png`）。
+- 「我的文本」左滑：记录条 `translateX(-64px)`，右侧露出 44px 圆形删除按钮；删除当前文本后列表 4 → 3 条并自动切到最近一篇；结果页历史行同样能左滑展开，确认抽出的通用组件没有回归（截图 `.tmp-shots/m5c-custom-swipe-gutter.png`、`.tmp-shots/m5c-custom-list.png`）。
 - 中文 j/q/x 第 1 篇：标题「j / q / x 专项」；开启拼音模式后拼音显示在汉字上方；键入 `jiejiezaijieshangmaixie,shunbianqujixin.` → 296 字/分、100% 准确、0 错误。
 - 自定义文本「the thin thread」故意把 3 个 th 打成 ht → 结算出现「可能是 th / ht 打反（3 次）…」+「去练 th / ht」；点击后进入 th/ht 专项第一篇，标题与正文正确。
 - 设置关闭打反检测 → 同样输入不再出现建议条；刷新后开关仍为关；再打开恢复。
@@ -125,7 +127,9 @@
 | `src/storage/sessions.ts` | 清除时清空 customTexts；导入写 detectReversal |
 | `src/ui/state/practice-store.ts` | `startDrill`、`setDetectReversal`、专项 createRun / 存档 |
 | `src/ui/pages/DrillsPage.tsx` | 专项分组页 |
-| `src/ui/pages/CustomTextPage.tsx` | 多篇管理、切换 / 删除 / 超长提示 |
+| `src/ui/pages/CustomTextPage.tsx` | 多篇管理、切换 / 删除 / 超长提示；列表复用左滑删除 |
+| `src/ui/components/SwipeToDeleteRow.tsx` | 通用左滑删除行：拖拽 / 回弹 / 键盘 / 圆形删除按钮 |
+| `src/ui/components/SwipeableHistoryRow.tsx` | 结果页历史行内容，基于 SwipeToDeleteRow |
 | `src/ui/pages/PracticePage.tsx` | 专项标题 / 返回、打反检测、结算建议回调 |
 | `src/ui/pages/SettingsPage.tsx` | 打反检测开关 |
 | `src/ui/pages/StatsPage.tsx` | 按语言读当前文本 id |
@@ -142,6 +146,7 @@
 - **专项不混 PB**：`runKind='drill'` 的局永不算 PB、不进关卡星级；历史与结果页要能看出是专项。
 - **当前文本 PB**：每语言各自的当前 id；文本一变即清零，不迁移旧文本的局。
 - **空状态**：没有当前文本时只显示「空空如也 (・ω・)」，不写解释性段落。
+- **我的文本删除**：必须走 `SwipeToDeleteRow`（与结果页历史同一套左滑 + 圆形按钮），不要退回文字「删除」按钮或二次确认弹窗。
 - **打反检测**：默认开；文案必须带「可能是」；关闭时不影响界面；专项局不重复提示。
 - **专项语料**：中文必须带注音、每组 10 篇；英文含 o/i/u 单字母组；不运行时 `fetch`。
 - **闯关长度**：英文每关 50 词；中文每关 50–100 字，不要恢复旧的长短递增/526 字长文。

@@ -2,7 +2,7 @@
 
 .custom-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) 460px;
   align-items: start;
   gap: 24px;
 }
@@ -57,6 +57,8 @@
   border-radius: 20px;
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
+  /* 左滑时把记录条裁在卡片内,别盖到左边的编辑区 */
+  overflow: hidden;
 }
 
 .custom-list__title {
@@ -69,75 +71,26 @@
   flex-direction: column;
   gap: 8px;
   margin: 0;
-  padding: 0;
+  /* 左侧留出 64px 滑动空间,和结果页历史列表一样,左滑时正文不会被裁 */
+  padding: 0 0 0 64px;
   list-style: none;
 }
 
-.custom-text-row {
-  display: flex;
-  align-items: stretch;
-  gap: 6px;
-  padding: 4px;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: var(--color-surface-2);
-  transition: border-color 160ms ease, background-color 160ms ease;
+/* 复用结果页历史行的左右结构:左边文本、右边「当前」标记 */
+.history__item--custom {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 14px 16px;
 }
 
-.custom-text-row--active {
-  border-color: var(--color-accent);
-  background: var(--color-accent-soft);
-}
-
-.custom-text-row__main {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 10px 12px;
-  border: 0;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--color-text);
-  text-align: left;
-  cursor: pointer;
-}
-
-.custom-text-row__main:hover {
-  background: var(--color-surface);
-}
-
-.custom-text-row__preview {
-  overflow: hidden;
-  font-size: 16px;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.custom-text-row__meta {
-  color: var(--color-text-faint);
-  font-size: 13px;
-}
-
-.custom-text-row__delete {
-  flex: 0 0 auto;
+.custom-list__badge {
   align-self: center;
-  padding: 8px 10px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: transparent;
-  color: var(--color-text-muted);
-  font-size: 14px;
-  cursor: pointer;
-  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
-}
-
-.custom-text-row__delete:hover {
-  border-color: var(--color-danger);
-  background: var(--color-danger-soft);
-  color: var(--color-danger);
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
 }
 
 @media (max-width: 1180px) {
