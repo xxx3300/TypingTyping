@@ -264,3 +264,61 @@ describe('setStrict', () => {
     expect(next.status).toEqual(engine.status);
   });
 });
+
+describe('中文标点等价(§7.1)', () => {
+  const equivalent = (expected: string, actual: string): boolean =>
+    expected === '，' ? actual === ',' : expected === actual;
+
+  it('非严格模式下「，」与「,」视为同一个字符', () => {
+    let engine = createEngine('你，好', { equivalent });
+    engine = applyEvent(engine, { type: 'commit', text: '你', t: 0 });
+    engine = applyEvent(engine, { type: 'char', ch: ',', t: 100 });
+    expect(engine.status[1]).toBe('correct');
+    expect(engine.keystrokes[1]?.correct).toBe(true);
+  });
+
+  it('严格模式逐字节比较,不接受半角标点', () => {
+    let engine = createEngine('你，好', { equivalent, strict: true });
+    engine = applyEvent(engine, { type: 'commit', text: '你', t: 0 });
+    engine = applyEvent(engine, { type: 'char', ch: ',', t: 100 });
+    expect(engine.status[1]).toBe('wrong');
+    expect(engine.keystrokes[1]?.correct).toBe(false);
+  });
+
+  it('汉字不会因为等价函数被放行', () => {
+    let engine = createEngine('你好', { equivalent });
+    engine = applyEvent(engine, { type: 'char', ch: 'n', t: 0 });
+    expect(engine.status[0]).toBe('wrong');
+  });
+});
+
+describe('Keystroke.index', () => {
+  it('记录每次提交对应的目标下标', () => {
+    let engine = createEngine('abc');
+    engine = typeText(engine, 'a', 0);
+    engine = typeText(engine, 'x', 100);
+    engine = applyEvent(engine, { type: 'backspace', t: 200 });
+    engine = typeText(engine, 'b', 300);
+
+    expect(engine.keystrokes.map((keystroke) => keystroke.index)).toEqual([0, 1, 1]);
+  });
+
+  it('超长输入的 index 等于目标长度', () => {
+    let engine = createEngine('ab', { limitMs: 15_000 });
+    engine = typeText(engine, 'abx', 0);
+    expect(engine.keystrokes[2]?.index).toBe(2);
+  });
+});
+
+describe('中文采样按字(cpm)', () => {
+  it('每秒 4 个字 => 240 字/分,而不是除以 5', () => {
+    let engine = createEngine('你好世界', { limitMs: 15_000, speedUnit: 'cpm' });
+    engine = applyEvent(engine, { type: 'commit', text: '你好世界', t: 0 });
+    engine = applyEvent(engine, { type: 'tick', t: 1_000 });
+
+    const sample = engine.samples[0];
+    expect(sample?.speed).toBe(240);
+    expect(sample?.rawSpeed).toBe(240);
+    expect(sample?.kps).toBe(4);
+  });
+});

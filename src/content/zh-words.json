@@ -1,0 +1,642 @@
+[
+  {
+    "word": "我们",
+    "pinyin": "wǒ men"
+  },
+  {
+    "word": "你们",
+    "pinyin": "nǐ men"
+  },
+  {
+    "word": "他们",
+    "pinyin": "tā men"
+  },
+  {
+    "word": "大家",
+    "pinyin": "dà jiā"
+  },
+  {
+    "word": "自己",
+    "pinyin": "zì jǐ"
+  },
+  {
+    "word": "什么",
+    "pinyin": "shén me"
+  },
+  {
+    "word": "怎么",
+    "pinyin": "zěn me"
+  },
+  {
+    "word": "为什么",
+    "pinyin": "wèi shén me"
+  },
+  {
+    "word": "因为",
+    "pinyin": "yīn wèi"
+  },
+  {
+    "word": "所以",
+    "pinyin": "suǒ yǐ"
+  },
+  {
+    "word": "但是",
+    "pinyin": "dàn shì"
+  },
+  {
+    "word": "而且",
+    "pinyin": "ér qiě"
+  },
+  {
+    "word": "然后",
+    "pinyin": "rán hòu"
+  },
+  {
+    "word": "现在",
+    "pinyin": "xiàn zài"
+  },
+  {
+    "word": "以后",
+    "pinyin": "yǐ hòu"
+  },
+  {
+    "word": "以前",
+    "pinyin": "yǐ qián"
+  },
+  {
+    "word": "今天",
+    "pinyin": "jīn tiān"
+  },
+  {
+    "word": "明天",
+    "pinyin": "míng tiān"
+  },
+  {
+    "word": "昨天",
+    "pinyin": "zuó tiān"
+  },
+  {
+    "word": "早上",
+    "pinyin": "zǎo shàng"
+  },
+  {
+    "word": "中午",
+    "pinyin": "zhōng wǔ"
+  },
+  {
+    "word": "晚上",
+    "pinyin": "wǎn shàng"
+  },
+  {
+    "word": "时间",
+    "pinyin": "shí jiān"
+  },
+  {
+    "word": "时候",
+    "pinyin": "shí hou"
+  },
+  {
+    "word": "地方",
+    "pinyin": "dì fang"
+  },
+  {
+    "word": "东西",
+    "pinyin": "dōng xi"
+  },
+  {
+    "word": "事情",
+    "pinyin": "shì qing"
+  },
+  {
+    "word": "问题",
+    "pinyin": "wèn tí"
+  },
+  {
+    "word": "办法",
+    "pinyin": "bàn fǎ"
+  },
+  {
+    "word": "工作",
+    "pinyin": "gōng zuò"
+  },
+  {
+    "word": "学习",
+    "pinyin": "xué xí"
+  },
+  {
+    "word": "生活",
+    "pinyin": "shēng huó"
+  },
+  {
+    "word": "世界",
+    "pinyin": "shì jiè"
+  },
+  {
+    "word": "社会",
+    "pinyin": "shè huì"
+  },
+  {
+    "word": "国家",
+    "pinyin": "guó jiā"
+  },
+  {
+    "word": "城市",
+    "pinyin": "chéng shì"
+  },
+  {
+    "word": "农村",
+    "pinyin": "nóng cūn"
+  },
+  {
+    "word": "学校",
+    "pinyin": "xué xiào"
+  },
+  {
+    "word": "老师",
+    "pinyin": "lǎo shī"
+  },
+  {
+    "word": "学生",
+    "pinyin": "xué shēng"
+  },
+  {
+    "word": "同学",
+    "pinyin": "tóng xué"
+  },
+  {
+    "word": "朋友",
+    "pinyin": "péng you"
+  },
+  {
+    "word": "家人",
+    "pinyin": "jiā rén"
+  },
+  {
+    "word": "父母",
+    "pinyin": "fù mǔ"
+  },
+  {
+    "word": "孩子",
+    "pinyin": "hái zi"
+  },
+  {
+    "word": "妈妈",
+    "pinyin": "mā ma"
+  },
+  {
+    "word": "爸爸",
+    "pinyin": "bà ba"
+  },
+  {
+    "word": "哥哥",
+    "pinyin": "gē ge"
+  },
+  {
+    "word": "姐姐",
+    "pinyin": "jiě jie"
+  },
+  {
+    "word": "弟弟",
+    "pinyin": "dì di"
+  },
+  {
+    "word": "妹妹",
+    "pinyin": "mèi mei"
+  },
+  {
+    "word": "喜欢",
+    "pinyin": "xǐ huan"
+  },
+  {
+    "word": "觉得",
+    "pinyin": "jué de"
+  },
+  {
+    "word": "知道",
+    "pinyin": "zhī dào"
+  },
+  {
+    "word": "认识",
+    "pinyin": "rèn shi"
+  },
+  {
+    "word": "希望",
+    "pinyin": "xī wàng"
+  },
+  {
+    "word": "需要",
+    "pinyin": "xū yào"
+  },
+  {
+    "word": "应该",
+    "pinyin": "yīng gāi"
+  },
+  {
+    "word": "可以",
+    "pinyin": "kě yǐ"
+  },
+  {
+    "word": "能够",
+    "pinyin": "néng gòu"
+  },
+  {
+    "word": "开始",
+    "pinyin": "kāi shǐ"
+  },
+  {
+    "word": "结束",
+    "pinyin": "jié shù"
+  },
+  {
+    "word": "继续",
+    "pinyin": "jì xù"
+  },
+  {
+    "word": "准备",
+    "pinyin": "zhǔn bèi"
+  },
+  {
+    "word": "参加",
+    "pinyin": "cān jiā"
+  },
+  {
+    "word": "帮助",
+    "pinyin": "bāng zhù"
+  },
+  {
+    "word": "感谢",
+    "pinyin": "gǎn xiè"
+  },
+  {
+    "word": "对不起",
+    "pinyin": "duì bù qǐ"
+  },
+  {
+    "word": "没关系",
+    "pinyin": "méi guān xì"
+  },
+  {
+    "word": "再见",
+    "pinyin": "zài jiàn"
+  },
+  {
+    "word": "你好",
+    "pinyin": "nǐ hǎo"
+  },
+  {
+    "word": "晚安",
+    "pinyin": "wǎn ān"
+  },
+  {
+    "word": "吃饭",
+    "pinyin": "chī fàn"
+  },
+  {
+    "word": "喝水",
+    "pinyin": "hē shuǐ"
+  },
+  {
+    "word": "睡觉",
+    "pinyin": "shuì jiào"
+  },
+  {
+    "word": "起床",
+    "pinyin": "qǐ chuáng"
+  },
+  {
+    "word": "上班",
+    "pinyin": "shàng bān"
+  },
+  {
+    "word": "下班",
+    "pinyin": "xià bān"
+  },
+  {
+    "word": "回家",
+    "pinyin": "huí jiā"
+  },
+  {
+    "word": "出门",
+    "pinyin": "chū mén"
+  },
+  {
+    "word": "走路",
+    "pinyin": "zǒu lù"
+  },
+  {
+    "word": "开车",
+    "pinyin": "kāi chē"
+  },
+  {
+    "word": "坐车",
+    "pinyin": "zuò chē"
+  },
+  {
+    "word": "飞机",
+    "pinyin": "fēi jī"
+  },
+  {
+    "word": "火车",
+    "pinyin": "huǒ chē"
+  },
+  {
+    "word": "手机",
+    "pinyin": "shǒu jī"
+  },
+  {
+    "word": "电脑",
+    "pinyin": "diàn nǎo"
+  },
+  {
+    "word": "电视",
+    "pinyin": "diàn shì"
+  },
+  {
+    "word": "电影",
+    "pinyin": "diàn yǐng"
+  },
+  {
+    "word": "音乐",
+    "pinyin": "yīn yuè"
+  },
+  {
+    "word": "图片",
+    "pinyin": "tú piàn"
+  },
+  {
+    "word": "照片",
+    "pinyin": "zhào piàn"
+  },
+  {
+    "word": "故事",
+    "pinyin": "gù shi"
+  },
+  {
+    "word": "新闻",
+    "pinyin": "xīn wén"
+  },
+  {
+    "word": "天气",
+    "pinyin": "tiān qì"
+  },
+  {
+    "word": "下雨",
+    "pinyin": "xià yǔ"
+  },
+  {
+    "word": "下雪",
+    "pinyin": "xià xuě"
+  },
+  {
+    "word": "刮风",
+    "pinyin": "guā fēng"
+  },
+  {
+    "word": "太阳",
+    "pinyin": "tài yáng"
+  },
+  {
+    "word": "月亮",
+    "pinyin": "yuè liàng"
+  },
+  {
+    "word": "星星",
+    "pinyin": "xīng xing"
+  },
+  {
+    "word": "天空",
+    "pinyin": "tiān kōng"
+  },
+  {
+    "word": "大海",
+    "pinyin": "dà hǎi"
+  },
+  {
+    "word": "河流",
+    "pinyin": "hé liú"
+  },
+  {
+    "word": "高山",
+    "pinyin": "gāo shān"
+  },
+  {
+    "word": "树木",
+    "pinyin": "shù mù"
+  },
+  {
+    "word": "花草",
+    "pinyin": "huā cǎo"
+  },
+  {
+    "word": "动物",
+    "pinyin": "dòng wù"
+  },
+  {
+    "word": "小狗",
+    "pinyin": "xiǎo gǒu"
+  },
+  {
+    "word": "小猫",
+    "pinyin": "xiǎo māo"
+  },
+  {
+    "word": "房子",
+    "pinyin": "fáng zi"
+  },
+  {
+    "word": "房间",
+    "pinyin": "fáng jiān"
+  },
+  {
+    "word": "厨房",
+    "pinyin": "chú fáng"
+  },
+  {
+    "word": "客厅",
+    "pinyin": "kè tīng"
+  },
+  {
+    "word": "卧室",
+    "pinyin": "wò shì"
+  },
+  {
+    "word": "桌子",
+    "pinyin": "zhuō zi"
+  },
+  {
+    "word": "椅子",
+    "pinyin": "yǐ zi"
+  },
+  {
+    "word": "窗户",
+    "pinyin": "chuāng hu"
+  },
+  {
+    "word": "门口",
+    "pinyin": "mén kǒu"
+  },
+  {
+    "word": "街道",
+    "pinyin": "jiē dào"
+  },
+  {
+    "word": "公园",
+    "pinyin": "gōng yuán"
+  },
+  {
+    "word": "商店",
+    "pinyin": "shāng diàn"
+  },
+  {
+    "word": "医院",
+    "pinyin": "yī yuàn"
+  },
+  {
+    "word": "银行",
+    "pinyin": "yín háng"
+  },
+  {
+    "word": "邮局",
+    "pinyin": "yóu jú"
+  },
+  {
+    "word": "饭店",
+    "pinyin": "fàn diàn"
+  },
+  {
+    "word": "图书馆",
+    "pinyin": "tú shū guǎn"
+  },
+  {
+    "word": "超市",
+    "pinyin": "chāo shì"
+  },
+  {
+    "word": "衣服",
+    "pinyin": "yī fu"
+  },
+  {
+    "word": "鞋子",
+    "pinyin": "xié zi"
+  },
+  {
+    "word": "颜色",
+    "pinyin": "yán sè"
+  },
+  {
+    "word": "声音",
+    "pinyin": "shēng yīn"
+  },
+  {
+    "word": "味道",
+    "pinyin": "wèi dào"
+  },
+  {
+    "word": "感觉",
+    "pinyin": "gǎn jué"
+  },
+  {
+    "word": "心情",
+    "pinyin": "xīn qíng"
+  },
+  {
+    "word": "眼睛",
+    "pinyin": "yǎn jing"
+  },
+  {
+    "word": "耳朵",
+    "pinyin": "ěr duo"
+  },
+  {
+    "word": "嘴巴",
+    "pinyin": "zuǐ ba"
+  },
+  {
+    "word": "身体",
+    "pinyin": "shēn tǐ"
+  },
+  {
+    "word": "健康",
+    "pinyin": "jiàn kāng"
+  },
+  {
+    "word": "快乐",
+    "pinyin": "kuài lè"
+  },
+  {
+    "word": "高兴",
+    "pinyin": "gāo xìng"
+  },
+  {
+    "word": "难过",
+    "pinyin": "nán guò"
+  },
+  {
+    "word": "安静",
+    "pinyin": "ān jìng"
+  },
+  {
+    "word": "热闹",
+    "pinyin": "rè nào"
+  },
+  {
+    "word": "简单",
+    "pinyin": "jiǎn dān"
+  },
+  {
+    "word": "复杂",
+    "pinyin": "fù zá"
+  },
+  {
+    "word": "重要",
+    "pinyin": "zhòng yào"
+  },
+  {
+    "word": "特别",
+    "pinyin": "tè bié"
+  },
+  {
+    "word": "普通",
+    "pinyin": "pǔ tōng"
+  },
+  {
+    "word": "认真",
+    "pinyin": "rèn zhēn"
+  },
+  {
+    "word": "努力",
+    "pinyin": "nǔ lì"
+  },
+  {
+    "word": "坚持",
+    "pinyin": "jiān chí"
+  },
+  {
+    "word": "放弃",
+    "pinyin": "fàng qì"
+  },
+  {
+    "word": "选择",
+    "pinyin": "xuǎn zé"
+  },
+  {
+    "word": "决定",
+    "pinyin": "jué dìng"
+  },
+  {
+    "word": "改变",
+    "pinyin": "gǎi biàn"
+  },
+  {
+    "word": "发现",
+    "pinyin": "fā xiàn"
+  },
+  {
+    "word": "记得",
+    "pinyin": "jì de"
+  },
+  {
+    "word": "忘记",
+    "pinyin": "wàng jì"
+  }
+]

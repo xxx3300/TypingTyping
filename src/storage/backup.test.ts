@@ -9,7 +9,7 @@ import {
   type BackupPrefs,
 } from './backup';
 
-const prefs: BackupPrefs = { theme: 'dark', strict: true };
+const prefs: BackupPrefs = { theme: 'dark', strict: true, language: 'en' };
 
 let nextId = 1;
 
@@ -156,7 +156,7 @@ describe('parseBackup', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.payload.prefs).toEqual({ theme: 'system', strict: false });
+    expect(result.payload.prefs).toEqual({ theme: 'system', strict: false, language: 'en' });
   });
 });
 
@@ -207,5 +207,55 @@ describe('parseBackup · v1 迁移', () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.error).toMatch(/mode/);
+  });
+});
+
+describe('parseBackup · 中文记录(M3)', () => {
+  it('zhMode 与 prefs.language 能原样往返', () => {
+    const session = makeSession({ language: 'zh', zhMode: 'pinyin' });
+    const payload = buildExport([session], {
+      theme: 'dark',
+      strict: false,
+      language: 'zh',
+    });
+    const result = parseBackup(JSON.stringify(payload));
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.sessions[0]?.language).toBe('zh');
+    expect(result.payload.sessions[0]?.zhMode).toBe('pinyin');
+    expect(result.payload.prefs.language).toBe('zh');
+  });
+
+  it('旧 v2 备份没有 language / zhMode 时回退英文且不报错', () => {
+    const result = parseBackup(
+      JSON.stringify({
+        app: BACKUP_APP,
+        schemaVersion: 2,
+        sessions: [makeSession({ language: 'en' })],
+        prefs: { theme: 'light', strict: true },
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.prefs.language).toBe('en');
+    expect(result.payload.sessions[0]?.zhMode).toBeUndefined();
+  });
+
+  it('zhMode 非法时拒绝导入', () => {
+    const bad = { ...makeSession(), zhMode: 'unknown' };
+    const result = parseBackup(
+      JSON.stringify({
+        app: BACKUP_APP,
+        schemaVersion: 2,
+        sessions: [bad],
+        prefs,
+      }),
+    );
+
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error).toMatch(/zhMode/);
   });
 });

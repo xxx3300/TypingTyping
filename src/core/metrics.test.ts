@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { applyEvent, createEngine } from './engine';
 import { computeConsistency, computeMetrics, CONSISTENCY_MIN_SAMPLES } from './metrics';
+import { annotateChinese, buildZhTarget } from './zh';
 import type { EngineState, SamplePoint } from './types';
 
 function typeText(state: EngineState, text: string, t: number): EngineState {
@@ -100,6 +101,73 @@ describe('computeMetrics 基础口径', () => {
     expect(metrics.accuracy).toBeCloseTo(66.6667, 3);
     expect(metrics.netWpm).toBeCloseTo(1.6, 6);
     expect(metrics.rawWpm).toBeCloseTo(2.4, 6);
+  });
+});
+
+describe('中文指标(§8 中文按字/分)', () => {
+  const annotated = annotateChinese('你好，世界', 'nǐ hǎo shì jiè');
+  const hanzi = buildZhTarget(annotated, 'hanzi');
+  const pinyin = buildZhTarget(annotated, 'pinyin');
+
+  it('汉字模式:上屏 2 个字 / 4 秒 = 30 字/分,标点不进分母', () => {
+    let engine = createEngine(hanzi.target);
+    engine = applyEvent(engine, { type: 'commit', text: '你好', t: 0 });
+    engine = applyEvent(engine, { type: 'tick', t: 4_000 });
+
+    const metrics = computeMetrics(engine, { language: 'zh', units: hanzi.units });
+    expect(metrics.durationMs).toBe(4_000);
+    expect(metrics.correctChars).toBe(2);
+    expect(metrics.typedChars).toBe(2);
+    expect(metrics.submittedChars).toBe(2);
+    expect(metrics.submittedUnits).toBe(2);
+    expect(metrics.netWpm).toBeCloseTo(30, 6);
+    expect(metrics.rawWpm).toBeCloseTo(30, 6);
+    expect(metrics.accuracy).toBe(100);
+    expect(metrics.kps).toBeCloseTo(0.5, 6);
+  });
+
+  it('拼音模式:一个音节算一个字,字母只进准确率与 KPS', () => {
+    let engine = createEngine(pinyin.target, { speedUnit: 'cpm' });
+    engine = typeText(engine, 'nihao', 0);
+    engine = applyEvent(engine, { type: 'tick', t: 4_000 });
+
+    const metrics = computeMetrics(engine, { language: 'zh', units: pinyin.units });
+    expect(metrics.correctChars).toBe(2);
+    expect(metrics.submittedChars).toBe(5);
+    expect(metrics.submittedUnits).toBe(2);
+    expect(metrics.netWpm).toBeCloseTo(30, 6);
+    expect(metrics.rawWpm).toBeCloseTo(30, 6);
+    expect(metrics.accuracy).toBe(100);
+    expect(metrics.kps).toBeCloseTo(1.25, 6);
+  });
+
+  it('标点不算「字」:提交 2 字 + 1 个标点,分母仍是 2 字', () => {
+    let engine = createEngine(hanzi.target);
+    engine = applyEvent(engine, { type: 'commit', text: '你好', t: 0 });
+    engine = applyEvent(engine, { type: 'commit', text: '，', t: 100 });
+    engine = applyEvent(engine, { type: 'tick', t: 4_000 });
+
+    const metrics = computeMetrics(engine, { language: 'zh', units: hanzi.units });
+    expect(metrics.correctChars).toBe(2);
+    expect(metrics.typedChars).toBe(2);
+    expect(metrics.submittedChars).toBe(3);
+    expect(metrics.submittedUnits).toBe(2);
+    expect(metrics.netWpm).toBeCloseTo(30, 6);
+    expect(metrics.rawWpm).toBeCloseTo(30, 6);
+  });
+
+  it('拼音打错字母时整字不算正确,历史提交仍计数', () => {
+    let engine = createEngine(pinyin.target);
+    engine = typeText(engine, 'nix', 0); // 你 对,好 错
+    engine = applyEvent(engine, { type: 'tick', t: 4_000 });
+
+    const metrics = computeMetrics(engine, { language: 'zh', units: pinyin.units });
+    expect(metrics.correctChars).toBe(1);
+    expect(metrics.submittedChars).toBe(3);
+    expect(metrics.submittedUnits).toBe(2);
+    expect(metrics.netWpm).toBeCloseTo(15, 6);
+    expect(metrics.rawWpm).toBeCloseTo(30, 6);
+    expect(metrics.accuracy).toBeCloseTo(66.6667, 3);
   });
 });
 

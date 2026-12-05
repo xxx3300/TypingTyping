@@ -9,10 +9,28 @@
  */
 
 import { activeElapsedMs } from './engine';
-import type { EngineState, PracticeMetrics, SamplePoint } from './types';
+import type {
+  EngineState,
+  Language,
+  PracticeMetrics,
+  SamplePoint,
+  ZhUnit,
+} from './types';
 
 /** 一致性至少需要的采样点数(1 秒 1 点,即 10 秒) */
 export const CONSISTENCY_MIN_SAMPLES = 10;
+
+/**
+ * 指标口径选项。
+ *
+ * 英文按「字符 / 5」算 WPM;中文按「字」算 CPM,`units` 给出每 1 个字
+ * 在引擎目标里的下标区间(汉字模式 1 个字 = 1 个字符,拼音模式 1 个字 =
+ * 一个音节的所有字母)。不传 units 时按单个字符计。
+ */
+export interface MetricsOptions {
+  readonly language: Language;
+  readonly units?: readonly ZhUnit[];
+}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -39,14 +57,51 @@ export function computeConsistency(samples: readonly SamplePoint[]): number | nu
 }
 
 /** 计算实时/结算指标。时间用引擎状态里的 now,结束后自动冻结 */
-export function computeMetrics(state: EngineState): PracticeMetrics {
+export function computeMetrics(
+  state: EngineState,
+  options: MetricsOptions = { language: 'en' },
+): PracticeMetrics {
   const durationMs = activeElapsedMs(state);
 
-  let typedChars = 0;
   let correctChars = 0;
-  for (const status of state.status) {
-    if (status !== 'idle') typedChars += 1;
-    if (status === 'correct' || status === 'fixed') correctChars += 1;
+  let typedChars = 0;
+  let submittedUnits = 0;
+
+  if (options.language === 'zh' && options.units !== undefined && options.units.length > 0) {
+    // 中文:一个字 = 一个单元;拼音模式的单元是音节里的全部字母
+    for (const unit of options.units) {
+      let allCorrect = true;
+      let touched = false;
+      for (let index = unit.start; index < unit.end; index += 1) {
+        const status = state.status[index] ?? 'idle';
+        if (status !== 'idle') touched = true;
+        if (status !== 'correct' && status !== 'fixed') allCorrect = false;
+      }
+      if (allCorrect) correctChars += 1;
+      if (touched) typedChars += 1;
+    }
+
+    const owner = new Int32Array(state.target.length + 1).fill(-1);
+    for (let unitIndex = 0; unitIndex < options.units.length; unitIndex += 1) {
+      const unit = options.units[unitIndex];
+      if (unit === undefined) continue;
+      for (let index = unit.start; index < unit.end; index += 1) {
+        owner[index] = unitIndex;
+      }
+    }
+
+    const touchedUnits = new Set<number>();
+    for (const keystroke of state.keystrokes) {
+      const unitIndex = owner[keystroke.index] ?? -1;
+      if (unitIndex >= 0) touchedUnits.add(unitIndex);
+    }
+    submittedUnits = touchedUnits.size;
+  } else {
+    for (const status of state.status) {
+      if (status !== 'idle') typedChars += 1;
+      if (status === 'correct' || status === 'fixed') correctChars += 1;
+    }
+    submittedUnits = state.keystrokes.length;
   }
 
   const submittedChars = state.keystrokes.length;
@@ -56,8 +111,15 @@ export function computeMetrics(state: EngineState): PracticeMetrics {
   }
 
   const minutes = durationMs / 60_000;
-  const netWpm = minutes > 0 ? correctChars / 5 / minutes : 0;
-  const rawWpm = minutes > 0 ? submittedChars / 5 / minutes : 0;
+  // 中文净速度按「字/分」,英文按「词/分」(5 字符 1 词)
+  const netWpm =
+    minutes > 0 ? (options.language === 'zh' ? correctChars / minutes : correctChars / 5 / minutes) : 0;
+  const rawWpm =
+    minutes > 0
+      ? options.language === 'zh'
+        ? submittedUnits / minutes
+        : submittedChars / 5 / minutes
+      : 0;
   const accuracy =
     submittedChars > 0 ? (correctSubmissions / submittedChars) * 100 : 100;
   const kps = durationMs > 0 ? submittedChars / (durationMs / 1_000) : 0;
@@ -69,6 +131,7 @@ export function computeMetrics(state: EngineState): PracticeMetrics {
     submittedChars,
     correctSubmissions,
     errors: submittedChars - correctSubmissions,
+    submittedUnits,
     netWpm,
     rawWpm,
     accuracy,

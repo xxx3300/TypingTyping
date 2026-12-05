@@ -8,8 +8,8 @@
  * 备份里只有 sessions 与界面偏好,不包含任何设备信息。
  */
 
-import { isLanguage, isRunKind, isStarRating } from '../core/types';
-import type { Language, SamplePoint, Session, StarRating } from '../core/types';
+import { isLanguage, isRunKind, isStarRating, isZhMode } from '../core/types';
+import type { Language, SamplePoint, Session, StarRating, ZhMode } from '../core/types';
 import { isThemeMode, type ThemeMode } from './prefs';
 import { migrateSessionV1, SCHEMA_VERSION, type LegacySessionV1 } from './schema';
 
@@ -23,6 +23,8 @@ export const MAX_BACKUP_SAMPLES = 200_000;
 export interface BackupPrefs {
   readonly theme: ThemeMode;
   readonly strict: boolean;
+  /** 上次选择的练习语言;旧备份没有这个字段时回退英文 */
+  readonly language: Language;
 }
 
 /** 一个可直接 JSON.stringify 的备份对象 */
@@ -49,6 +51,7 @@ export type ParseBackupResult =
 const DEFAULT_PREFS: BackupPrefs = {
   theme: 'system',
   strict: false,
+  language: 'en',
 };
 
 /** 组装备份。sessions 会按开始时间从新到旧排好 */
@@ -66,6 +69,7 @@ export function buildExport(
     prefs: {
       theme: prefs.theme,
       strict: prefs.strict,
+      language: prefs.language,
     },
   };
 }
@@ -239,6 +243,13 @@ function parseSession(value: unknown, label: string): Session {
   }
   if (stars === null) score = null;
 
+  let zhMode: ZhMode | undefined;
+  const zhModeValue = record['zhMode'];
+  if (zhModeValue !== undefined && zhModeValue !== null) {
+    if (!isZhMode(zhModeValue)) fail(`${label}.zhMode 不是支持的中文模式`);
+    zhMode = zhModeValue;
+  }
+
   return {
     id,
     startedAt,
@@ -246,6 +257,7 @@ function parseSession(value: unknown, label: string): Session {
     language,
     runKind,
     ...(levelId === undefined ? {} : { levelId }),
+    ...(zhMode === undefined ? {} : { zhMode }),
     durationMs,
     textLength,
     correctChars,
@@ -304,6 +316,7 @@ function parsePrefs(value: unknown): BackupPrefs {
   return {
     theme: isThemeMode(record['theme']) ? record['theme'] : DEFAULT_PREFS.theme,
     strict: typeof record['strict'] === 'boolean' ? record['strict'] : DEFAULT_PREFS.strict,
+    language: isLanguage(record['language']) ? record['language'] : DEFAULT_PREFS.language,
   };
 }
 

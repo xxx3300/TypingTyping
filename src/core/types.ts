@@ -12,6 +12,14 @@ export type Language = 'en' | 'zh';
 export type RunKind = 'level' | 'endless';
 
 /**
+ * 中文判分模式(§7.2)。
+ *
+ * hanzi: 系统中文输入法上屏,比对上屏的汉字
+ * pinyin: 切英文键盘直接敲拼音字母,逐字母比对
+ */
+export type ZhMode = 'hanzi' | 'pinyin';
+
+/**
  * 目标文本中单个字符的状态。
  *
  * idle:   还没输入
@@ -45,6 +53,16 @@ export interface EngineOptions {
   readonly limitMs?: number | null;
   /** 严格模式:打错后光标不前进 */
   readonly strict?: boolean;
+  /**
+   * 速度单位。wpm = 每 5 个字符算 1 词(英文);cpm = 每个字符算 1 字(中文)。
+   * 只影响每秒采样点的速度,不影响指标口径(指标由 metrics 按语言算)。
+   */
+  readonly speedUnit?: 'wpm' | 'cpm';
+  /**
+   * 字符等价判断。中文非严格模式下用它把「，」和「,」视为同一个字符(§7.1)。
+   * 不传则严格逐字符比较。
+   */
+  readonly equivalent?: (expected: string, actual: string) => boolean;
 }
 
 /**
@@ -54,6 +72,8 @@ export interface EngineOptions {
 export interface Keystroke {
   readonly t: number;
   readonly activeT: number;
+  /** 提交时目标文本中的下标;超长输入等于目标长度。中文按字分组时用它归因 */
+  readonly index: number;
   /** 目标文本(中文可能一次对应多个字) */
   readonly expected: string;
   /** 实际输入的内容 */
@@ -96,6 +116,10 @@ export interface EngineState {
   /** 限时模式上限;其他模式为 null */
   readonly limitMs: number | null;
   readonly strict: boolean;
+  /** 每秒采样点的速度除数:英文 5(按词算),中文 1(按字算) */
+  readonly speedDivisor: number;
+  /** 非严格模式下的字符等价判断;没有则为 null */
+  readonly equivalent: ((expected: string, actual: string) => boolean) | null;
   readonly keystrokes: readonly Keystroke[];
   /** 当前暂停的起点;未暂停为 null */
   readonly pausedAt: number | null;
@@ -125,9 +149,11 @@ export interface PracticeMetrics {
   readonly correctSubmissions: number;
   /** 历史错误提交字符数 */
   readonly errors: number;
-  /** 净速度:英文 WPM,中文 CPM(中文口径在 M3 接入) */
+  /** 历史提交的「字」数(中文按字分组;英文等于 submittedChars) */
+  readonly submittedUnits: number;
+  /** 净速度:英文 WPM,中文 CPM(字/分) */
   readonly netWpm: number;
-  /** 原始速度:英文 WPM,中文 CPM */
+  /** 原始速度:英文 WPM,中文 CPM(字/分) */
   readonly rawWpm: number;
   /** 准确率 0-100;没有提交时按 100 处理 */
   readonly accuracy: number;
@@ -199,6 +225,8 @@ export interface Session {
   readonly kps: number;
   /** 逐键错误次数。英文有效,中文退化为空对象 */
   readonly errorsByKey: Readonly<Record<string, number>>;
+  /** 中文判分模式;英文记录没有这个字段 */
+  readonly zhMode?: ZhMode;
   /** 结算星级;局太短为 null */
   readonly stars: StarRating | null;
   /** 结算综合分;局太短为 null */
@@ -233,6 +261,11 @@ export function isStarRating(value: unknown): value is StarRating {
   return (STAR_RATINGS as readonly unknown[]).includes(value);
 }
 
+/** 判断是否为支持的中文判分模式 */
+export function isZhMode(value: unknown): value is ZhMode {
+  return value === 'hanzi' || value === 'pinyin';
+}
+
 /**
  * 练习偏好。只存严格模式这类界面偏好,不是成绩。
  * M1.1 起档位由首页/关卡决定,不再存 wordCount / durationSec。
@@ -241,17 +274,71 @@ export interface PracticeConfig {
   readonly strict: boolean;
 }
 
+/** 中文内容类型:常用字 / 常用词 / 带注音短文 */
+export type ChineseLevelKind = 'chars' | 'words' | 'text';
+
+/** 一篇内置中文短文(带预注音) */
+export interface ChineseText {
+  readonly id: string;
+  readonly title: string;
+  readonly author: string;
+  readonly source: string;
+  readonly text: string;
+  /** 与 text 中汉字顺序一一对应的带声调拼音,空格分隔 */
+  readonly pinyin: string;
+}
+
+/**
+ * 注音后的中文文本。pinyin 与 letters 都按「码点」对齐,
+ * 标点、空格等非汉字位置为 null。
+ */
+export interface AnnotatedChinese {
+  readonly text: string;
+  /** 带声调拼音,展示用 */
+  readonly pinyin: readonly (string | null)[];
+  /** 无声调、可直接敲的字母(ü 写作 v),pinyin 模式比对用 */
+  readonly letters: readonly (string | null)[];
+}
+
+/**
+ * 中文计「字」单元。[start, end) 是引擎目标里的下标区间;
+ * 汉字模式一个汉字一格,拼音模式一个音节的所有字母算一格。
+ */
+export interface ZhUnit {
+  readonly charIndex: number;
+  readonly start: number;
+  readonly end: number;
+}
+
+/** 中文目标文本在某种判分模式下的引擎目标与展示信息 */
+export interface ZhRunTarget {
+  readonly mode: ZhMode;
+  /** 引擎目标:汉字模式是原文,拼音模式是无声调字母串 */
+  readonly target: string;
+  /** 展示用原文(始终是汉字与标点) */
+  readonly display: string;
+  /** 引擎目标的每个下标属于原文第几个码点 */
+  readonly owner: readonly number[];
+  /** 计「字」单元(只含汉字) */
+  readonly units: readonly ZhUnit[];
+}
+
 /** 一关的静态定义。M1.1 用固定 seed 生成目标;正式关卡内容在 M6 */
 export interface LevelDefinition {
   /** 关卡序号,从 1 开始 */
   readonly id: number;
-  /** 这一关抽多少个英文词 */
-  readonly wordCount: number;
+  readonly language: Language;
+  /** 这一关抽多少个单位:英文是词数,中文是字数或词数 */
+  readonly unitCount: number;
   /** 固定随机种子,保证同一关每次打开是同一段文本 */
   readonly seed: number;
+  /** 中文关卡的内容类型;英文不填 */
+  readonly zhKind?: ChineseLevelKind;
+  /** 中文短文关卡用到的文本 id,按顺序拼接;长文关可以有多篇 */
+  readonly textIds?: readonly string[];
 }
 
 /** 当前这一局从哪来 */
 export type PracticeRun =
   | { readonly kind: 'level'; readonly level: LevelDefinition }
-  | { readonly kind: 'endless' };
+  | { readonly kind: 'endless'; readonly language: Language };

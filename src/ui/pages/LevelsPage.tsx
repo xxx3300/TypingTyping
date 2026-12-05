@@ -1,7 +1,7 @@
 import { useEffect, type ReactElement } from 'react';
 
 import { bestStarsByLevel } from '../../core/history';
-import { LEVELS } from '../../core/levels';
+import { levelsFor } from '../../core/levels';
 import { levelBaseSpeed } from '../../core/rating';
 import { listSessions } from '../../storage/sessions';
 import { BackIcon, StarIcon } from '../components/PracticeIcons';
@@ -10,24 +10,28 @@ import { useKeyTransitionStore } from '../state/key-transition-store';
 import { usePracticeStore } from '../state/practice-store';
 
 /**
- * 英文关卡页:20 个生成式关卡 + 无尽模式。
+ * 关卡页:中英各一条 20 关 + 无尽模式。
  *
- * 只保留关数、目标 WPM 和星级;不显示「20 关」计数或操作说明。
- * M2 起星级从 IndexedDB 的历史记录回填,刷新后不再丢。
+ * 只保留关数、目标速度与星级;不显示「20 关」计数或操作说明。
+ * 星级从 IndexedDB 的历史记录回填,按语言分开,刷新后不再丢。
  */
 export default function LevelsPage(): ReactElement {
+  const language = usePracticeStore((state) => state.language);
   const startLevel = usePracticeStore((state) => state.startLevel);
   const startEndless = usePracticeStore((state) => state.startEndless);
   const levelStars = usePracticeStore((state) => state.levelStars);
   const hydrateLevelStars = usePracticeStore((state) => state.hydrateLevelStars);
   const startKeyTransition = useKeyTransitionStore((state) => state.start);
 
+  const levels = levelsFor(language);
+  const starsForLanguage = levelStars[language];
+
   // 读历史里的关卡最高星;读失败不阻塞关卡页,本次会话的星仍然有效
   useEffect(() => {
     let cancelled = false;
     void listSessions()
       .then((sessions) => {
-        if (!cancelled) hydrateLevelStars(bestStarsByLevel(sessions));
+        if (!cancelled) hydrateLevelStars(language, bestStarsByLevel(sessions, language));
       })
       .catch((error: unknown) => {
         console.error('读取关卡星级失败', error);
@@ -36,7 +40,7 @@ export default function LevelsPage(): ReactElement {
     return () => {
       cancelled = true;
     };
-  }, [hydrateLevelStars]);
+  }, [hydrateLevelStars, language]);
 
   const openLevel = (levelId: number): void => {
     startLevel(levelId);
@@ -47,6 +51,8 @@ export default function LevelsPage(): ReactElement {
     startEndless();
     startKeyTransition('/practice');
   };
+
+  const speedUnit = language === 'zh' ? '字/分' : 'WPM';
 
   return (
     <section className="levels">
@@ -61,7 +67,7 @@ export default function LevelsPage(): ReactElement {
         >
           <BackIcon />
         </button>
-        <h1 className="levels__title">英文打字</h1>
+        <h1 className="levels__title">{language === 'zh' ? '中文打字' : '英文打字'}</h1>
       </header>
 
       <button type="button" className="endless-card" onClick={openEndless}>
@@ -78,8 +84,8 @@ export default function LevelsPage(): ReactElement {
         </div>
 
         <div className="level-grid">
-          {LEVELS.map((level) => {
-            const stars = levelStars[level.id] ?? 0;
+          {levels.map((level) => {
+            const stars = starsForLanguage[level.id] ?? 0;
             return (
               <button
                 type="button"
@@ -92,7 +98,9 @@ export default function LevelsPage(): ReactElement {
                 <span className="level-card__top">
                   <span className="level-card__num">{String(level.id).padStart(2, '0')}</span>
                   <span className="level-card__goal">
-                    {level.id === 1 ? '入门关' : `目标 ${Math.round(levelBaseSpeed(level.id))} WPM`}
+                    {level.id === 1
+                      ? '入门关'
+                      : `目标 ${Math.round(levelBaseSpeed(level.id))} ${speedUnit}`}
                   </span>
                 </span>
 

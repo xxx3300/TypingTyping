@@ -13,6 +13,8 @@ import type {
   PracticeRun,
   RatingResult,
   Session,
+  ZhMode,
+  ZhUnit,
 } from './types';
 
 export interface BuildSessionInput {
@@ -22,6 +24,10 @@ export interface BuildSessionInput {
   readonly rating: RatingResult;
   readonly run: PracticeRun;
   readonly language: Language;
+  /** 中文这一局用的判分模式;英文不传 */
+  readonly zhMode?: ZhMode;
+  /** 中文计字单元;传了就用单元数当 textLength(汉字数) */
+  readonly units?: readonly ZhUnit[];
   /** 第一个字符键按下的墙钟时间(不是 performance.now) */
   readonly startedAt: number;
   /** 本局结束的墙钟时间 */
@@ -30,7 +36,7 @@ export interface BuildSessionInput {
 
 /** 组装一条练习记录。调用前必须保证这一局已经结束 */
 export function buildSession(input: BuildSessionInput): Session {
-  const { id, engine, metrics, rating, run, language, startedAt, endedAt } = input;
+  const { id, engine, metrics, rating, run, language, zhMode, units, startedAt, endedAt } = input;
   // 系统时钟回拨等极端情况也不让 endedAt 早于 startedAt
   const safeEndedAt = Math.max(endedAt, startedAt);
 
@@ -40,7 +46,7 @@ export function buildSession(input: BuildSessionInput): Session {
     endedAt: safeEndedAt,
     language,
     durationMs: metrics.durationMs,
-    textLength: Array.from(engine.target).length,
+    textLength: units !== undefined ? units.length : Array.from(engine.target).length,
     correctChars: metrics.correctChars,
     typedChars: metrics.typedChars,
     submittedChars: metrics.submittedChars,
@@ -54,6 +60,7 @@ export function buildSession(input: BuildSessionInput): Session {
     stars: rating.stars,
     score: rating.score,
     samples: engine.samples,
+    ...(zhMode === undefined ? {} : { zhMode }),
   };
 
   if (run.kind === 'level') {

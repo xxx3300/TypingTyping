@@ -1,5 +1,7 @@
 import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
 
+import type { Language } from '../../core/types';
+import ConfirmDialog from '../components/ConfirmDialog';
 import CrossfadeImage from '../components/CrossfadeImage';
 import PlayfulBubble from '../components/PlayfulBubble';
 import { SettingsIcon } from '../components/PracticeIcons';
@@ -10,6 +12,7 @@ import {
   type FullCharacter,
 } from '../characters';
 import { navigate } from '../router';
+import { usePracticeStore } from '../state/practice-store';
 
 /**
  * 首页:品牌 + 全身角色气泡 + 语言入口 + 小号结果/统计。
@@ -33,6 +36,10 @@ const BUBBLE_HIDDEN_MS = 3600;
 type BubblePhase = 'in' | 'out' | 'off';
 
 export default function HomePage(): ReactElement {
+  const language = usePracticeStore((state) => state.language);
+  const setLanguage = usePracticeStore((state) => state.setLanguage);
+  const engine = usePracticeStore((state) => state.engine);
+  const [pendingLanguage, setPendingLanguage] = useState<Language | null>(null);
   const [bubblePhase, setBubblePhase] = useState<BubblePhase>('in');
   const [bubbleIndex, setBubbleIndex] = useState(() => pickIndex(MASCOT_LINES.length));
   const [character, setCharacter] = useState<FullCharacter>(() => pickRandom(FULL_CHARACTERS));
@@ -69,6 +76,28 @@ export default function HomePage(): ReactElement {
 
   const characterSide = character.bubbleSide === 'left' ? 'right' : 'left';
   const bubbleText = MASCOT_LINES[bubbleIndex] ?? MASCOT_LINES[0];
+
+  /** 练习还没结束就切语言会丢掉这一局,先确认(§9.4) */
+  const requestLanguage = (next: Language): void => {
+    if (next === language) {
+      navigate('/levels');
+      return;
+    }
+    const inProgress = engine.startedAt !== null && engine.endedAt === null;
+    if (inProgress) {
+      setPendingLanguage(next);
+      return;
+    }
+    setLanguage(next);
+    navigate('/levels');
+  };
+
+  const confirmLanguage = (): void => {
+    if (pendingLanguage === null) return;
+    setLanguage(pendingLanguage);
+    setPendingLanguage(null);
+    navigate('/levels');
+  };
 
   return (
     <section className="home">
@@ -123,9 +152,11 @@ export default function HomePage(): ReactElement {
         <div className="language-grid">
           <button
             type="button"
-            className="language-card language-card--en"
+            className={
+              language === 'en' ? 'language-card language-card--en is-active' : 'language-card language-card--en'
+            }
             onClick={() => {
-              navigate('/levels');
+              requestLanguage('en');
             }}
           >
             <span className="language-card__code" aria-hidden="true">
@@ -136,15 +167,17 @@ export default function HomePage(): ReactElement {
 
           <button
             type="button"
-            className="language-card language-card--zh"
-            disabled
-            title="中文输入法与拼音将在 M3 接入"
+            className={
+              language === 'zh' ? 'language-card language-card--zh is-active' : 'language-card language-card--zh'
+            }
+            onClick={() => {
+              requestLanguage('zh');
+            }}
           >
             <span className="language-card__code" aria-hidden="true">
               中
             </span>
             <span className="language-card__title">中文打字</span>
-            <span className="language-card__badge">M3 接入</span>
           </button>
         </div>
       </div>
@@ -169,6 +202,18 @@ export default function HomePage(): ReactElement {
           统计
         </button>
       </div>
+
+      <ConfirmDialog
+        open={pendingLanguage !== null}
+        title="切换语言？"
+        confirmLabel="放弃并切换"
+        onCancel={() => {
+          setPendingLanguage(null);
+        }}
+        onConfirm={confirmLanguage}
+      >
+        <p>当前这一局还没结束，切换语言会放弃它。</p>
+      </ConfirmDialog>
     </section>
   );
 }

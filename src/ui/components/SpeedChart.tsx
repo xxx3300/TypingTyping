@@ -20,9 +20,11 @@ const MIN_WINDOW_SECONDS = 5;
 
 export interface SpeedChartProps {
   readonly samples: readonly SamplePoint[];
+  /** 速度单位:英文 WPM,中文 字/分 */
+  readonly unit?: string;
 }
 
-function SpeedChart({ samples }: SpeedChartProps): ReactElement {
+function SpeedChart({ samples, unit = 'WPM' }: SpeedChartProps): ReactElement {
   const latest = samples.length > 0 ? (samples[samples.length - 1]?.t ?? 0) : 0;
   const latestSeconds = latest / 1_000;
   const spanSeconds = Math.min(
@@ -62,7 +64,7 @@ function SpeedChart({ samples }: SpeedChartProps): ReactElement {
       <div className="chart__head">
         <span className="chart__title">节奏</span>
         <span className="chart__now">
-          {latestSpeed === null ? '—' : `${Math.round(latestSpeed)} WPM`}
+          {latestSpeed === null ? '—' : `${Math.round(latestSpeed)} ${unit}`}
         </span>
       </div>
 
@@ -74,7 +76,7 @@ function SpeedChart({ samples }: SpeedChartProps): ReactElement {
           aria-label={
             latestSpeed === null
               ? '还没有速度数据，开始输入后按秒记录'
-              : `当前每秒净速度约 ${Math.round(latestSpeed)} WPM`
+              : `当前每秒净速度约 ${Math.round(latestSpeed)} ${unit}`
           }
         >
           <defs>

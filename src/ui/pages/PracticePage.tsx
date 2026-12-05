@@ -11,6 +11,9 @@ import { createPortal } from 'react-dom';
 import { computeMetrics } from '../../core/metrics';
 import { LEVEL_COUNT } from '../../core/levels';
 import { computeRating } from '../../core/rating';
+import { splitChars } from '../../core/text';
+import type { ZhMode } from '../../core/types';
+import { isHanChar } from '../../core/zh';
 import CrossfadeImage from '../components/CrossfadeImage';
 import { BackIcon } from '../components/PracticeIcons';
 import PracticeToolbar from '../components/PracticeToolbar';
@@ -26,22 +29,32 @@ import { navigate } from '../router';
 import { usePracticeStore } from '../state/practice-store';
 
 /**
- * 打字页:只留大语料、四项指标、折线,以及右上角三个工具。
+ * 打字页:只留大语料、四项指标、折线,以及右上角工具。
  *
- * M1.1 去掉了档位、说明文字、页脚、进度条和连击标签。
- * 一局的来源(关卡 / 无尽)在 store 里,由首页/关卡页设置。
+ * M3 起中文在同一页完成:Ime 适配层负责把系统输入法的上屏文本交给引擎;
+ * 拼音模式用英文键盘逐字母比对。模式与输入环境不符时只提示、不记分。
  */
+
+/** 汉字模式下可接受的 ASCII 字符(标点、空格、换行由引擎的等价判断处理) */
+const ASCII_PRINTABLE = /^[\x20-\x7e]$/;
+
 export default function PracticePage(): ReactElement {
   const config = usePracticeStore((state) => state.config);
   const engine = usePracticeStore((state) => state.engine);
   const sessionId = usePracticeStore((state) => state.sessionId);
   const target = usePracticeStore((state) => state.target);
+  const displayTarget = usePracticeStore((state) => state.displayTarget);
   const targetTitle = usePracticeStore((state) => state.targetTitle);
   const run = usePracticeStore((state) => state.run);
+  const language = usePracticeStore((state) => state.language);
+  const zhMode = usePracticeStore((state) => state.zhMode);
+  const zh = usePracticeStore((state) => state.zh);
+  const units = usePracticeStore((state) => state.units);
   const resultVisible = usePracticeStore((state) => state.resultVisible);
   const companionVisible = usePracticeStore((state) => state.companionVisible);
   const toast = usePracticeStore((state) => state.toast);
   const toastNonce = usePracticeStore((state) => state.toastNonce);
+  const imeNotice = usePracticeStore((state) => state.imeNotice);
 
   const restart = usePracticeStore((state) => state.restart);
   const startLevel = usePracticeStore((state) => state.startLevel);
@@ -49,6 +62,7 @@ export default function PracticePage(): ReactElement {
   const tick = usePracticeStore((state) => state.tick);
   const pause = usePracticeStore((state) => state.pause);
   const setStrict = usePracticeStore((state) => state.setStrict);
+  const setZhMode = usePracticeStore((state) => state.setZhMode);
   const toggleCompanion = usePracticeStore((state) => state.toggleCompanion);
   const recordLevelStars = usePracticeStore((state) => state.recordLevelStars);
   const dismissResult = usePracticeStore((state) => state.dismissResult);
@@ -63,12 +77,24 @@ export default function PracticePage(): ReactElement {
   }, [sessionId]);
 
   const frameRef = useRef<HTMLDivElement>(null);
+  const imeInputRef = useRef<HTMLTextAreaElement>(null);
   const focusTyping = useCallback((): void => {
-    frameRef.current?.focus({ preventScroll: true });
-  }, []);
+    if (language === 'zh') {
+      imeInputRef.current?.focus({ preventScroll: true });
+    } else {
+      frameRef.current?.focus({ preventScroll: true });
+    }
+  }, [language]);
 
   const levelIndex = run.kind === 'level' ? run.level.id : null;
-  const metrics = useMemo(() => computeMetrics(engine), [engine]);
+  const metrics = useMemo(
+    () =>
+      computeMetrics(engine, {
+        language,
+        units: language === 'zh' ? units : undefined,
+      }),
+    [engine, language, units],
+  );
   const rating = useMemo(
     () =>
       computeRating({
@@ -82,6 +108,8 @@ export default function PracticePage(): ReactElement {
 
   const paused = engine.pausedAt !== null;
   const finished = engine.endedAt !== null;
+  const speedLabel = language === 'zh' ? '字/分' : '净 WPM';
+  const speedUnit = language === 'zh' ? '字/分' : 'WPM';
 
   // 100ms 心跳:刷新实时用时、触发 10 秒空闲暂停
   useEffect(() => {
@@ -93,7 +121,7 @@ export default function PracticePage(): ReactElement {
     };
   }, [tick]);
 
-  // 打开页面就聚焦打字区;离开页面时自动暂停
+  // 打开页面就聚焦输入区;离开页面时自动暂停
   useEffect(() => {
     focusTyping();
   }, [focusTyping]);
@@ -118,8 +146,41 @@ export default function PracticePage(): ReactElement {
   // 本局结束且拿到星级时,记进本次会话的关卡星图(不落盘)
   useEffect(() => {
     if (!resultVisible || run.kind !== 'level' || rating.stars === null) return;
-    recordLevelStars(run.level.id, rating.stars);
+    recordLevelStars(run.level.language, run.level.id, rating.stars);
   }, [resultVisible, run, rating.stars, recordLevelStars]);
+
+  /**
+   * 汉字模式下的上屏提交。纯英文说明输入法没开,只提示、不记分(§7.3)。
+   */
+  const handleImeCommit = useCallback(
+    (text: string): void => {
+      const store = usePracticeStore.getState();
+      if (store.language !== 'zh') return;
+
+      if (store.zhMode === 'pinyin') {
+        store.notifyImeMismatch('need-english', performance.now());
+        return;
+      }
+
+      if (/[A-Za-z0-9]/.test(text) && !/[一-鿿]/.test(text)) {
+        store.notifyImeMismatch('need-ime', performance.now());
+        return;
+      }
+
+      store.clearImeNotice();
+      store.dispatch({ type: 'commit', text, t: performance.now() });
+    },
+    [],
+  );
+
+  const handleImeCompositionStart = useCallback((): void => {
+    const store = usePracticeStore.getState();
+    if (store.language !== 'zh') return;
+    // 拼音模式应该用英文键盘;检测到 composition 就暂停记分并提示
+    if (store.zhMode === 'pinyin') {
+      store.notifyImeMismatch('need-english', performance.now());
+    }
+  }, []);
 
   // 全局键盘:引擎只收规范化事件,不碰 DOM Event
   useEffect(() => {
@@ -136,11 +197,15 @@ export default function PracticePage(): ReactElement {
       }
 
       const targetElement = event.target;
-      if (
-        targetElement instanceof HTMLElement &&
-        targetElement.closest('input, textarea, select, button, a, [contenteditable="true"]')
-      ) {
-        return;
+      if (targetElement instanceof HTMLElement) {
+        // 隐藏的输入法输入框由本页接管;其他表单控件/按钮保持原生行为
+        const imeInput = targetElement.closest('[data-ime-input="true"]');
+        if (
+          imeInput === null &&
+          targetElement.closest('input, textarea, select, button, a, [contenteditable="true"]')
+        ) {
+          return;
+        }
       }
 
       if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -159,10 +224,36 @@ export default function PracticePage(): ReactElement {
         return;
       }
 
-      if (event.key.length === 1) {
-        event.preventDefault();
-        store.dispatch({ type: 'char', ch: event.key, t: performance.now() });
+      const state = usePracticeStore.getState();
+      const expected = splitChars(state.target)[state.engine.cursor] ?? '';
+
+      if (event.key === 'Enter') {
+        if (expected === '\n') {
+          event.preventDefault();
+          store.clearImeNotice();
+          store.dispatch({ type: 'char', ch: '\n', t: performance.now() });
+        }
+        return;
       }
+
+      if (event.key.length !== 1) return;
+
+      if (state.language === 'zh' && state.zhMode === 'hanzi') {
+        // 目标位置是汉字却收到半角字符:输入法没开,不记分
+        if (isHanChar(expected) && ASCII_PRINTABLE.test(event.key)) {
+          event.preventDefault();
+          store.notifyImeMismatch('need-ime', performance.now());
+          return;
+        }
+      }
+
+      event.preventDefault();
+      store.clearImeNotice();
+      const ch =
+        state.language === 'zh' && state.zhMode === 'pinyin'
+          ? event.key.toLowerCase()
+          : event.key;
+      store.dispatch({ type: 'char', ch, t: performance.now() });
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -171,7 +262,7 @@ export default function PracticePage(): ReactElement {
     };
   }, [focusTyping]);
 
-  // 连击每满 25 次,让 WPM 卡片闪一次(不循环);不再显示连击文字
+  // 连击每满 25 次,让速度卡片闪一次(不循环);不再显示连击文字
   const milestone = Math.floor(engine.consecutiveCorrect / 25);
   const previousMilestone = useRef(0);
   const [pulse, setPulse] = useState(0);
@@ -227,6 +318,21 @@ export default function PracticePage(): ReactElement {
     focusTyping();
   }, [run, startLevel, dismissResult, nextEndless, focusTyping]);
 
+  const handleSwitchMode = useCallback(
+    (mode: ZhMode): void => {
+      setZhMode(mode);
+      // 切换后焦点要落到新的输入元素上(汉字模式用隐藏 textarea)
+      window.setTimeout(() => {
+        const store = usePracticeStore.getState();
+        if (store.language === 'zh') {
+          if (store.zhMode === 'hanzi') imeInputRef.current?.focus({ preventScroll: true });
+          else frameRef.current?.focus({ preventScroll: true });
+        }
+      }, 0);
+    },
+    [setZhMode],
+  );
+
   const isLevel = run.kind === 'level';
 
   return (
@@ -258,19 +364,59 @@ export default function PracticePage(): ReactElement {
           </span>
         </div>
 
-        <PracticeToolbar
-          strict={config.strict}
-          companionVisible={companionVisible}
-          onRestart={handleRestart}
-          onToggleStrict={handleToggleStrict}
-          onToggleCompanion={handleToggleCompanion}
-          onOpenSettings={handleOpenSettings}
-        />
+        <div className="practice-top__right">
+          {language === 'zh' ? (
+            <div className="zh-mode" role="group" aria-label="中文判分模式">
+              <button
+                type="button"
+                className={zhMode === 'hanzi' ? 'zh-mode__button is-active' : 'zh-mode__button'}
+                aria-pressed={zhMode === 'hanzi'}
+                title="汉字模式：用系统中文输入法上屏"
+                onClick={() => {
+                  handleSwitchMode('hanzi');
+                }}
+              >
+                汉字
+              </button>
+              <button
+                type="button"
+                className={zhMode === 'pinyin' ? 'zh-mode__button is-active' : 'zh-mode__button'}
+                aria-pressed={zhMode === 'pinyin'}
+                title="拼音模式：切换英文键盘，直接敲拼音字母（ü 输入 v）"
+                onClick={() => {
+                  handleSwitchMode('pinyin');
+                }}
+              >
+                拼音
+              </button>
+            </div>
+          ) : null}
+
+          <PracticeToolbar
+            strict={config.strict}
+            companionVisible={companionVisible}
+            onRestart={handleRestart}
+            onToggleStrict={handleToggleStrict}
+            onToggleCompanion={handleToggleCompanion}
+            onOpenSettings={handleOpenSettings}
+          />
+        </div>
       </header>
+
+      {imeNotice !== null ? (
+        <div
+          className={`ime-banner ime-banner--${imeNotice.kind}`}
+          role="status"
+          aria-live="polite"
+        >
+          <span className="ime-banner__dot" aria-hidden="true" />
+          <span>{imeNotice.text}</span>
+        </div>
+      ) : null}
 
       <div className="stats" aria-label="实时指标">
         <div className="stat">
-          <span className="stat__label">净 WPM</span>
+          <span className="stat__label">{speedLabel}</span>
           <span className="stat__value" data-testid="stat-wpm">
             {Math.round(metrics.netWpm)}
           </span>
@@ -298,15 +444,23 @@ export default function PracticePage(): ReactElement {
 
       <TypingArea
         target={target}
+        displayTarget={displayTarget}
         status={engine.status}
         cursor={engine.cursor}
         sessionId={sessionId}
         paused={paused}
         finished={finished}
         frameRef={frameRef}
+        language={language}
+        zhMode={zhMode}
+        zh={zh}
+        imeInputRef={imeInputRef}
+        onImeCommit={handleImeCommit}
+        onImeCompositionStart={handleImeCompositionStart}
+        onRequestFocus={focusTyping}
       />
 
-      <SpeedChart samples={engine.samples} />
+      <SpeedChart samples={engine.samples} unit={speedUnit} />
 
       {companionVisible ? (
         <button
@@ -340,6 +494,7 @@ export default function PracticePage(): ReactElement {
         secondaryLabel={isLevel ? (run.level.id < LEVEL_COUNT ? '下一关' : '返回闯关页') : '换一组'}
         metrics={metrics}
         rating={rating}
+        speedLabel={speedLabel}
         onRestart={handleRestart}
         onNext={handleSecondary}
         onClose={handleCloseResult}

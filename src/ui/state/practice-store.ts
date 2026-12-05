@@ -1,6 +1,10 @@
 import { create } from 'zustand';
 
-import { EN_ALL_WORDS } from '../../content';
+import {
+  buildChineseEndlessSource,
+  buildChineseLevelSource,
+  EN_ALL_WORDS,
+} from '../../content';
 import {
   activeElapsedMs,
   applyEvent,
@@ -8,63 +12,132 @@ import {
   isRunning,
   setStrict as withStrict,
 } from '../../core/engine';
-import { buildEndlessTarget, buildLevelTarget, getLevel, LEVELS } from '../../core/levels';
+import { buildEndlessTarget, buildLevelTarget, getLevel } from '../../core/levels';
 import { computeMetrics } from '../../core/metrics';
 import { computeRating } from '../../core/rating';
 import { buildSession } from '../../core/session';
+import {
+  annotateChinese,
+  buildZhTarget,
+  convertZhEngine,
+  isChinesePunctuationEquivalent,
+} from '../../core/zh';
 import type {
+  AnnotatedChinese,
   EngineState,
   InputEvent,
+  Language,
   PauseReason,
   PracticeConfig,
   PracticeRun,
   StarRating,
+  ZhMode,
+  ZhRunTarget,
+  ZhUnit,
 } from '../../core/types';
-import { readPracticeConfig, writePracticeConfig } from '../../storage/prefs';
+import {
+  readLanguage,
+  readPracticeConfig,
+  writeLanguage,
+  writePracticeConfig,
+} from '../../storage/prefs';
 import { saveSession } from '../../storage/sessions';
 
 /**
  * 练习状态。
  *
- * M1.1 起一局的来源是「关卡」或「无尽」,不再有单词/限时档位。
+ * M1.1 起一局的来源是「关卡」或「无尽」;M3 增加中文:同一份原文在
+ * 汉字模式(输入法上屏)与拼音模式(英文键盘逐字母)下对应不同的引擎目标,
+ * 两者都保留在 store 里,随时可切且不重置本局。
  * 状态留在 Zustand 里:去设置页会卸载 PracticePage,回来这一局不丢。
  * M2 起一局结束会自动存进 IndexedDB;关卡星级可从历史记录回填。
  */
 
 interface BuiltRun {
   readonly run: PracticeRun;
+  /** 引擎目标:汉字模式是原文,拼音模式是字母串 */
   readonly target: string;
+  /** 展示用原文 */
+  readonly displayTarget: string;
   readonly title: string;
   readonly engine: EngineState;
+  readonly zh: AnnotatedChinese | null;
+  readonly units: readonly ZhUnit[];
+}
+
+/** 模式与输入环境不符时的顶部提示 */
+export interface ImeNotice {
+  readonly kind: 'need-ime' | 'need-english';
+  readonly text: string;
+}
+
+const IME_NOTICE_TEXT: Readonly<Record<ImeNotice['kind'], string>> = {
+  'need-ime': '请切换到中文输入法（Win + 空格）后再输入',
+  'need-english': '检测到输入法仍在中文状态，已暂停计时；请切换到英文键盘（Win + 空格）',
+};
+
+/** 一局的语言:关卡自身带语言,无尽单独记 */
+function runLanguage(run: PracticeRun): Language {
+  return run.kind === 'level' ? run.level.language : run.language;
 }
 
 /** 按关卡 / 无尽生成一局 */
-function createRun(run: PracticeRun, config: PracticeConfig): BuiltRun {
+function createRun(run: PracticeRun, config: PracticeConfig, zhMode: ZhMode): BuiltRun {
   let target: string;
+  let displayTarget: string;
   let title: string;
+  let zh: AnnotatedChinese | null = null;
+  let units: readonly ZhUnit[] = [];
+  let built: ZhRunTarget | null = null;
 
   if (run.kind === 'level') {
-    target = buildLevelTarget(run.level, EN_ALL_WORDS);
     title = `第 ${run.level.id} 关`;
+    if (run.level.language === 'zh') {
+      const source = buildChineseLevelSource(run.level);
+      zh = annotateChinese(source.text, source.pinyin);
+      built = buildZhTarget(zh, zhMode);
+      target = built.target;
+      displayTarget = zh.text;
+      units = built.units;
+    } else {
+      target = buildLevelTarget(run.level, EN_ALL_WORDS);
+      displayTarget = target;
+    }
   } else {
-    target = buildEndlessTarget(EN_ALL_WORDS, Math.random);
     title = '无尽模式';
+    if (run.language === 'zh') {
+      const source = buildChineseEndlessSource();
+      zh = annotateChinese(source.text, source.pinyin);
+      built = buildZhTarget(zh, zhMode);
+      target = built.target;
+      displayTarget = zh.text;
+      units = built.units;
+    } else {
+      target = buildEndlessTarget(EN_ALL_WORDS, Math.random);
+      displayTarget = target;
+    }
   }
 
+  const language = runLanguage(run);
   return {
     run,
     target,
+    displayTarget,
     title,
     engine: createEngine(target, {
       strict: config.strict,
       limitMs: null,
+      speedUnit: language === 'zh' ? 'cpm' : 'wpm',
+      equivalent: language === 'zh' && zhMode === 'hanzi' ? isChinesePunctuationEquivalent : undefined,
     }),
+    zh,
+    units,
   };
 }
 
-function defaultRun(): PracticeRun {
-  const level = LEVELS[0];
-  if (!level) throw new Error('关卡定义为空,检查 core/levels.ts');
+function defaultRun(language: Language): PracticeRun {
+  const level = getLevel(language, 1);
+  if (!level) throw new Error(`关卡定义为空,检查 core/levels.ts (${language})`);
   return { kind: 'level', level };
 }
 
@@ -72,18 +145,28 @@ interface PracticeStore {
   readonly config: PracticeConfig;
   /** 每重开一局 +1,用来重播文本淡入动画 */
   readonly sessionId: number;
+  /** 全局练习语言;切换后关卡、语料、判分口径一起切 */
+  readonly language: Language;
+  /** 中文判分模式;英文局忽略 */
+  readonly zhMode: ZhMode;
   readonly run: PracticeRun;
   readonly target: string;
+  readonly displayTarget: string;
   readonly targetTitle: string;
   readonly engine: EngineState;
+  readonly zh: AnnotatedChinese | null;
+  readonly units: readonly ZhUnit[];
   readonly resultVisible: boolean;
   /** 打字页底部的半身角色是否显示;只存在于本次会话 */
   readonly companionVisible: boolean;
-  /** 本次会话内拿到的关卡星级,按 levelId 索引;M2 起会从历史回填 */
-  readonly levelStars: Readonly<Record<number, StarRating>>;
+  /** 本次会话内拿到的关卡星级,按语言 × levelId 索引;M2 起会从历史回填 */
+  readonly levelStars: Readonly<Record<Language, Readonly<Record<number, StarRating>>>>;
   readonly toast: string | null;
   readonly toastNonce: number;
+  readonly imeNotice: ImeNotice | null;
 
+  readonly setLanguage: (language: Language) => void;
+  readonly setZhMode: (mode: ZhMode) => void;
   readonly startLevel: (levelId: number) => void;
   readonly startEndless: () => void;
   /** 重开当前文本(同一段),Tab 与工具栏都用它 */
@@ -94,9 +177,15 @@ interface PracticeStore {
   readonly tick: (now: number) => void;
   readonly pause: (now: number, reason: PauseReason) => void;
   readonly setStrict: (strict: boolean) => void;
-  readonly recordLevelStars: (levelId: number, stars: StarRating) => void;
-  /** 从历史记录回填每关最高星级,不覆盖本次会话里更高的星 */
-  readonly hydrateLevelStars: (stars: Readonly<Record<number, StarRating>>) => void;
+  /** 模式与输入环境不符:显示提示;拼音模式还会暂停计时 */
+  readonly notifyImeMismatch: (kind: ImeNotice['kind'], now: number) => void;
+  readonly clearImeNotice: () => void;
+  readonly recordLevelStars: (language: Language, levelId: number, stars: StarRating) => void;
+  /** 从历史记录回填某语言每关最高星级,不覆盖本次会话里更高的星 */
+  readonly hydrateLevelStars: (
+    language: Language,
+    stars: Readonly<Record<number, StarRating>>,
+  ) => void;
   /** 等本局存档落库;结果页打开前用它避免读到旧数据 */
   readonly awaitPendingSave: () => Promise<void>;
   readonly toggleCompanion: () => void;
@@ -130,7 +219,9 @@ function clearToastLater(): void {
 }
 
 const initialConfig = readPracticeConfig();
-const initialSession = createRun(defaultRun(), initialConfig);
+const initialLanguage = readLanguage();
+const initialZhMode: ZhMode = 'hanzi';
+const initialSession = createRun(defaultRun(initialLanguage), initialConfig, initialZhMode);
 
 export const usePracticeStore = create<PracticeStore>((set, get) => {
   /**
@@ -139,7 +230,11 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
    */
   const persistFinishedRun = (engine: EngineState): void => {
     const state = get();
-    const metrics = computeMetrics(engine);
+    const language = runLanguage(state.run);
+    const metrics = computeMetrics(engine, {
+      language,
+      units: language === 'zh' ? state.units : undefined,
+    });
     const levelIndex = state.run.kind === 'level' ? state.run.level.id : null;
     const rating = computeRating({
       speed: metrics.netWpm,
@@ -157,7 +252,8 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
       metrics,
       rating,
       run: state.run,
-      language: 'en',
+      language,
+      ...(language === 'zh' ? { zhMode: state.zhMode, units: state.units } : {}),
       startedAt,
       endedAt,
     });
@@ -174,8 +270,11 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
 
   /** 写引擎状态,并在本局刚刚结束时打开结算层 + 存档 */
   const commitEngine = (engine: EngineState): void => {
-    if (engine === get().engine) return;
-    const justFinished = get().engine.endedAt === null && engine.endedAt !== null;
+    const state = get();
+    if (engine === state.engine) {
+      return;
+    }
+    const justFinished = state.engine.endedAt === null && engine.endedAt !== null;
     set(justFinished ? { engine, resultVisible: true } : { engine });
 
     if (justFinished) {
@@ -183,61 +282,114 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
     }
   };
 
+  /** 换一局:重置计时起点、结算层与输入提示 */
+  const replaceRun = (built: BuiltRun): void => {
+    runStartedAt = null;
+    set({
+      run: built.run,
+      target: built.target,
+      displayTarget: built.displayTarget,
+      targetTitle: built.title,
+      engine: built.engine,
+      zh: built.zh,
+      units: built.units,
+      sessionId: get().sessionId + 1,
+      resultVisible: false,
+      imeNotice: null,
+    });
+  };
+
   return {
     config: initialConfig,
     sessionId: 1,
+    language: initialLanguage,
+    zhMode: initialZhMode,
     run: initialSession.run,
     target: initialSession.target,
+    displayTarget: initialSession.displayTarget,
     targetTitle: initialSession.title,
     engine: initialSession.engine,
+    zh: initialSession.zh,
+    units: initialSession.units,
     resultVisible: false,
     companionVisible: true,
-    levelStars: {},
+    levelStars: { en: {}, zh: {} },
     toast: null,
     toastNonce: 0,
+    imeNotice: null,
 
-    startLevel: (levelId) => {
-      const level = getLevel(levelId);
-      if (!level) return;
+    setLanguage: (language) => {
+      if (get().language === language) return;
+      writeLanguage(language);
+      set({ language, zhMode: language === 'zh' ? get().zhMode : 'hanzi' });
+      replaceRun(createRun(defaultRun(language), get().config, get().zhMode));
+    },
+
+    setZhMode: (mode) => {
       const state = get();
-      const built = createRun({ kind: 'level', level }, state.config);
-      runStartedAt = null;
+      if (state.language !== 'zh' || state.zhMode === mode) return;
+
+      if (state.zh === null) {
+        set({ zhMode: mode });
+        return;
+      }
+
+      const built = buildZhTarget(state.zh, mode);
+      // 练习进行中切换:保留计时与已完成进度(§7.2「不重置本局」)
+      const nextEngine =
+        state.engine.startedAt !== null && state.engine.endedAt === null
+          ? convertZhEngine(state.engine, state.zh, state.zhMode, mode)
+          : createEngine(built.target, {
+              strict: state.config.strict,
+              limitMs: null,
+              speedUnit: 'cpm',
+              equivalent: mode === 'hanzi' ? isChinesePunctuationEquivalent : undefined,
+            });
+
       set({
-        run: built.run,
+        zhMode: mode,
         target: built.target,
-        targetTitle: built.title,
-        engine: built.engine,
-        sessionId: state.sessionId + 1,
+        units: built.units,
+        engine: nextEngine,
+        imeNotice: null,
         resultVisible: false,
       });
     },
 
+    startLevel: (levelId) => {
+      const state = get();
+      const level = getLevel(state.language, levelId);
+      if (!level) return;
+      replaceRun(createRun({ kind: 'level', level }, state.config, state.zhMode));
+    },
+
     startEndless: () => {
       const state = get();
-      const built = createRun({ kind: 'endless' }, state.config);
-      runStartedAt = null;
-      set({
-        run: built.run,
-        target: built.target,
-        targetTitle: built.title,
-        engine: built.engine,
-        sessionId: state.sessionId + 1,
-        resultVisible: false,
-      });
+      replaceRun(
+        createRun({ kind: 'endless', language: state.language }, state.config, state.zhMode),
+      );
     },
 
     restart: (now) => {
       const state = get();
       const duration = activeElapsedMs(state.engine, now);
+      const language = runLanguage(state.run);
+      const engine = createEngine(state.target, {
+        strict: state.config.strict,
+        limitMs: null,
+        speedUnit: language === 'zh' ? 'cpm' : 'wpm',
+        equivalent:
+          language === 'zh' && state.zhMode === 'hanzi'
+            ? isChinesePunctuationEquivalent
+            : undefined,
+      });
 
       runStartedAt = null;
       set({
-        engine: createEngine(state.target, {
-          strict: state.config.strict,
-          limitMs: null,
-        }),
+        engine,
         sessionId: state.sessionId + 1,
         resultVisible: false,
+        imeNotice: null,
       });
 
       // §9.5:本局超过 5 秒才提示,免得高频操作一直闪
@@ -247,23 +399,18 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
     nextEndless: () => {
       const state = get();
       if (state.run.kind !== 'endless') return;
-      const built = createRun({ kind: 'endless' }, state.config);
-      runStartedAt = null;
-      set({
-        run: built.run,
-        target: built.target,
-        targetTitle: built.title,
-        engine: built.engine,
-        sessionId: state.sessionId + 1,
-        resultVisible: false,
-      });
+      replaceRun(createRun(state.run, state.config, state.zhMode));
     },
 
     dispatch: (event) => {
       const state = get();
 
       // 第一个字符键按下时记墙钟时间,历史列表用它显示日期
-      if (event.type === 'char' && state.engine.startedAt === null && runStartedAt === null) {
+      if (
+        (event.type === 'char' || (event.type === 'commit' && event.text.length > 0)) &&
+        state.engine.startedAt === null &&
+        runStartedAt === null
+      ) {
         runStartedAt = Date.now();
       }
 
@@ -300,20 +447,43 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
       });
     },
 
-    recordLevelStars: (levelId, stars) => {
+    notifyImeMismatch: (kind, now) => {
       const state = get();
-      const previous = state.levelStars[levelId] ?? 0;
+      set({ imeNotice: { kind, text: IME_NOTICE_TEXT[kind] } });
+
+      if (
+        kind === 'need-english' &&
+        state.engine.startedAt !== null &&
+        state.engine.endedAt === null &&
+        state.engine.pausedAt === null
+      ) {
+        set({ engine: applyEvent(state.engine, { type: 'pause', t: now, reason: 'manual' }) });
+      }
+    },
+
+    clearImeNotice: () => {
+      if (get().imeNotice !== null) set({ imeNotice: null });
+    },
+
+    recordLevelStars: (language, levelId, stars) => {
+      const state = get();
+      const current = state.levelStars[language];
+      const previous = current[levelId] ?? 0;
       if (stars <= previous) return;
       set({
         levelStars: {
           ...state.levelStars,
-          [levelId]: stars,
+          [language]: {
+            ...current,
+            [levelId]: stars,
+          },
         },
       });
     },
 
-    hydrateLevelStars: (stars) => {
-      const merged: Record<number, StarRating> = { ...get().levelStars };
+    hydrateLevelStars: (language, stars) => {
+      const state = get();
+      const merged: Record<number, StarRating> = { ...state.levelStars[language] };
       for (const [rawId, value] of Object.entries(stars)) {
         const levelId = Number(rawId);
         if (!Number.isInteger(levelId) || levelId <= 0) continue;
@@ -321,7 +491,12 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
           merged[levelId] = value;
         }
       }
-      set({ levelStars: merged });
+      set({
+        levelStars: {
+          ...state.levelStars,
+          [language]: merged,
+        },
+      });
     },
 
     awaitPendingSave: async () => {

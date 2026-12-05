@@ -36,6 +36,8 @@ export interface ResultOverlayProps {
   readonly secondaryLabel: string;
   readonly metrics: PracticeMetrics;
   readonly rating: RatingResult;
+  /** 速度口径:英文「净 WPM」,中文「字/分」 */
+  readonly speedLabel?: string;
   readonly onRestart: () => void;
   readonly onNext: () => void;
   readonly onClose: () => void;
@@ -47,6 +49,7 @@ export default function ResultOverlay({
   secondaryLabel,
   metrics,
   rating,
+  speedLabel = '净 WPM',
   onRestart,
   onNext,
   onClose,
@@ -58,7 +61,7 @@ export default function ResultOverlay({
 
   // 结算内容在打开时冻结:点「再来一局」后底层已经是新一局,
   // 关闭动画期间不能把新数据闪出来。
-  const [snapshot, setSnapshot] = useState({ metrics, rating, modeLabel });
+  const [snapshot, setSnapshot] = useState({ metrics, rating, modeLabel, speedLabel });
   const [companion, setCompanion] = useState<HalfCharacter>(() =>
     pickRandom(resultCharacterPool(rating.stars)),
   );
@@ -68,9 +71,9 @@ export default function ResultOverlay({
 
   useEffect(() => {
     if (visible) {
-      setSnapshot({ metrics, rating, modeLabel });
+      setSnapshot({ metrics, rating, modeLabel, speedLabel });
     }
-  }, [visible, metrics, rating, modeLabel]);
+  }, [visible, metrics, rating, modeLabel, speedLabel]);
 
   // 每次真正打开结算层时,按星级换角色(1–2 嫌弃、4–5 惊喜、3 普通随机)和一句鼓励
   useLayoutEffect(() => {
@@ -112,7 +115,7 @@ export default function ResultOverlay({
   const shownMode = snapshot.modeLabel;
   const stars = shownRating.stars ?? 0;
   const items = [
-    { label: '净 WPM', value: Math.round(shownMetrics.netWpm).toString() },
+    { label: snapshot.speedLabel, value: Math.round(shownMetrics.netWpm).toString() },
     { label: '准确率', value: `${Math.round(shownMetrics.accuracy)}%` },
     { label: '每秒击键 KPS', value: shownMetrics.kps.toFixed(1) },
     { label: '用时', value: formatDuration(shownMetrics.durationMs) },

@@ -242,7 +242,7 @@ export default function SwipeableHistoryRow({
 
         <span className="history__wpm">
           {Math.round(session.wpm)}
-          <small>WPM</small>
+          <small>{session.language === 'zh' ? '字/分' : 'WPM'}</small>
         </span>
         <span className="history__accuracy">{Math.round(session.accuracy)}%</span>
       </button>

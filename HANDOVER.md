@@ -1,91 +1,118 @@
-# TypingTyping · M2 交接文档
+# TypingTyping · M3 交接文档
 
 > 更新：2026-12-05。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
-> **当前阶段：M2 已通过用户验收**；下一步提交 `M2 完成版`，然后进入 M3（IME 适配层 + 中文注音语料）。
+> **当前阶段：M3 实现完成，待用户验收**；最后提交 `ab0633b M3 功能: 中文输入法、注音与拼音模式`。
 
 ## 0. 快照
 
-- M2 代码提交 `22f48c2`，并已提交 `M2 完成版`；2026-12-05 用户验收。
-- 验证：`pnpm test` **14 文件 / 152 用例通过**；`pnpm build` 通过（`dist/` 相对路径 `./assets/`）；浏览器逐条验收见 §4。
-- 本轮：Session v2（`runKind` + 墙钟）、Dexie v2 迁移、`storage/sessions.ts`、自动落库、结果页历史 / PB、导出导入清除、左滑删除、内容区加宽放大 + 三页半身角色、删副标题与空状态说明、统计页占位文案；后续补了大字号打字页、节奏图 200 高、首页 1260 卡区与结算表情。
-- 下一步：提交 `M2 完成版` → M3。
+- 最后提交：`ab0633b M3 功能: 中文输入法、注音与拼音模式`（2026-12-05）；上一里程碑 `995be70 M2 完成版`。
+- M3 改动已全部提交，工作区干净；用户验收通过后再提交 `M3 完成版`（AGENTS 标题加 ✅ + 验收结果改为用户确认）。
+- 验证：`pnpm test` **16 文件 / 207 用例通过**；`pnpm build` 通过；浏览器逐条见 §4。
+- 本轮：中文语料与注音管线、汉字/拼音双模式、IME 适配层、模式不符提示、中文 20 关与无尽、中文指标口径、语言全局状态与备份字段、结果/历史文案。
+- 下一步：用户按 §4 验收（尤其真实微软拼音）→ 提交 `M3 完成版` → M4。
 
 ## 1. 项目与运行
 
 - 目录 `D:\Scripts\TypingTyping`；产品名 TypingTyping；GitHub `https://github.com/xxx3300/TypingTyping`（Private，`main`），`origin` 同址；作者 `xxx3300 <308093236+xxx3300@users.noreply.github.com>`。
-- 提交：里程碑 / 可验收阶段完成提交一次，标题以阶段号开头（`M2 功能:` / `M2 完成版`）；每轮更新本文件。
+- 提交：里程碑 / 可验收阶段完成提交一次，标题以阶段号开头（`M3 功能:` / `M3 完成版`）；每轮更新本文件。
 - **不要双击** `index.html` / `dist/index.html`（CORS 白屏）；用 `pnpm dev` 或 `pnpm build` + `pnpm preview`。
 - `pnpm` / `node` 不在 PATH（AGENTS §13.1）；沙箱下 esbuild 需放宽权限。验收服务 `http://localhost:5199/`。
+- 本轮环境坑：编辑工具会在源文件旁生成 `.tmpdir` 原子写临时目录，Vite 文件监听在 Windows 上会 `EBUSY` 崩掉；改代码后重启 dev server 即可（不是项目 bug）。
 
 ## 2. 完成度
 
 - **M0 ✅** 脚手架、主题、路由、core 单测、Zustand、Dexie 骨架。
 - **M1 ✅** 引擎（§5.1）、每秒采样、WPM / 原始 WPM / 准确率 / 一致性 / KPS、§8.3 评级 + §8.3.1 曲线、600 词 + 5 段短文、虚拟滚动、折线、临时结算层。
-- **M1.1 ✅** 2026-12-05 验收：首页角色 + 气泡、20 关 + 无尽、极简打字页、四工具、半身角色、结算卡片、T 键转场（见 AGENTS §9.4 / §9.7、`M1.1 完成版`）。
+- **M1.1 ✅** 首页角色 + 气泡、20 关 + 无尽、极简打字页、四工具、半身角色、结算卡片、T 键转场。
 - **M2 ✅** 2026-12-05 用户验收：存档 v2、自动保存、历史、PB、结果页、导出 / 导入、清除、左滑删除、星级回填；152 用例、build 通过。
+- **M3 实现完成（待验收）**：中文语料 498 字 + 160 词 + 8 段注音短文；注音管线；汉字模式（IME 上屏逐字判分）；拼音模式（无声调字母逐字母 + 带声调展示 + 双层着色）；模式不符提示；中文 20 关 + 无尽；`字/分` 指标；语言持久化与备份；207 用例、build 通过。
 
-## 3. 数据模型与口径（细则见 AGENTS M2）
+## 3. 数据模型与口径（细则见 AGENTS M3）
 
-- **Session**：`id / startedAt / endedAt / language('en'|'zh') / runKind('level'|'endless') / levelId? / durationMs / textLength / correctChars / typedChars / submittedChars / errors / wpm / rawWpm / accuracy / consistency / kps / errorsByKey / stars(1–5|null) / score / samples / contentId?`。旧 `mode` 已删；`startedAt` / `endedAt` 存墙钟；`consistency = null` 表示样本 < 10 秒（显示「—」）；`stars` / `score` 结束时算好存下，导入时校验类型。
-- **PB**：关卡按 `语言+levelId`、无尽按 `语言` 分桶；只算有评级的局（≥ 15 秒）；主指标净速度，另记最高准确率 / KPS / 星级 / 一致性；不物化，从 sessions 现算（`src/core/history.ts`）。
-- **导出**：`{ app: 'TypingTyping', kind: 'typingtyping.backup', schemaVersion: 2, exportedAt, sessions: [], prefs: { theme, strict } }`；导入**替换**全部记录与偏好并二次确认显示条数；校验 app / kind / schemaVersion（拒绝未来版本）/ 类型 / 重复 id / samples 上限；v1 走 `migrateSessionV1`（`storage/backup.ts` 有单测）。
-- **清除**：清 sessions/meta → 删应用写入的 localStorage（只删 `typingtyping.*`）→ `db.delete()` → 刷新；灰字 `数据存放位置：浏览器本地存储（IndexedDB）`；`%APPDATA%` 目录 + detached + 重试归 M9，M2 不显示假路径。
-- **迁移**：`SCHEMA_VERSION = 2`；`db.ts` 先 `version(1)` 再 `version(2).upgrade(...)`；索引 `'id, startedAt, [language+runKind], [runKind+levelId]'`；`migrateSessionV1/migrateSessions` 有单测。
-- **左滑删除**：整条左滑 64px，右侧 44px 圆钮（并列、非弹窗、无红底）；列表左留 72px 抽屉（`width +72 / margin-left -72 / padding-left 72`），左右边框完整；右滑 0.2 阻尼，拖 11px 松手过冲 -1.6px 回 0；> 64px 继续拖有阻尼；松手 `cubic-bezier(0.22, 1.75, 0.36, 1)`（120ms 到 -67px 再回 -64px）；同时只开一行，点记录先收起；删除不二次确认，删后 sessions / 详情 / PB / 计数重算，删空显示空状态；`Delete` / `Backspace` 展开并聚焦删除按钮。
+- **语言**：`Language = 'en' | 'zh'`；`typingtyping.language` 存 localStorage（只经 `storage/prefs.ts`），随备份 `prefs.language` 导出 / 导入；首页语言卡 `is-active`；有未完成局切语言先弹 `ConfirmDialog`「放弃并切换」。
+- **Session 增量**：`zhMode?: 'hanzi' | 'pinyin'`（中文局才有，backup 可选校验）；中文 `textLength` = 汉字数；`correctChars` / `typedChars` = 字 / 音节数；`submittedChars` = 字母或上屏字符数（准确率 / KPS 的分母）；`wpm` / `rawWpm` 字段在中文局表示 `字/分`。`SCHEMA_VERSION` 仍为 2（新增字段可选，旧备份可导入）。
+- **中文指标**：净 / 原始速度 = 正确字数 / 提交字数 ÷ 分钟；字 = 汉字；标点、空格不算；拼音模式一个音节算一个字，字母只进准确率和 KPS。评级仍用 §8.3 / §8.3.1，中文速度传 CPM。
+- **注音管线**：`src/content/zh-sources/*.source.json` 是人工维护源；`scripts/zh-annotate.py`（开发期，需 `pip install pypinyin`）生成 `src/content/zh-{chars,words,texts}.json`；生成物被 `import` 内联。规则：一 / 不本调，得 / 地 / 着轻声，常见轻声词校正，多音字按词义。`content.test.ts` 校验源与生成物一致、音节数 = 汉字数、每段 120–200 字、多音字样例、关卡抽题。
+- **拼音目标**：无声调、小写、`ü → v`，标点半角（`，`→`,`、`。`→`.` 等）；展示层带声调。汉字模式引擎目标 = 原文，非严格模式下中文标点与半角等价；严格模式逐字节。
+- **中文关卡**：20 关，1–5 常用字（20/24/28/32/36）、6–12 常用词（8–20 词）、13–19 各一篇短文、20 为前 4 段长文（526 汉字，对应 500 字验收）；无尽 = 随机 3 段短文（换行连接）。关卡 seed 固定；英文关卡定义不变。
+- **模式切换**：`convertZhEngine` 保留计时、采样、已完成字的对错；半截音节退回该字起点；历史提交按已完成字数重建。
+- **IME**：`TypingArea` 内隐藏 `<textarea data-ime-input>` 承接 composition，位置随光标行；`composition` 期间不记分；`compositionend` 提交 `event.data`，`input` 兜底；汉字模式收到纯拉丁 → 顶部提示不记分；拼音模式收到 composition → `pause('manual')` + 提示，正确输入后自动恢复。
+- **星级**：`levelStars` 改为按语言分桶 `{ en: {}, zh: {} }`；`bestStarsByLevel(sessions, language)`；中英同号关卡不串星。
+- **展示文案**：中文速度标签 `字/分`；结果 / 历史抬头 `中文 · 第 N 关`；结果详情额外显示 `汉字模式 / 拼音模式`。
 
 ## 4. 验收证据
 
-- 刷新后历史仍在；结果页四项与练习实时值一致。
-- 导出 v2 JSON；导入 60 条后完整还原（含 PB）。清除显示「将删除 60 条」→ 0 条 →「数据已清除」。
-- 历史左滑：64px 露出 44px 圆钮，无红底；右滑回弹；删 60 → 59，详情 / PB 跟着切；`Delete` 聚焦删除按钮。
-- UI：`.page` 1435px（内容 1307）；首页 / 关卡页 / 打字页同步放大；三页半身角色 48vh / 0.2 / 卡片外 52px 热区；结算 1–2 星 08、4–5 星 09/09b、3 星普通。
-- 截图（gitignore）：`.tmp-shots/` 下 `m2-result-final-left`、`m2-left-swipe-full-page`、`practice-chart-big`。
-- 已知差异：清除后自动刷新（无单独「立即重启」）；导出位置自选属后续增强；`%APPDATA%` 目录清理归 M9。
+- **测试 / 构建**：`pnpm test` 207 用例通过（16 文件）；`pnpm build` 通过（`pnpm` 不在 PATH 时用 `.tmp-bin/pnpm.cmd` shim 跑；直接 `tsc + vite build` 等价通过）。
+- **中文入口**：首页中文卡可点、`is-active` 蓝色描边；刷新后语言保持中文；关卡页标题「中文打字」、20 关目标 `字/分`。
+- **汉字模式**：合成 `compositionstart/end` 整句 30 字上屏 → 30 个 `.tchar--correct`、0 错、准确率 100%；逐字上屏 137 字 → 全绿、0 假错误；纯拉丁按键 → 顶部「请切换到中文输入法（Win + 空格）后再输入」、准确率保持 100%。
+- **拼音模式**：带声调拼音显示（`máo shì zěn fū…`）、字母与汉字双层着色；`mao` → 汉字绿、`mao` 绿；错一个字母 → 该字母与对应汉字同时红；`，` 在拼音模式显示为半角 `,`，实际敲 `,` 判对。
+- **模式不符**：拼音模式合成 composition → 「检测到输入法仍在中文状态，已暂停计时…」+「已暂停」徽标，准确率不变；下一次正确字母恢复并清除提示。
+- **长文性能**：第 20 关 526 汉字，拼音目标 1645 字母、31 行；DOM 只渲染 6 行 / 120 格；40 次输入 rAF 平均 6.4ms、最大 9.2ms；行高 96px 不变。
+- **落库 / 历史 / 导出**：中文汉字局 `textLength=123 / correctChars=123 / zhMode=hanzi`；拼音局 `textLength=123 / correctChars=123 / submittedChars=384 / zhMode=pinyin`；结果页抬头「中文 · 第 13 关」、指标标签「字/分」、meta 显示「拼音模式」；`exportAll()` 的 `prefs.language='zh'`，Session 带 `language/zhMode`。
+- **已知差异**：真实微软拼音未在无头浏览器中驱动，只用合成 composition 事件验证事件边界；请用户用真实输入法复核一次。
 
 ## 4.1 复核摘要
 
 | 验收项 | 结果 |
 |---|---|
-| 历史 / 四项 / 导入 / 清除 / 左滑 | 通过（60 条 v2；删除 60→59，PB 88→84） |
-| 无副标题 + 大界面 + 三页角色 | 通过（`.page` 1435px；52px 热区） |
-| 结算角色情绪 | 通过（5 星 `09b`/`09`；1 星 `08`；3 星普通） |
-| schema 迁移 | 通过（`schema.test.ts` 9 用例，v1→v2） |
-| test / build | 通过（14 文件 / 152 用例） |
+| 整句 / 逐字上屏 | 通过（30 字 / 137 字，0 假错误） |
+| 汉字模式判对错 | 通过 |
+| 拼音逐字母 + 双层着色 | 通过（带声调显示，ü→v 有单测） |
+| 模式不符提示 | 通过（两种提示 + 暂停 + 自动恢复，不掉准确率） |
+| 多音字注音 | 通过（银行 / 音乐 / 地方 / 觉得 / 照片 单测；整段语料人工校对） |
+| 500 字拼音性能 | 通过（526 汉字 / 31 行 / 120 DOM 格 / 6.4ms 平均帧） |
+| test / build | 通过（16 文件 / 207 用例；build 通过） |
 
-## 5. 文件地图（M2）
+## 5. 文件地图（M3）
 
 | 文件 | 作用 |
 |---|---|
-| `src/core/types.ts` / `session.ts` / `history.ts` | Session 结构与类型守卫；`buildSession`；PB 分桶 / 新纪录 / 星级回填 |
-| `src/storage/schema.ts` / `backup.ts` / `sessions.ts` / `db.ts` / `prefs.ts` | 版本迁移；导出格式与导入校验；save/list/latest/count/delete/export/import/clear；Dexie v1/v2 + 新索引；主题 / 严格模式与提示 |
-| `src/ui/state/practice-store.ts` | 结束组装 Session 并异步保存、墙钟起点、等待 pending save、星级回填 |
-| `src/ui/pages/ResultPage.tsx` / `SettingsPage.tsx` | 最新一局 + 四项 + PB + 历史；导出 / 导入 / 清除、条数、位置说明、版本号页脚 |
-| `src/ui/components/PageCompanion.tsx` / `SwipeableHistoryRow.tsx` / `ConfirmDialog.tsx` | 三页半身角色；左滑删除（translate、圆钮、双向回弹、键盘 Delete）；二次确认 |
-| `src/ui/format.ts` / `src/styles/data.css` | 用时 / 日期 / 关卡标签 / 备份文件名；结果 / 历史 / 设置 / 确认框样式 |
-| `src/assets/characters/half/08–09b` | 08 嫌弃、09/09b 惊喜（结算页星级情绪）；映射见该目录 README |
-
-未改口径：`engine.ts`、`metrics.ts`、`rating.ts`、`levels.ts`、`content/`、`practice.css`。
+| `src/core/pinyin.ts` | 带声调 → 无声调、音节拆分与格式校验 |
+| `src/core/zh.ts` | 注音对齐、汉字/拼音目标、标点等价、模式切换保进度 |
+| `src/core/types.ts` | `ZhMode / ChineseText / AnnotatedChinese / ZhUnit / ZhRunTarget`、Keystroke.index、引擎 cpm / 等价选项、Session.zhMode、LevelDefinition 语言化 |
+| `src/core/engine.ts` | `commit` 逐字计分、标点等价、`speedUnit: 'cpm'`、Keystroke.index |
+| `src/core/metrics.ts` | 中文按字 / 音节计速度，字母只进准确率 / KPS |
+| `src/core/levels.ts` | 英文 20 关 + 中文 20 关（字 / 词 / 短文），`getLevel(language, id)` |
+| `src/core/session.ts` | 中文 textLength、zhMode、units |
+| `src/core/history.ts` | 星级按语言过滤 |
+| `src/content/zh-*.json` | 498 字 / 160 词 / 8 段注音短文（生成物） |
+| `src/content/zh-sources/*.source.json` | 人工维护的源文本 |
+| `src/content/index.ts` | 中文语料索引、字/词/短文抽题、无尽拼接 |
+| `scripts/zh-annotate.py` | 开发期注音管线（pypinyin，不参与构建） |
+| `src/ui/components/TypingArea.tsx` | 隐藏 IME textarea、拼音格子渲染、中文测宽与虚拟滚动 |
+| `src/ui/pages/PracticePage.tsx` | 汉字/拼音键盘分流、composition 提示、模式切换、字/分标签 |
+| `src/ui/pages/HomePage.tsx` | 语言卡启用、当前语言、未完成局切换确认 |
+| `src/ui/pages/LevelsPage.tsx` | 中文关卡、按语言回填星级 |
+| `src/ui/state/practice-store.ts` | language / zhMode / zh / units、中文建局、模式切换、IME 提示、存档 |
+| `src/storage/prefs.ts` / `backup.ts` / `sessions.ts` | language 偏好、zhMode 校验、导入导出 |
+| `src/ui/components/{ResultOverlay,SpeedChart}.tsx` | 字/分文案 |
+| `src/ui/pages/ResultPage.tsx` / `SwipeableHistoryRow.tsx` / `format.ts` | 中英区分的历史 / 详情 / 单位 |
 
 ## 6. 必须保持的规则
 
-- **引擎**：按 AGENTS §5.1（首字符计时、10 秒空闲暂停、默认打错前进、严格模式不前进、退格不抹历史、大小写 / 标点严格、净 WPM 用最终文本、原始 WPM 用历史提交、超长计错）；一致性 `100 × (1 − 标准差 ÷ 均值)` 钳 0–100，样本 < 10 秒为 null；评级九样例在 `src/core/rating.test.ts`，改参数前必须全过；第 1 关有评级固定 5 星，自由 / 无尽 `levelIndex=null`。
-- **数据**：`startedAt` / `endedAt` 必须墙钟，不要用 `engine.startedAt`（`performance.now`）；结果页四项直接读 Session 未取整值，展示与练习页一致（WPM / 准确率 / 一致性取整、KPS 一位小数）；PB 只算 ≥ 15 秒；清除只删应用键，禁止 `localStorage.clear()`；网页阶段不显示 `%APPDATA%` 假路径。
-- **目录**：`core/` 不碰 DOM / 存储 / React；`storage/` 是唯一 localStorage / IndexedDB 处；`ui/` 不放业务规则；语料 `import` 内联、不 `fetch()`。
+- **引擎**：AGENTS §5.1 全不变；英文 `speedUnit` 默认 wpm，中文 cpm；标点等价仅非严格模式。
+- **数据**：`startedAt / endedAt` 墙钟；中文 `textLength` 用汉字数；PB 只算 ≥15 秒；清除只删应用键；网页阶段不显示 `%APPDATA%` 假路径。
+- **目录**：`core/` 不碰 DOM / 存储 / React；`storage/` 是唯一 localStorage / IndexedDB 处；语料 `import` 内联、不 `fetch()`；pypinyin 只在 `scripts/` 开发期使用。
+- **中文语料**：改文本必须同步改 `zh-sources` 再跑 `scripts/zh-annotate.py`；新增多音字词条补 `apply_rules` 或词级校正；`content.test.ts` 必须继续过。
+- **UI**：拼音格子行高 96 / 可见 4 行；错误同时有颜色与下划线；模式切换不重置本局；模式不符只提示不扣分。
 
 ## 7. 已知限制 / 技术债
 
-- **M2 已验收**：用户 2026-12-05 确认；提交 `M2 完成版` 后进入 M3。
-- 迁移只用纯函数单测，未引 `fake-indexeddb` 做真实 upgrade；真实老库（v1 空表）已在浏览器成功升级。
-- PB 现算（每次读全部 sessions 内存过滤），M4 统计页可考虑索引 / 缓存。
-- `errorsByKey` 仍为空（M1 未按目标键归因，M4 补）；无尽不是真无限（1200 词 ≈ 10 分钟+，M6 接续写）；中文入口禁用（M3）；统计页仍是 M4 占位；严格度滑块未做（M8，现用 `strictness=1`）。
-- 导出保存位置不可选（浏览器默认下载）；用户 2026-12-05 要求以后做成自选（§8、AGENTS「M2 后续增强」）。
-- **M1 / M1.1 旧验收项未勾**：M1 原档位已由 M1.1 覆盖，历史文档保留原样；不要为补勾回头改已验收行为。
+- **真实 IME 未驱动**：验收用合成 composition 事件；真实微软拼音的 composition 顺序（compositionend 后 input、候选窗位置）需用户手工复核。
+- **拼音模式准确率按字母**：§8 的「中文准确率按上屏字符」针对汉字模式；拼音模式没有 IME 上屏，字母就是输入，故按字母统计（已在 AGENTS M3 记录）。若用户不认可，改这里只动 `metrics` 的 accuracy 分母。
+- **模式切换掉半截音节**：切到另一模式时当前没打完的音节要重打（计时与已完成字保留），不是 bug。
+- **中文 20 关是临时生成式**：字/词/短文关卡与种子都在 `levels.ts` / `content`，正式章节与解锁仍在 M6。
+- **第 20 关 526 汉字**：超过 §11 单段 120–200 字，是四段拼成的长文测试样本，不是单段。
+- 中文 `errorsByKey` 仍为空（M4 补）；统计页仍是 M4 占位；严格度滑块未做（M8）；导出位置不可选（M2 后续）。
+- 共用 `TypingArea` 的英文路径未改口径；英文 207 用例与浏览器回归通过。
 
 ## 8. 后续待办（用户明确要求）
 
-- [ ] **导出时自选保存位置**：Web 优先 `showSaveFilePicker` + 建议名 `TypingTyping-backup-YYYYMMDD-HHmm.json`，不支持 / 取消回退浏览器下载；Electron M9 改 `dialog.showSaveDialog`（preload 白名单，取消不生成文件）；导出内容与现有 JSON 一致。未排期，不提前实现。
+- [ ] **导出时自选保存位置**（M2 后续增强）：Web 优先 `showSaveFilePicker` + `TypingTyping-backup-YYYYMMDD-HHmm.json`，不支持 / 取消回退浏览器下载；M9 改 `dialog.showSaveDialog`；导出内容不变。未排期。
+- [ ] **真实微软拼音复核**：用户用系统中文输入法在中文第 13 关整句上屏、逐字上屏各打一次，确认无假错误；如有问题记录按键顺序与输入法版本。
 
 ## 9. 下一步
 
-1. 提交 `M2 完成版`（AGENTS 已勾选 + 验收结果 + 本文件已改「M2 已验收」；测试 / build 已复跑）。
-2. 进入 M3：IME 适配层、汉字模式判分、拼音模式逐字母、注音语料管线。
+1. 用户按 §4 验收 M3（重点：真实微软拼音、拼音模式双着色、模式不符提示、500 字长文）。
+2. 确认后提交 `M3 完成版`（AGENTS 标题加 ✅ + 验收结果改为用户确认，本文件「待验收」同步修改）。
+3. 进入 M4：统计页（7/30/90 天、趋势 + 7 日滑动平均、热力图、中英 PB、连续天数）。

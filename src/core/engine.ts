@@ -42,6 +42,8 @@ export function createEngine(target: string, options: EngineOptions = {}): Engin
     now: 0,
     limitMs: options.limitMs ?? null,
     strict: options.strict ?? false,
+    speedDivisor: options.speedUnit === 'cpm' ? 1 : 5,
+    equivalent: options.equivalent ?? null,
     keystrokes: [],
     pausedAt: null,
     pauseReason: null,
@@ -118,12 +120,12 @@ function advanceSamples(state: EngineState, activeLimit: number): EngineState {
       }
     }
 
-    // 1 秒区间:字符数/5*60 = 字符数*12
+    // 每秒区间:字符数 / 除数 × 60。英文按 5 字符 1 词,中文按 1 字符 1 字
     const perSecond = 60_000 / SAMPLE_INTERVAL_MS;
     newSamples.push({
       t: boundary,
-      speed: (netChars * perSecond) / 5,
-      rawSpeed: (rawChars * perSecond) / 5,
+      speed: (netChars * perSecond) / state.speedDivisor,
+      rawSpeed: (rawChars * perSecond) / state.speedDivisor,
       accuracy: submitted > 0 ? (correct / submitted) * 100 : 100,
       kps: (rawChars * 1_000) / SAMPLE_INTERVAL_MS,
       errors: submitted - correct,
@@ -231,11 +233,15 @@ function submitChar(
   const total = chars.length;
   const overlong = state.cursor >= total;
   const expected = overlong ? '' : (chars[state.cursor] ?? '');
-  const correct = expected.length > 0 && ch === expected;
+  const equivalent = state.strict ? null : state.equivalent;
+  const correct =
+    expected.length > 0 &&
+    (ch === expected || (equivalent !== null && equivalent(expected, ch)));
 
   const keystroke: Keystroke = {
     t: wallTime,
     activeT: activeTime,
+    index: Math.min(state.cursor, total),
     expected,
     actual: ch,
     correct,

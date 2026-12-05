@@ -1,14 +1,31 @@
 import { describe, expect, it } from 'vitest';
 
+import { isValidPinyinSyllable, splitPinyin } from '../core/pinyin';
+import { getLevel, ZH_LEVELS } from '../core/levels';
+import { annotateChinese, buildZhTarget, isHanChar } from '../core/zh';
+import zhCharsSource from './zh-sources/zh-chars.source.json';
+import zhTextsSource from './zh-sources/zh-texts.source.json';
+import zhWordsSource from './zh-sources/zh-words.source.json';
 import {
+  buildChineseEndlessSource,
+  buildChineseLevelSource,
   CORPORA,
   EN_ALL_WORDS,
   EN_COMMON_WORDS,
   EN_EXTENDED_WORDS,
   EN_FUNCTION_WORDS,
   EN_TEXTS,
+  getChineseText,
   getEnglishText,
+  joinChineseTexts,
+  ZH_CHARS,
+  ZH_TEXTS,
+  ZH_WORDS,
 } from './index';
+
+function hanChars(text: string): string[] {
+  return Array.from(text).filter(isHanChar);
+}
 
 describe('英文词表(§11.1 M1)', () => {
   it('常用 200 + 次常用 400 = 600 个不重复单词', () => {
@@ -87,8 +104,201 @@ describe('英文短文(§11.1 M1)', () => {
 });
 
 describe('语料索引', () => {
-  it('已登记英文词表与英文短文', () => {
-    expect(CORPORA.map((corpus) => corpus.id)).toEqual(['en-words', 'en-texts']);
-    expect(CORPORA.every((corpus) => corpus.language === 'en')).toBe(true);
+  it('已登记中英词表与短文', () => {
+    expect(CORPORA.map((corpus) => corpus.id)).toEqual([
+      'en-words',
+      'en-texts',
+      'zh-chars',
+      'zh-words',
+      'zh-texts',
+    ]);
+    expect(CORPORA.filter((corpus) => corpus.language === 'zh')).toHaveLength(3);
+  });
+});
+
+describe('中文常用字(§11.1 M3)', () => {
+  it('498 个不重复汉字,一字一注音', () => {
+    const chars = Array.from(ZH_CHARS.text);
+    expect(chars).toHaveLength(498);
+    expect(new Set(chars).size).toBe(498);
+    expect(chars.every(isHanChar)).toBe(true);
+
+    const tokens = splitPinyin(ZH_CHARS.pinyin);
+    expect(tokens).toHaveLength(chars.length);
+    expect(tokens.every(isValidPinyinSyllable)).toBe(true);
+  });
+});
+
+describe('中文常用词(§11.1 M3)', () => {
+  it('160 个词,全部是汉字且带注音', () => {
+    expect(ZH_WORDS).toHaveLength(160);
+    expect(new Set(ZH_WORDS.map((word) => word.word)).size).toBe(160);
+
+    for (const entry of ZH_WORDS) {
+      const chars = Array.from(entry.word);
+      expect(chars.every(isHanChar)).toBe(true);
+      expect(chars.length).toBeGreaterThanOrEqual(2);
+      const tokens = splitPinyin(entry.pinyin);
+      expect(tokens).toHaveLength(chars.length);
+      expect(tokens.every(isValidPinyinSyllable)).toBe(true);
+    }
+  });
+
+  it('多音字按词义注音(银行 / 音乐 / 地方 / 觉得 / 照片)', () => {
+    const map = new Map(ZH_WORDS.map((entry) => [entry.word, entry.pinyin]));
+    expect(map.get('银行')).toBe('yín háng');
+    expect(map.get('音乐')).toBe('yīn yuè');
+    expect(map.get('地方')).toBe('dì fang');
+    expect(map.get('觉得')).toBe('jué de');
+    expect(map.get('照片')).toBe('zhào piàn');
+  });
+});
+
+describe('中文注音短文(§11.1 M3)', () => {
+  it('8 段,id 不重复,都标注自写来源', () => {
+    expect(ZH_TEXTS).toHaveLength(8);
+    expect(new Set(ZH_TEXTS.map((text) => text.id)).size).toBe(8);
+    for (const text of ZH_TEXTS) {
+      expect(text.author).toBe('TypingTyping');
+      expect(text.source).toBe('自写');
+      expect(text.title.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('每段 120–200 字,与注音一一对应', () => {
+    for (const text of ZH_TEXTS) {
+      const chars = hanChars(text.text);
+      expect(chars.length).toBeGreaterThanOrEqual(120);
+      expect(chars.length).toBeLessThanOrEqual(200);
+
+      const tokens = splitPinyin(text.pinyin);
+      expect(tokens).toHaveLength(chars.length);
+      expect(tokens.every(isValidPinyinSyllable)).toBe(true);
+    }
+  });
+
+  it('没有英文/数字,标点只使用中文标点和换行', () => {
+    for (const text of ZH_TEXTS) {
+      expect(text.text).not.toMatch(/[A-Za-z0-9]/);
+      expect(text.text).not.toContain('\r');
+      expect(text.text).not.toContain('  ');
+      expect(text.text).toBe(text.text.trim());
+    }
+  });
+
+  it('每段都能成功注音并构建两种模式的目标', () => {
+    for (const text of ZH_TEXTS) {
+      const annotated = annotateChinese(text.text, text.pinyin);
+      expect(annotated.pinyin).toHaveLength(Array.from(text.text).length);
+
+      const hanzi = buildZhTarget(annotated, 'hanzi');
+      expect(hanzi.target).toBe(text.text);
+      expect(hanzi.units).toHaveLength(hanChars(text.text).length);
+
+      const pinyin = buildZhTarget(annotated, 'pinyin');
+      expect(pinyin.target.length).toBeGreaterThanOrEqual(hanChars(text.text).length);
+      expect(pinyin.units).toHaveLength(hanChars(text.text).length);
+    }
+  });
+
+  it('getChineseText 能按 id 取到', () => {
+    const first = ZH_TEXTS[0];
+    expect(first).toBeDefined();
+    if (first) expect(getChineseText(first.id)?.title).toBe(first.title);
+    expect(getChineseText('missing')).toBeUndefined();
+  });
+});
+
+describe('注音管线:生成物与源文本一致', () => {
+  it('常用字按源文本去重后逐字一致', () => {
+    const sourceChars = Array.from(
+      new Set(Array.from(zhCharsSource.text).filter(isHanChar)),
+    );
+    expect(Array.from(ZH_CHARS.text)).toEqual(sourceChars);
+  });
+
+  it('常用词按源顺序去重后一致', () => {
+    const sourceWords = Array.from(
+      new Set(zhWordsSource.map((word) => word.trim()).filter((word) => word.length > 0)),
+    );
+    expect(ZH_WORDS.map((entry) => entry.word)).toEqual(sourceWords);
+  });
+
+  it('短文顺序与正文一致', () => {
+    expect(ZH_TEXTS.map((text) => text.text)).toEqual(
+      zhTextsSource.map((text) => text.text),
+    );
+    expect(ZH_TEXTS.map((text) => text.title)).toEqual(
+      zhTextsSource.map((text) => text.title),
+    );
+  });
+});
+
+describe('中文关卡与无尽模式抽题', () => {
+  it('字关卡抽 20 个字,注音与字一一对应', () => {
+    const level = getLevel('zh', 1);
+    expect(level).toBeDefined();
+    if (!level) return;
+
+    const source = buildChineseLevelSource(level);
+    expect(Array.from(source.text)).toHaveLength(level.unitCount);
+    expect(splitPinyin(source.pinyin)).toHaveLength(level.unitCount);
+    expect(source.text).toBe(buildChineseLevelSource(level).text);
+  });
+
+  it('词关卡用空格分词,词数与注音组数对得上', () => {
+    const level = getLevel('zh', 8);
+    expect(level).toBeDefined();
+    if (!level) return;
+
+    const source = buildChineseLevelSource(level);
+    const words = source.text.split(' ');
+    expect(words).toHaveLength(level.unitCount);
+    expect(splitPinyin(source.pinyin)).toHaveLength(hanChars(source.text).length);
+  });
+
+  it('第 20 关是 500 字以上的长文', () => {
+    const level = getLevel('zh', 20);
+    expect(level).toBeDefined();
+    if (!level) return;
+
+    const source = buildChineseLevelSource(level);
+    expect(hanChars(source.text).length).toBeGreaterThanOrEqual(500);
+    expect(() => annotateChinese(source.text, source.pinyin)).not.toThrow();
+  });
+
+  it('无尽模式拼 3 篇短文,注音能对齐', () => {
+    const source = buildChineseEndlessSource(() => 0.3);
+    const annotated = annotateChinese(source.text, source.pinyin);
+    expect(annotated.pinyin.length).toBe(Array.from(source.text).length);
+    expect(source.text.split('\n')).toHaveLength(3);
+  });
+
+  it('joinChineseTexts 用换行分隔并拼接注音', () => {
+    const joined = joinChineseTexts(ZH_TEXTS.slice(0, 2));
+    expect(joined.text).toContain('\n');
+    expect(splitPinyin(joined.pinyin)).toHaveLength(hanChars(joined.text).length);
+  });
+
+  it('全部 20 个中文关卡都能注音并构建两种目标', () => {
+    for (const level of ZH_LEVELS) {
+      const source = buildChineseLevelSource(level);
+      const annotated = annotateChinese(source.text, source.pinyin);
+      const hanCount = hanChars(source.text).length;
+
+      const hanzi = buildZhTarget(annotated, 'hanzi');
+      expect(hanzi.units).toHaveLength(hanCount);
+
+      const pinyin = buildZhTarget(annotated, 'pinyin');
+      expect(pinyin.units).toHaveLength(hanCount);
+      expect(pinyin.target.length).toBeGreaterThanOrEqual(hanCount);
+
+      if (level.zhKind === 'chars') {
+        expect(Array.from(source.text)).toHaveLength(level.unitCount);
+      }
+      if (level.zhKind === 'words') {
+        expect(source.text.split(' ')).toHaveLength(level.unitCount);
+      }
+    }
   });
 });

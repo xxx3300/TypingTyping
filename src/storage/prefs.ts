@@ -7,7 +7,7 @@
  * 这里只存「界面偏好」,不存任何成绩。成绩从 M2 起进 IndexedDB。
  */
 
-import type { PracticeConfig } from '../core/types';
+import { isLanguage, type Language, type PracticeConfig } from '../core/types';
 
 /** 界面主题偏好 */
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -17,6 +17,7 @@ export const THEME_MODES = ['light', 'dark', 'system'] as const satisfies readon
 
 const THEME_KEY = 'typingtyping.theme';
 const PRACTICE_KEY = 'typingtyping.practice';
+const LANGUAGE_KEY = 'typingtyping.language';
 
 /** 一次性提示:清理完成 / 导入完成。只放在 sessionStorage,刷新一次即消费 */
 const CLEAR_NOTICE_KEY = 'typingtyping.notice.cleared';
@@ -29,6 +30,9 @@ const DEFAULT_THEME: ThemeMode = 'system';
 const DEFAULT_PRACTICE: PracticeConfig = {
   strict: false,
 };
+
+/** 未设置过时的默认语言 */
+const DEFAULT_LANGUAGE: Language = 'en';
 
 /** 判断是否为支持的主题 */
 export function isThemeMode(value: unknown): value is ThemeMode {
@@ -82,6 +86,25 @@ export function writePracticeConfig(config: PracticeConfig): void {
   }
 }
 
+/** 读取上次选择的练习语言。localStorage 不可用时回退英文 */
+export function readLanguage(): Language {
+  try {
+    const raw = window.localStorage.getItem(LANGUAGE_KEY);
+    return isLanguage(raw) ? raw : DEFAULT_LANGUAGE;
+  } catch {
+    return DEFAULT_LANGUAGE;
+  }
+}
+
+/** 写入练习语言。失败时静默忽略 */
+export function writeLanguage(language: Language): void {
+  try {
+    window.localStorage.setItem(LANGUAGE_KEY, language);
+  } catch {
+    // 忽略写入失败
+  }
+}
+
 /**
  * 清除本应用写入 localStorage 的偏好。
  * 只删自己的键,不动同源下别人的数据。
@@ -90,6 +113,7 @@ export function clearPreferences(): void {
   try {
     window.localStorage.removeItem(THEME_KEY);
     window.localStorage.removeItem(PRACTICE_KEY);
+    window.localStorage.removeItem(LANGUAGE_KEY);
   } catch {
     // 忽略失败
   }

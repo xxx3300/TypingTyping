@@ -146,4 +146,15 @@ describe('bestStarsByLevel', () => {
 
     expect(stars).toEqual({ 1: 5, 2: 4 } satisfies Record<number, StarRating>);
   });
+
+  it('按语言过滤,中英同号关卡不串星', () => {
+    const sessions = [
+      makeSession({ id: 'en-1', language: 'en', levelId: 1, stars: 5 }),
+      makeSession({ id: 'zh-1', language: 'zh', levelId: 1, stars: 3 }),
+      makeSession({ id: 'zh-2', language: 'zh', levelId: 2, stars: 4 }),
+    ];
+
+    expect(bestStarsByLevel(sessions, 'en')).toEqual({ 1: 5 });
+    expect(bestStarsByLevel(sessions, 'zh')).toEqual({ 1: 3, 2: 4 });
+  });
 });

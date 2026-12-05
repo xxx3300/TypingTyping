@@ -122,15 +122,19 @@ export function isPersonalBest(session: Session, sessions: readonly Session[]): 
 
 /**
  * 从历史记录推出每关的最高星级,用于关卡页回显。
- * 只认有评级的关卡局;刷新后不再丢星。
+ * 只认有评级的关卡局;传了 language 就只统计该语言,中文和英文不串星。
  */
-export function bestStarsByLevel(sessions: readonly Session[]): Readonly<Record<number, StarRating>> {
+export function bestStarsByLevel(
+  sessions: readonly Session[],
+  language?: Session['language'],
+): Readonly<Record<number, StarRating>> {
   const result: Record<number, StarRating> = {};
 
   for (const session of sessions) {
     if (session.runKind !== 'level') continue;
     if (session.levelId === undefined) continue;
     if (session.stars === null) continue;
+    if (language !== undefined && session.language !== language) continue;
 
     const previous = result[session.levelId] ?? 0;
     if (session.stars > previous) {

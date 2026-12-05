@@ -10,8 +10,10 @@ import { buildExport, type BackupPrefs, type ExportPayload } from './backup';
 import { db } from './db';
 import {
   clearPreferences,
+  readLanguage,
   readPracticeConfig,
   readTheme,
+  writeLanguage,
   writePracticeConfig,
   writeTheme,
 } from './prefs';
@@ -51,6 +53,7 @@ export function readBackupPrefs(): BackupPrefs {
   return {
     theme: readTheme(),
     strict: readPracticeConfig().strict,
+    language: readLanguage(),
   };
 }
 
@@ -78,6 +81,7 @@ export async function importAll(payload: ExportPayload): Promise<void> {
 
   writeTheme(payload.prefs.theme);
   writePracticeConfig({ strict: payload.prefs.strict });
+  writeLanguage(payload.prefs.language);
 }
 
 /**

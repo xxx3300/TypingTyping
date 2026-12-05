@@ -16,9 +16,13 @@ export function formatDuration(durationMs: number): string {
   return `${seconds.toFixed(1)} 秒`;
 }
 
-/** 一局的抬头:第 N 关 / 无尽模式 */
-export function formatSessionLabel(session: Pick<Session, 'runKind' | 'levelId'>): string {
-  return session.runKind === 'level' ? `第 ${session.levelId ?? '?'} 关` : '无尽模式';
+/** 一局的抬头:中文/英文 · 第 N 关 或 无尽模式 */
+export function formatSessionLabel(
+  session: Pick<Session, 'language' | 'runKind' | 'levelId'>,
+): string {
+  const language = session.language === 'zh' ? '中文' : '英文';
+  const mode = session.runKind === 'level' ? `第 ${session.levelId ?? '?'} 关` : '无尽模式';
+  return `${language} · ${mode}`;
 }
 
 /** 历史列表里的时间:12/05 10:30 */

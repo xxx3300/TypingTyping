@@ -63,6 +63,7 @@ function formatConsistency(value: number | null): string {
 }
 
 export default function ResultPage(): ReactElement {
+  const language = usePracticeStore((state) => state.language);
   const [sessions, setSessions] = useState<readonly Session[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -182,7 +183,7 @@ export default function ResultPage(): ReactElement {
               navigate('/levels');
             }}
           >
-            去英文关卡
+            去{language === 'zh' ? '中文' : '英文'}关卡
           </button>
         </div>
       ) : selected !== null ? (
@@ -210,7 +211,9 @@ export default function ResultPage(): ReactElement {
                 <span className="result-detail__metric-value" data-testid="result-wpm">
                   {Math.round(selected.wpm)}
                 </span>
-                <span className="result-detail__metric-label">净 WPM</span>
+                <span className="result-detail__metric-label">
+                  {selected.language === 'zh' ? '字/分' : '净 WPM'}
+                </span>
               </div>
               <div className="result-detail__metric">
                 <span className="result-detail__metric-value" data-testid="result-accuracy">
@@ -234,7 +237,8 @@ export default function ResultPage(): ReactElement {
 
             <div className="result-detail__meta">
               <span>
-                原始 WPM <b>{Math.round(selected.rawWpm)}</b>
+                原始 {selected.language === 'zh' ? '字/分' : 'WPM'}{' '}
+                <b>{Math.round(selected.rawWpm)}</b>
               </span>
               <span>
                 错误 <b>{selected.errors}</b>
@@ -242,6 +246,9 @@ export default function ResultPage(): ReactElement {
               <span>
                 提交字符 <b>{selected.submittedChars}</b>
               </span>
+              {selected.language === 'zh' && selected.zhMode !== undefined ? (
+                <span>{selected.zhMode === 'pinyin' ? '拼音模式' : '汉字模式'}</span>
+              ) : null}
             </div>
 
             <div className="result-detail__pb">
@@ -255,7 +262,8 @@ export default function ResultPage(): ReactElement {
               ) : (
                 <>
                   <span>
-                    净速度 <b>{Math.round(bucketBest.bestWpm)} WPM</b>
+                    净速度 <b>{Math.round(bucketBest.bestWpm)}</b>{' '}
+                    {selected.language === 'zh' ? '字/分' : 'WPM'}
                   </span>
                   <span>
                     准确率 <b>{Math.round(bucketBest.bestAccuracy)}%</b>
