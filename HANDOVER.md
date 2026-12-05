@@ -1,11 +1,11 @@
 # TypingTyping · M4 交接文档
 
 > 更新：2026-12-05。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
-> **当前阶段：M4 统计页已实现，等待用户验收**；最后提交 `M3 完成版`（`ac8b467`），本轮 M4 文件待提交。
+> **当前阶段：M4 统计页已实现，等待用户验收**；最后提交 `M4 功能: 统计页`（`7968ed0`）。
 
 ## 0. 快照
 
-- 最后提交：`M3 完成版`（2026-12-05，`ac8b467`）；工作区新增 M4 统计页代码与样式，尚未提交。
+- 最后提交：`M4 功能: 统计页`（2026-12-05，`7968ed0`）；工作区干净。
 - 本轮新增：`src/core/stats.ts` + `stats.test.ts`；`StatsTrendChart / StatsHeatmap / PersonalBestBoard` 三个组件；`src/styles/stats.css`；`StatsPage` 从占位改为真实统计；`tokens.css` 新增中英图表色；`AGENTS.md` M4 已实现口径。
 - 验证：`pnpm test` **17 文件 / 229 用例通过**；`pnpm build` 通过（typecheck + vite build）。
 - 下一步：用户确认 M4 后打勾 AGENTS M4 验收、提交 `M4 完成版`，再进 M5。
