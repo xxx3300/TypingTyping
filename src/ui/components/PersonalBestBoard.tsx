@@ -5,8 +5,8 @@ import type { LanguagePersonalBestBoard, LevelPersonalBest } from '../../core/st
 /**
  * 一种语言的 PB 榜。
  *
- * 分桶沿用 M2:当前自定义文本一个桶,闯关每关一个桶。
- * 页面只展示当前文本 + 最快的那一关,不逐关铺开;中英分别渲染两张卡片。
+ * 每个模式固定一块主题色方框：闯关模式 + 自定义模式。
+ * 没有成绩也保留方框，只把内容换成「暂无 PB」；中英分别渲染两张卡片。
  */
 
 function starsText(stars: number | null): string {
@@ -38,61 +38,67 @@ export default function PersonalBestBoard({
         <span className="pb-board__unit">{unit}</span>
       </header>
 
-      {board.ratedSessions === 0 ? (
-        <div className="stats-empty stats-empty--compact">
-          <span className="stats-empty__title">暂无 PB</span>
-        </div>
-      ) : (
-        <>
-          {board.custom === null ? (
-            <p className="pb-board__empty">当前文本暂无 PB</p>
-          ) : (
-            <div
-              className="pb-feature"
-              data-testid={`pb-${board.language}-custom`}
-              title={`${board.custom.sessions} 局`}
-            >
-              <div className="pb-feature__main">
-                <span className="pb-feature__label">当前文本</span>
-                <span className="pb-feature__speed">
-                  {Math.round(board.custom.bestWpm)}
-                  <small>{unit}</small>
-                </span>
-              </div>
-              <div className="pb-feature__meta">
-                <span>准确率 {Math.round(board.custom.bestAccuracy)}%</span>
-                <span>{starsText(board.custom.bestStars)}</span>
-                <span>KPS {board.custom.bestKps.toFixed(1)}</span>
-              </div>
+      <section className="pb-mode">
+        <h4 className="pb-board__subtitle">闯关模式</h4>
+        {fastestLevel === null ? (
+          <div
+            className="pb-feature pb-feature--empty"
+            data-testid={`pb-${board.language}-level-empty`}
+          >
+            <span>暂无 PB</span>
+          </div>
+        ) : (
+          <div
+            className="pb-feature"
+            data-testid={`pb-${board.language}-level-${fastestLevel.levelId}`}
+            title={`${fastestLevel.best.sessions} 局 · KPS ${fastestLevel.best.bestKps.toFixed(1)}`}
+          >
+            <div className="pb-feature__main">
+              <span className="pb-feature__label">第 {fastestLevel.levelId} 关</span>
+              <span className="pb-feature__speed">
+                {Math.round(fastestLevel.best.bestWpm)}
+                <small>{unit}</small>
+              </span>
             </div>
-          )}
-
-          <h4 className="pb-board__subtitle">闯关</h4>
-
-          {fastestLevel === null ? (
-            <p className="pb-board__empty">闯关暂无 PB</p>
-          ) : (
-            <div
-              className="pb-feature"
-              data-testid={`pb-${board.language}-level-${fastestLevel.levelId}`}
-              title={`${fastestLevel.best.sessions} 局 · KPS ${fastestLevel.best.bestKps.toFixed(1)}`}
-            >
-              <div className="pb-feature__main">
-                <span className="pb-feature__label">第 {fastestLevel.levelId} 关</span>
-                <span className="pb-feature__speed">
-                  {Math.round(fastestLevel.best.bestWpm)}
-                  <small>{unit}</small>
-                </span>
-              </div>
-              <div className="pb-feature__meta">
-                <span>准确率 {Math.round(fastestLevel.best.bestAccuracy)}%</span>
-                <span>{starsText(fastestLevel.best.bestStars)}</span>
-                <span>KPS {fastestLevel.best.bestKps.toFixed(1)}</span>
-              </div>
+            <div className="pb-feature__meta">
+              <span>准确率 {Math.round(fastestLevel.best.bestAccuracy)}%</span>
+              <span>{starsText(fastestLevel.best.bestStars)}</span>
+              <span>KPS {fastestLevel.best.bestKps.toFixed(1)}</span>
             </div>
-          )}
-        </>
-      )}
+          </div>
+        )}
+      </section>
+
+      <section className="pb-mode">
+        <h4 className="pb-board__subtitle">自定义模式</h4>
+        {board.custom === null ? (
+          <div
+            className="pb-feature pb-feature--empty"
+            data-testid={`pb-${board.language}-custom-empty`}
+          >
+            <span>暂无 PB</span>
+          </div>
+        ) : (
+          <div
+            className="pb-feature"
+            data-testid={`pb-${board.language}-custom`}
+            title={`${board.custom.sessions} 局`}
+          >
+            <div className="pb-feature__main">
+              <span className="pb-feature__label">当前文本</span>
+              <span className="pb-feature__speed">
+                {Math.round(board.custom.bestWpm)}
+                <small>{unit}</small>
+              </span>
+            </div>
+            <div className="pb-feature__meta">
+              <span>准确率 {Math.round(board.custom.bestAccuracy)}%</span>
+              <span>{starsText(board.custom.bestStars)}</span>
+              <span>KPS {board.custom.bestKps.toFixed(1)}</span>
+            </div>
+          </div>
+        )}
+      </section>
     </article>
   );
 }
