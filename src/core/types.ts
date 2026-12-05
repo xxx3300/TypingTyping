@@ -56,6 +56,7 @@ export type DrillGroupId =
   | 'zh-initial-l-n'
   | 'zh-initial-f-h'
   | 'zh-initial-j-q-x'
+  | 'en-vowels-o-i-u'
   | 'en-pair-ie-ei'
   | 'en-pair-ou-uo'
   | 'en-pair-th-ht'
@@ -76,6 +77,7 @@ export const DRILL_GROUP_IDS = [
   'zh-initial-l-n',
   'zh-initial-f-h',
   'zh-initial-j-q-x',
+  'en-vowels-o-i-u',
   'en-pair-ie-ei',
   'en-pair-ou-uo',
   'en-pair-th-ht',

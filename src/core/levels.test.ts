@@ -24,15 +24,9 @@ describe('英文 LEVELS', () => {
     expect(LEVELS.every((level) => level.language === 'en')).toBe(true);
   });
 
-  it('词数逐关递增', () => {
-    for (let i = 1; i < LEVELS.length; i += 1) {
-      const previous = LEVELS[i - 1];
-      const current = LEVELS[i];
-      expect(previous).toBeDefined();
-      expect(current).toBeDefined();
-      if (previous && current) {
-        expect(current.unitCount).toBeGreaterThan(previous.unitCount);
-      }
+  it('每关约 50 词,各关长度大致相同', () => {
+    for (const level of LEVELS) {
+      expect(level.unitCount).toBe(50);
     }
   });
 
@@ -65,19 +59,15 @@ describe('中文 ZH_LEVELS', () => {
     expect(getLevel('zh', 20)?.zhKind).toBe('text');
   });
 
-  it('字/词关卡数量递增;短文关卡至少一篇', () => {
+  it('各关目标长度大致相同:字 70 / 词 30 / 短文 70', () => {
     const chars = ZH_LEVELS.filter((level) => level.zhKind === 'chars');
-    for (let i = 1; i < chars.length; i += 1) {
-      const previous = chars[i - 1];
-      const current = chars[i];
-      if (previous && current) expect(current.unitCount).toBeGreaterThan(previous.unitCount);
-    }
+    expect(chars.every((level) => level.unitCount === 70)).toBe(true);
+
     const words = ZH_LEVELS.filter((level) => level.zhKind === 'words');
-    for (let i = 1; i < words.length; i += 1) {
-      const previous = words[i - 1];
-      const current = words[i];
-      if (previous && current) expect(current.unitCount).toBeGreaterThan(previous.unitCount);
-    }
+    expect(words.every((level) => level.unitCount === 30)).toBe(true);
+
+    const texts = ZH_LEVELS.filter((level) => level.zhKind === 'text');
+    expect(texts.every((level) => level.unitCount === 70)).toBe(true);
   });
 });
 

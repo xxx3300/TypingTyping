@@ -240,7 +240,7 @@ describe('注音管线:生成物与源文本一致', () => {
 });
 
 describe('中文关卡与无尽模式抽题', () => {
-  it('字关卡抽 20 个字,注音与字一一对应', () => {
+  it('字关卡抽 70 个字,注音与字一一对应', () => {
     const level = getLevel('zh', 1);
     expect(level).toBeDefined();
     if (!level) return;
@@ -262,14 +262,18 @@ describe('中文关卡与无尽模式抽题', () => {
     expect(splitPinyin(source.pinyin)).toHaveLength(hanChars(source.text).length);
   });
 
-  it('第 20 关是 500 字以上的长文', () => {
-    const level = getLevel('zh', 20);
-    expect(level).toBeDefined();
-    if (!level) return;
+  it('每关都在 50–100 字之间,不再出现超长关', () => {
+    for (const levelId of [1, 6, 13, 20]) {
+      const level = getLevel('zh', levelId);
+      expect(level).toBeDefined();
+      if (!level) continue;
 
-    const source = buildChineseLevelSource(level);
-    expect(hanChars(source.text).length).toBeGreaterThanOrEqual(500);
-    expect(() => annotateChinese(source.text, source.pinyin)).not.toThrow();
+      const source = buildChineseLevelSource(level);
+      const count = hanChars(source.text).length;
+      expect(count).toBeGreaterThanOrEqual(50);
+      expect(count).toBeLessThanOrEqual(100);
+      expect(() => annotateChinese(source.text, source.pinyin)).not.toThrow();
+    }
   });
 
   it('无尽模式拼 3 篇短文,注音能对齐', () => {
@@ -290,6 +294,8 @@ describe('中文关卡与无尽模式抽题', () => {
       const source = buildChineseLevelSource(level);
       const annotated = annotateChinese(source.text, source.pinyin);
       const hanCount = hanChars(source.text).length;
+      expect(hanCount).toBeGreaterThanOrEqual(50);
+      expect(hanCount).toBeLessThanOrEqual(100);
 
       const hanzi = buildZhTarget(annotated, 'hanzi');
       expect(hanzi.units).toHaveLength(hanCount);
@@ -309,17 +315,29 @@ describe('中文关卡与无尽模式抽题', () => {
 });
 
 describe('专项题库(§11.1 M5)', () => {
-  it('17 个分组各 3 篇,id 与分组 id 合法', () => {
-    expect(DRILL_TEXTS).toHaveLength(DRILL_GROUPS.length * 3);
+  it('18 个分组各 10 篇,id 与分组 id 合法', () => {
+    expect(DRILL_TEXTS).toHaveLength(DRILL_GROUPS.length * 10);
     expect(new Set(DRILL_TEXTS.map((text) => text.id)).size).toBe(DRILL_TEXTS.length);
 
     for (const group of DRILL_GROUPS) {
       const texts = drillTextsFor(group.id);
-      expect(texts).toHaveLength(3);
+      expect(texts).toHaveLength(10);
       for (const text of texts) {
         expect(text.groupId).toBe(group.id);
         expect(text.language).toBe(group.language);
         expect(getDrillText(text.id)?.text).toBe(text.text);
+      }
+    }
+  });
+
+  it('每篇由 4 句拼成,比原来的单句长得多', () => {
+    for (const text of DRILL_TEXTS) {
+      if (text.language === 'zh') {
+        expect(hanChars(text.text).length).toBeGreaterThanOrEqual(45);
+      } else {
+        expect(text.text.split(' ').filter((word) => word.length > 0).length).toBeGreaterThanOrEqual(
+          28,
+        );
       }
     }
   });

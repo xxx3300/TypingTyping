@@ -132,6 +132,15 @@ export const DRILL_GROUPS: readonly DrillGroup[] = [
     detect: true,
   },
   {
+    // 单个元音字母只练不检测:英语里 o/i/u 出现太多,按 10% 阈值会频繁误报
+    id: 'en-vowels-o-i-u',
+    language: 'en',
+    category: 'en',
+    label: 'o / i / u',
+    members: ['o', 'i', 'u'],
+    detect: false,
+  },
+  {
     id: 'en-pair-ie-ei',
     language: 'en',
     category: 'en',

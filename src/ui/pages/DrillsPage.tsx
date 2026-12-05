@@ -61,34 +61,38 @@ export default function DrillsPage(): ReactElement {
             <h2 className="drills-section__title">{DRILL_CATEGORY_TITLES[category]}</h2>
 
             <div className="drill-grid">
-              {categoryGroups.map((group) => (
-                <article className="drill-card" key={group.id}>
-                  <header className="drill-card__head">
-                    <h3 className="drill-card__title">{group.label}</h3>
-                    <span className="drill-card__count">3 篇</span>
-                  </header>
+              {categoryGroups.map((group) => {
+                const texts = drillTextsFor(group.id);
 
-                  <ul className="drill-card__texts">
-                    {drillTextsFor(group.id).map((text, index) => (
-                      <li key={text.id}>
-                        <button
-                          type="button"
-                          className="drill-text"
-                          title={previewOf(text.text)}
-                          onClick={() => {
-                            openDrill(text.id);
-                          }}
-                        >
-                          <span className="drill-text__index" aria-hidden="true">
-                            {index + 1}
-                          </span>
-                          <span className="drill-text__preview">{previewOf(text.text)}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </article>
-              ))}
+                return (
+                  <article className="drill-card" key={group.id}>
+                    <header className="drill-card__head">
+                      <h3 className="drill-card__title">{group.label}</h3>
+                      <span className="drill-card__count">{texts.length} 篇</span>
+                    </header>
+
+                    <ul className="drill-card__texts">
+                      {texts.map((text, index) => (
+                        <li key={text.id}>
+                          <button
+                            type="button"
+                            className="drill-text"
+                            title={previewOf(text.text)}
+                            onClick={() => {
+                              openDrill(text.id);
+                            }}
+                          >
+                            <span className="drill-text__index" aria-hidden="true">
+                              {index + 1}
+                            </span>
+                            <span className="drill-text__preview">{previewOf(text.text)}</span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                );
+              })}
             </div>
           </section>
         );

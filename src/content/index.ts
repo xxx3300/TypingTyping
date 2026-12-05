@@ -175,12 +175,80 @@ export function joinChineseTexts(items: readonly ChineseText[]): ChineseSource {
   };
 }
 
-/** 中文关卡 13–19 各用一篇短文;第 20 关把前 4 篇拼成约 500 字长文 */
+/** 中文关卡 13–20 各用一篇短文,再按目标字数截取一段 */
 function textsForLevel(levelId: number): readonly ChineseText[] {
-  if (levelId >= 20) return ZH_TEXTS.slice(0, 4);
   const index = Math.max(0, Math.min(ZH_TEXTS.length - 1, levelId - 13));
   const text = ZH_TEXTS[index];
   return text === undefined ? [] : [text];
+}
+
+/**
+ * 把一段中文截到目标汉字数附近,尽量在标点处收尾。
+ * 用于把 120–200 字的短文变成关卡需要的 50–100 字片段。
+ */
+function sliceChineseSource(source: ChineseSource, targetHan: number): ChineseSource {
+  const chars = splitChars(source.text);
+  const tokens = splitPinyin(source.pinyin);
+  const pinyinByChar: (string | null)[] = [];
+  let tokenIndex = 0;
+
+  for (const char of chars) {
+    if (isHanChar(char)) {
+      pinyinByChar.push(tokens[tokenIndex] ?? null);
+      tokenIndex += 1;
+    } else {
+      pinyinByChar.push(null);
+    }
+  }
+
+  const totalHan = pinyinByChar.filter((token) => token !== null).length;
+  const minHan = Math.max(50, targetHan - 15);
+  const maxHan = Math.min(100, targetHan + 15);
+
+  if (totalHan <= maxHan) {
+    return source;
+  }
+
+  let hanCount = 0;
+  let bestCut = -1;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  const punctuation = /[。！？，；：、\n]/;
+
+  for (let index = 0; index < chars.length; index += 1) {
+    if (isHanChar(chars[index] ?? '')) hanCount += 1;
+    const char = chars[index] ?? '';
+    if (!punctuation.test(char)) continue;
+    if (hanCount < minHan) continue;
+    if (hanCount > maxHan) break;
+
+    const distance = Math.abs(hanCount - targetHan);
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      bestCut = index + 1;
+    }
+  }
+
+  if (bestCut < 0) {
+    // 没有合适标点时按目标字数硬切,仍保证落在 50–100 字内
+    let count = 0;
+    for (let index = 0; index < chars.length; index += 1) {
+      if (isHanChar(chars[index] ?? '')) count += 1;
+      if (count >= targetHan) {
+        bestCut = index + 1;
+        break;
+      }
+    }
+  }
+
+  if (bestCut <= 0) return source;
+
+  return {
+    text: chars.slice(0, bestCut).join('').trim(),
+    pinyin: pinyinByChar
+      .slice(0, bestCut)
+      .filter((token): token is string => token !== null)
+      .join(' '),
+  };
 }
 
 /** 生成中文某一关的原文与注音 */
@@ -207,7 +275,7 @@ export function buildChineseLevelSource(level: LevelDefinition): ChineseSource {
     };
   }
 
-  return joinChineseTexts(textsForLevel(level.id));
+  return sliceChineseSource(joinChineseTexts(textsForLevel(level.id)), level.unitCount);
 }
 
 /** 生成中文无尽模式的一段:随机 3 篇短文拼成整段 */

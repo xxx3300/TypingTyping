@@ -35,9 +35,9 @@ function unitsOf(width: number, count: number): ZhUnit[] {
 describe('DRILL_GROUPS', () => {
   it('分组 id 唯一,中英分组齐全', () => {
     expect(new Set(DRILL_GROUPS.map((group) => group.id)).size).toBe(DRILL_GROUPS.length);
-    expect(DRILL_GROUPS).toHaveLength(17);
+    expect(DRILL_GROUPS).toHaveLength(18);
     expect(drillGroupsFor('zh')).toHaveLength(13);
-    expect(drillGroupsFor('en')).toHaveLength(4);
+    expect(drillGroupsFor('en')).toHaveLength(5);
   });
 
   it('所有分组都有最小对立项,双写字母不参与检测', () => {
@@ -46,6 +46,7 @@ describe('DRILL_GROUPS', () => {
       expect(group.label.length).toBeGreaterThan(0);
     }
     expect(getDrillGroup('en-double')?.detect).toBe(false);
+    expect(getDrillGroup('en-vowels-o-i-u')?.detect).toBe(false);
     expect(getDrillGroup('zh-final-ie-ei')?.detect).toBe(true);
   });
 });

@@ -16,10 +16,14 @@ import type { Language, LevelDefinition } from './types';
 export const NEWBIE_TEXT =
   'the quick brown fox jumps over the lazy dog and keeps running through the quiet morning light';
 
-/** 英文 20 关的单词数量,从热身到长段逐步加长 */
-export const LEVEL_WORD_COUNTS = [
-  30, 34, 38, 42, 46, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120,
-] as const;
+/** 英文每关统一约 50 词(2026-12-06 用户要求:各关长度大致相同) */
+export const LEVEL_WORDS_PER_LEVEL = 50;
+
+/** 英文 20 关的单词数量,每关一致 */
+export const LEVEL_WORD_COUNTS: readonly number[] = Array.from(
+  { length: 20 },
+  () => LEVEL_WORDS_PER_LEVEL,
+);
 
 /** 关卡 seed 基数;每关再乘一个质数错开 */
 const LEVEL_SEED_BASE = 20_261_204;
@@ -37,35 +41,36 @@ export const LEVELS: readonly LevelDefinition[] = LEVEL_WORD_COUNTS.map((unitCou
   };
 });
 
-/** 中文前 5 关练常用字,每关字数 */
-const ZH_CHAR_COUNTS = [20, 24, 28, 32, 36] as const;
+/** 中文每关目标汉字数:50–100 字区间内,各关保持同一档 */
+export const ZH_CHARS_PER_LEVEL = 70;
 
-/** 中文第 6–12 关练常用词,每关词数 */
-const ZH_WORD_COUNTS = [8, 10, 12, 14, 16, 18, 20] as const;
+/** 中文第 6–12 关用词数凑到约 70 字(常用词平均 2 字左右) */
+const ZH_WORDS_PER_LEVEL = 30;
 
 /**
  * 中文 20 关:
- * 1–5 常用字,6–12 常用词,13–19 各一篇短文,20 是一篇约 500 字的长文。
+ * 1–5 常用字,6–12 常用词,13–20 各一篇 50–100 字的短文。
+ * 2026-12-06 用户要求:各关长度大致相同,不再从 20 字爬到 526 字。
  */
 export const ZH_LEVELS: readonly LevelDefinition[] = [
-  ...ZH_CHAR_COUNTS.map((unitCount, index) => ({
+  ...Array.from({ length: 5 }, (_, index) => ({
     id: index + 1,
     language: 'zh' as const,
-    unitCount,
+    unitCount: ZH_CHARS_PER_LEVEL,
     seed: LEVEL_SEED_BASE + 11_000 + (index + 1) * 7_919,
     zhKind: 'chars' as const,
   })),
-  ...ZH_WORD_COUNTS.map((unitCount, index) => ({
+  ...Array.from({ length: 7 }, (_, index) => ({
     id: index + 6,
     language: 'zh' as const,
-    unitCount,
+    unitCount: ZH_WORDS_PER_LEVEL,
     seed: LEVEL_SEED_BASE + 13_000 + (index + 6) * 7_919,
     zhKind: 'words' as const,
   })),
   ...Array.from({ length: 8 }, (_, index) => ({
     id: index + 13,
     language: 'zh' as const,
-    unitCount: index === 7 ? 0 : 1,
+    unitCount: ZH_CHARS_PER_LEVEL,
     seed: LEVEL_SEED_BASE + 17_000 + (index + 13) * 7_919,
     zhKind: 'text' as const,
   })),
