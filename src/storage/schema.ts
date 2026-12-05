@@ -9,6 +9,9 @@
  * - 新增 endedAt / typedChars / submittedChars / errors / kps / stars / score / samples
  * - 索引从 [language+mode] 改为 [language+runKind] 与 [runKind+levelId]
  *
+ * v2 → v3(M5):Session 新增可选 drillId,runKind 增加 'drill';
+ * 字段是可选的,旧 v2 记录无需改写。
+ *
  * M1 实际上没有写过 sessions 表,但迁移仍按「老数据可读」实现并单测,
  * 避免以后遇到早期测试数据直接报错。
  */
@@ -17,7 +20,7 @@ import { computeRating } from '../core/rating';
 import type { Language, Session } from '../core/types';
 
 /** 当前数据结构版本。改 Session 结构时递增 */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /**
  * v1 的 Session 形状(只用于迁移)。
@@ -129,7 +132,8 @@ export function migrateSessionV1(row: LegacySessionV1): Session {
  * v2 自身视为可信数据直接透传(写入方已经过类型检查)。
  */
 export function migrateSessions(fromVersion: number, rows: readonly unknown[]): Session[] {
-  if (fromVersion === SCHEMA_VERSION) {
+  // v2 与 v3 的 Session 形状兼容(v3 只多了可选 drillId),原样透传
+  if (fromVersion >= 2 && fromVersion <= SCHEMA_VERSION) {
     return rows as Session[];
   }
 

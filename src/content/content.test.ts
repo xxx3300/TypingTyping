@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { isValidPinyinSyllable, splitPinyin } from '../core/pinyin';
+import { DRILL_GROUPS, getDrillGroup } from '../core/drills';
 import { getLevel, ZH_LEVELS } from '../core/levels';
+import { isValidPinyinSyllable, splitPinyin, tonelessSyllable } from '../core/pinyin';
 import { annotateChinese, buildZhTarget, isHanChar } from '../core/zh';
 import zhCharsSource from './zh-sources/zh-chars.source.json';
 import zhTextsSource from './zh-sources/zh-texts.source.json';
@@ -9,13 +10,17 @@ import zhWordsSource from './zh-sources/zh-words.source.json';
 import {
   buildChineseEndlessSource,
   buildChineseLevelSource,
+  buildChinesePinyinLookup,
   CORPORA,
+  DRILL_TEXTS,
+  drillTextsFor,
   EN_ALL_WORDS,
   EN_COMMON_WORDS,
   EN_EXTENDED_WORDS,
   EN_FUNCTION_WORDS,
   EN_TEXTS,
   getChineseText,
+  getDrillText,
   getEnglishText,
   joinChineseTexts,
   ZH_CHARS,
@@ -298,6 +303,76 @@ describe('中文关卡与无尽模式抽题', () => {
       }
       if (level.zhKind === 'words') {
         expect(source.text.split(' ')).toHaveLength(level.unitCount);
+      }
+    }
+  });
+});
+
+describe('专项题库(§11.1 M5)', () => {
+  it('17 个分组各 3 篇,id 与分组 id 合法', () => {
+    expect(DRILL_TEXTS).toHaveLength(DRILL_GROUPS.length * 3);
+    expect(new Set(DRILL_TEXTS.map((text) => text.id)).size).toBe(DRILL_TEXTS.length);
+
+    for (const group of DRILL_GROUPS) {
+      const texts = drillTextsFor(group.id);
+      expect(texts).toHaveLength(3);
+      for (const text of texts) {
+        expect(text.groupId).toBe(group.id);
+        expect(text.language).toBe(group.language);
+        expect(getDrillText(text.id)?.text).toBe(text.text);
+      }
+    }
+  });
+
+  it('中文专项逐字注音、能构建两种模式,且命中本组最小对立项', () => {
+    for (const text of DRILL_TEXTS) {
+      if (text.language !== 'zh') continue;
+      const group = getDrillGroup(text.groupId);
+      expect(group).toBeDefined();
+      if (group === undefined || text.pinyin === undefined) continue;
+
+      const chars = hanChars(text.text);
+      const tokens = splitPinyin(text.pinyin);
+      expect(tokens).toHaveLength(chars.length);
+      expect(tokens.every(isValidPinyinSyllable)).toBe(true);
+      expect(() => annotateChinese(text.text, text.pinyin ?? '')).not.toThrow();
+
+      // 至少有一个字命中本组,否则这篇文本练不到目标组合
+      const hits = tokens.filter((token) => {
+        const syllable = tonelessSyllable(token);
+        return group.members.some((member) =>
+          group.category === 'zh-initial'
+            ? syllable.startsWith(member)
+            : syllable.endsWith(member),
+        );
+      });
+      expect(hits.length).toBeGreaterThan(0);
+
+      const annotated = annotateChinese(text.text, text.pinyin);
+      expect(buildZhTarget(annotated, 'pinyin').units).toHaveLength(chars.length);
+    }
+  });
+
+  it('英文专项只用 ASCII 字母与空格,且命中本组组合', () => {
+    for (const text of DRILL_TEXTS) {
+      if (text.language !== 'en') continue;
+      const group = getDrillGroup(text.groupId);
+      expect(group).toBeDefined();
+      expect(text.text).toMatch(/^[a-z ]+$/);
+      expect(text.text).toBe(text.text.trim());
+      expect(text.text).not.toContain('  ');
+      if (group !== undefined) {
+        expect(group.members.some((member) => text.text.includes(member))).toBe(true);
+      }
+    }
+  });
+
+  it('推断用的拼音查找表覆盖所有专项汉字', () => {
+    const lookup = buildChinesePinyinLookup();
+    for (const text of DRILL_TEXTS) {
+      if (text.language !== 'zh') continue;
+      for (const char of hanChars(text.text)) {
+        expect(lookup.get(char)).toBeDefined();
       }
     }
   });

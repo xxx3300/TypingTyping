@@ -7,6 +7,7 @@
 
 import type { Session } from '../core/types';
 import { buildExport, type BackupPrefs, type ExportPayload } from './backup';
+import { clearCustomTextSelection } from './custom-text';
 import { db } from './db';
 import {
   clearPreferences,
@@ -52,9 +53,11 @@ export async function countSessions(): Promise<number> {
 
 /** 读取当前偏好,供导出使用 */
 export function readBackupPrefs(): BackupPrefs {
+  const practice = readPracticeConfig();
   return {
     theme: readTheme(),
-    strict: readPracticeConfig().strict,
+    strict: practice.strict,
+    detectReversal: practice.detectReversal,
     language: readLanguage(),
     zhFont: readZhFont(),
   };
@@ -83,7 +86,10 @@ export async function importAll(payload: ExportPayload): Promise<void> {
   });
 
   writeTheme(payload.prefs.theme);
-  writePracticeConfig({ strict: payload.prefs.strict });
+  writePracticeConfig({
+    strict: payload.prefs.strict,
+    detectReversal: payload.prefs.detectReversal,
+  });
   writeLanguage(payload.prefs.language);
   writeZhFont(payload.prefs.zhFont);
 }
@@ -100,6 +106,8 @@ export async function importAll(payload: ExportPayload): Promise<void> {
 export async function clearAppData(): Promise<void> {
   await db.sessions.clear();
   await db.meta.clear();
+  await db.customTexts.clear();
   clearPreferences();
+  clearCustomTextSelection();
   await db.delete();
 }

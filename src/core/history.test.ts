@@ -64,6 +64,14 @@ describe('sessionBucketKey', () => {
       ),
     ).toBe('custom:zh:zh-def');
   });
+
+  it('专项按语言 + 分组 id 分桶', () => {
+    expect(
+      sessionBucketKey(
+        makeSession({ language: 'zh', runKind: 'drill', drillId: 'zh-final-ie-ei' }),
+      ),
+    ).toBe('drill:zh:zh-final-ie-ei');
+  });
 });
 
 describe('countsForPersonalBest', () => {
@@ -144,6 +152,11 @@ describe('isPersonalBest', () => {
     const shortButFast = makeSession({ id: 'short', wpm: 200, stars: null, score: null });
 
     expect(isPersonalBest(current, [current, shortButFast])).toBe(true);
+  });
+
+  it('专项成绩永远不算 PB', () => {
+    const drill = makeSession({ id: 'drill', runKind: 'drill', drillId: 'en-pair-th-ht' });
+    expect(isPersonalBest(drill, [drill])).toBe(false);
   });
 });
 

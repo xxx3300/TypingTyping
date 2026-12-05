@@ -3,6 +3,7 @@
  * 只做纯格式化,不碰存储与业务规则。
  */
 
+import { getDrillGroup } from '../core/drills';
 import type { Session } from '../core/types';
 
 /** 用时:60 秒以上显示「X 分 Y 秒」,否则保留一位小数 */
@@ -16,17 +17,22 @@ export function formatDuration(durationMs: number): string {
   return `${seconds.toFixed(1)} 秒`;
 }
 
-/** 一局的抬头:中文/英文 · 第 N 关 / 自定义文本 / 旧无尽 */
+/** 一局的抬头:中文/英文 · 第 N 关 / 自定义文本 / 专项 / 旧无尽 */
 export function formatSessionLabel(
-  session: Pick<Session, 'language' | 'runKind' | 'levelId'>,
+  session: Pick<Session, 'language' | 'runKind' | 'levelId' | 'drillId'>,
 ): string {
   const language = session.language === 'zh' ? '中文' : '英文';
-  const mode =
-    session.runKind === 'level'
-      ? `第 ${session.levelId ?? '?'} 关`
-      : session.runKind === 'custom'
-        ? '自定义文本'
-        : '旧无尽';
+  let mode: string;
+  if (session.runKind === 'level') {
+    mode = `第 ${session.levelId ?? '?'} 关`;
+  } else if (session.runKind === 'custom') {
+    mode = '自定义文本';
+  } else if (session.runKind === 'drill') {
+    const group = session.drillId === undefined ? undefined : getDrillGroup(session.drillId);
+    mode = group === undefined ? '专项练习' : `专项 · ${group.label}`;
+  } else {
+    mode = '旧无尽';
+  }
   return `${language} · ${mode}`;
 }
 

@@ -12,9 +12,10 @@ export type Language = 'en' | 'zh';
  * 一局从哪来。
  *
  * level：闯关；custom：自定义文本（2026-12-05 起替代无尽）；
+ * drill：专项练习（成绩单独统计，不进 PB、不进闯关星级）；
  * endless：旧无尽记录，只用于历史兼容，不再产生新记录。
  */
-export type RunKind = 'level' | 'custom' | 'endless';
+export type RunKind = 'level' | 'custom' | 'drill' | 'endless';
 
 /**
  * 中文判分模式(§7.2)。
@@ -34,6 +35,81 @@ export type ZhFont = 'kai' | 'xing' | 'song';
 
 /** 中文字体全集。顺序即设置页展示顺序 */
 export const ZH_FONTS = ['kai', 'xing', 'song'] as const satisfies readonly ZhFont[];
+
+/**
+ * 专项练习分组(§10.3)。
+ *
+ * 每组的成员是最小对立项:中文韵母 / 声母各两项(j/q/x 为三项),
+ * 英文是容易打反的二元组;双写字母单独一组。
+ */
+export type DrillGroupId =
+  | 'zh-final-ie-ei'
+  | 'zh-final-ing-in'
+  | 'zh-final-ang-an'
+  | 'zh-final-eng-en'
+  | 'zh-final-ong-eng'
+  | 'zh-final-uo-ou'
+  | 'zh-final-iao-ao'
+  | 'zh-initial-zh-z'
+  | 'zh-initial-ch-c'
+  | 'zh-initial-sh-s'
+  | 'zh-initial-l-n'
+  | 'zh-initial-f-h'
+  | 'zh-initial-j-q-x'
+  | 'en-pair-ie-ei'
+  | 'en-pair-ou-uo'
+  | 'en-pair-th-ht'
+  | 'en-double';
+
+/** 专项分组全集。顺序即题库 / 界面展示顺序 */
+export const DRILL_GROUP_IDS = [
+  'zh-final-ie-ei',
+  'zh-final-ing-in',
+  'zh-final-ang-an',
+  'zh-final-eng-en',
+  'zh-final-ong-eng',
+  'zh-final-uo-ou',
+  'zh-final-iao-ao',
+  'zh-initial-zh-z',
+  'zh-initial-ch-c',
+  'zh-initial-sh-s',
+  'zh-initial-l-n',
+  'zh-initial-f-h',
+  'zh-initial-j-q-x',
+  'en-pair-ie-ei',
+  'en-pair-ou-uo',
+  'en-pair-th-ht',
+  'en-double',
+] as const satisfies readonly DrillGroupId[];
+
+/** 专项分组的大类。界面按它分栏 */
+export type DrillCategory = 'zh-final' | 'zh-initial' | 'en';
+
+/** 一个专项分组:标题 + 参与检测的最小对立项 */
+export interface DrillGroup {
+  readonly id: DrillGroupId;
+  readonly language: Language;
+  readonly category: DrillCategory;
+  /** 展示标题,例如「ie / ei」 */
+  readonly label: string;
+  /**
+   * 最小对立项。中文韵母 / 声母是拼音片段,英文是字母组合。
+   * j/q/x 三项都属于同一组。
+   */
+  readonly members: readonly string[];
+  /** 是否参与打反检测;双写字母只练不检测 */
+  readonly detect: boolean;
+}
+
+/** 一篇专项练习文本 */
+export interface DrillText {
+  readonly id: string;
+  readonly groupId: DrillGroupId;
+  readonly language: Language;
+  readonly text: string;
+  /** 中文预注音(带声调),与汉字顺序一一对应;英文不填 */
+  readonly pinyin?: string;
+}
 
 /**
  * 目标文本中单个字符的状态。
@@ -217,6 +293,8 @@ export interface Session {
   readonly runKind: RunKind;
   /** runKind === 'level' 时为关卡序号 */
   readonly levelId?: number;
+  /** runKind === 'drill' 时为专项分组 id */
+  readonly drillId?: DrillGroupId;
   /** 有效输入时长(毫秒),已排除暂停 */
   readonly durationMs: number;
   /** 目标文本字符数 */
@@ -257,7 +335,7 @@ export interface Session {
 export const LANGUAGES = ['en', 'zh'] as const satisfies readonly Language[];
 
 /** 来源全集。顺序即界面展示顺序 */
-export const RUN_KINDS = ['level', 'custom', 'endless'] as const satisfies readonly RunKind[];
+export const RUN_KINDS = ['level', 'custom', 'drill', 'endless'] as const satisfies readonly RunKind[];
 
 /** 星级全集 */
 export const STAR_RATINGS = [1, 2, 3, 4, 5] as const satisfies readonly StarRating[];
@@ -287,12 +365,19 @@ export function isZhFont(value: unknown): value is ZhFont {
   return typeof value === 'string' && (ZH_FONTS as readonly string[]).includes(value);
 }
 
+/** 判断是否为支持的专项分组 */
+export function isDrillGroupId(value: unknown): value is DrillGroupId {
+  return typeof value === 'string' && (DRILL_GROUP_IDS as readonly string[]).includes(value);
+}
+
 /**
  * 练习偏好。只存严格模式这类界面偏好,不是成绩。
  * M1.1 起档位由首页/关卡决定,不再存 wordCount / durationSec。
  */
 export interface PracticeConfig {
   readonly strict: boolean;
+  /** 打反检测：开启后推断最小对立项的互换,达阈值时结算页提示专项(§10.3) */
+  readonly detectReversal: boolean;
 }
 
 /** 中文内容类型:常用字 / 常用词 / 带注音短文 */
@@ -368,5 +453,15 @@ export type PracticeRun =
       readonly text: string;
       /** 当前文本标识；PB 只统计同一标识的局 */
       readonly contentId: string;
+    }
+  | {
+      readonly kind: 'drill';
+      readonly language: Language;
+      readonly groupId: DrillGroupId;
+      /** 训练文本 id；写进 Session.contentId,只作历史标记 */
+      readonly textId: string;
+      readonly text: string;
+      /** 中文预注音;英文不填 */
+      readonly pinyin?: string;
     }
   | { readonly kind: 'newbie'; readonly text: string };

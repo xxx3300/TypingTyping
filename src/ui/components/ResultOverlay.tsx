@@ -8,6 +8,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
+import type { DrillSuggestion } from '../../core/drills';
 import type { PracticeMetrics, RatingResult } from '../../core/types';
 import {
   pickCheer,
@@ -41,6 +42,10 @@ export interface ResultOverlayProps {
   readonly speedLabel?: string;
   /** 左上角返回键的提示文案 */
   readonly closeLabel?: string;
+  /** 打反检测的推断结果;没有达到阈值时为 null */
+  readonly suggestion?: DrillSuggestion | null;
+  /** 一键进入建议的专项 */
+  readonly onOpenSuggestion?: () => void;
   readonly onRestart: () => void;
   readonly onNext: () => void;
   readonly onClose: () => void;
@@ -54,6 +59,8 @@ export default function ResultOverlay({
   rating,
   speedLabel = '净 WPM',
   closeLabel = '返回闯关页',
+  suggestion = null,
+  onOpenSuggestion,
   onRestart,
   onNext,
   onClose,
@@ -65,7 +72,13 @@ export default function ResultOverlay({
 
   // 结算内容在打开时冻结:点「再来一局」后底层已经是新一局,
   // 关闭动画期间不能把新数据闪出来。
-  const [snapshot, setSnapshot] = useState({ metrics, rating, modeLabel, speedLabel });
+  const [snapshot, setSnapshot] = useState({
+    metrics,
+    rating,
+    modeLabel,
+    speedLabel,
+    suggestion,
+  });
   const [companion, setCompanion] = useState<HalfCharacter>(() =>
     pickRandom(resultCharacterPool(rating.stars)),
   );
@@ -75,9 +88,9 @@ export default function ResultOverlay({
 
   useEffect(() => {
     if (visible) {
-      setSnapshot({ metrics, rating, modeLabel, speedLabel });
+      setSnapshot({ metrics, rating, modeLabel, speedLabel, suggestion });
     }
-  }, [visible, metrics, rating, modeLabel, speedLabel]);
+  }, [visible, metrics, rating, modeLabel, speedLabel, suggestion]);
 
   // 每次真正打开结算层时,按星级换角色(1–2 嫌弃、4–5 惊喜、3 普通随机)和一句鼓励
   useLayoutEffect(() => {
@@ -117,6 +130,7 @@ export default function ResultOverlay({
   const shownMetrics = snapshot.metrics;
   const shownRating = snapshot.rating;
   const shownMode = snapshot.modeLabel;
+  const shownSuggestion = snapshot.suggestion;
   const stars = shownRating.stars ?? 0;
   const items = [
     { label: snapshot.speedLabel, value: Math.round(shownMetrics.netWpm).toString() },
@@ -182,6 +196,24 @@ export default function ResultOverlay({
             </div>
           ))}
         </div>
+
+        {shownSuggestion !== null ? (
+          <div className="result__suggestion" role="status">
+            <span className="result__suggestion-text">
+              可能是 <b>{shownSuggestion.group.label}</b> 打反（{shownSuggestion.count} 次），
+              建议进行专项练习
+            </span>
+            {onOpenSuggestion !== undefined ? (
+              <button
+                type="button"
+                className="button result__suggestion-button"
+                onClick={onOpenSuggestion}
+              >
+                去练 {shownSuggestion.group.label}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
         <div className="result__actions">
           <button

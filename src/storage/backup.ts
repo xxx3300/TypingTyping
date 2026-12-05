@@ -8,8 +8,23 @@
  * 备份里只有 sessions 与界面偏好,不包含任何设备信息。
  */
 
-import { isLanguage, isRunKind, isStarRating, isZhFont, isZhMode } from '../core/types';
-import type { Language, SamplePoint, Session, StarRating, ZhFont, ZhMode } from '../core/types';
+import {
+  isDrillGroupId,
+  isLanguage,
+  isRunKind,
+  isStarRating,
+  isZhFont,
+  isZhMode,
+} from '../core/types';
+import type {
+  DrillGroupId,
+  Language,
+  SamplePoint,
+  Session,
+  StarRating,
+  ZhFont,
+  ZhMode,
+} from '../core/types';
 import { isThemeMode, type ThemeMode } from './prefs';
 import { migrateSessionV1, SCHEMA_VERSION, type LegacySessionV1 } from './schema';
 
@@ -23,6 +38,8 @@ export const MAX_BACKUP_SAMPLES = 200_000;
 export interface BackupPrefs {
   readonly theme: ThemeMode;
   readonly strict: boolean;
+  /** 打反检测开关;旧备份没有这个字段时回退开启 */
+  readonly detectReversal: boolean;
   /** 上次选择的练习语言;旧备份没有这个字段时回退英文 */
   readonly language: Language;
   /** 中文汉字字体;旧备份没有这个字段时回退楷体 */
@@ -53,6 +70,7 @@ export type ParseBackupResult =
 const DEFAULT_PREFS: BackupPrefs = {
   theme: 'system',
   strict: false,
+  detectReversal: true,
   language: 'en',
   zhFont: 'kai',
 };
@@ -72,6 +90,7 @@ export function buildExport(
     prefs: {
       theme: prefs.theme,
       strict: prefs.strict,
+      detectReversal: prefs.detectReversal,
       language: prefs.language,
       zhFont: prefs.zhFont,
     },
@@ -213,6 +232,15 @@ function parseSession(value: unknown, label: string): Session {
     fail(`${label}.levelId 只允许出现在关卡记录里`);
   }
 
+  let drillId: DrillGroupId | undefined;
+  if (runKind === 'drill') {
+    const drillValue = record['drillId'];
+    if (!isDrillGroupId(drillValue)) fail(`${label}.drillId 不是支持的专项分组`);
+    drillId = drillValue;
+  } else if (record['drillId'] !== undefined) {
+    fail(`${label}.drillId 只允许出现在专项记录里`);
+  }
+
   const durationMs = requireNumber(record, 'durationMs', label, 0);
   const textLength = requireInteger(record, 'textLength', label, 0);
   const correctChars = requireInteger(record, 'correctChars', label, 0);
@@ -261,6 +289,7 @@ function parseSession(value: unknown, label: string): Session {
     language,
     runKind,
     ...(levelId === undefined ? {} : { levelId }),
+    ...(drillId === undefined ? {} : { drillId }),
     ...(zhMode === undefined ? {} : { zhMode }),
     durationMs,
     textLength,
@@ -320,6 +349,10 @@ function parsePrefs(value: unknown): BackupPrefs {
   return {
     theme: isThemeMode(record['theme']) ? record['theme'] : DEFAULT_PREFS.theme,
     strict: typeof record['strict'] === 'boolean' ? record['strict'] : DEFAULT_PREFS.strict,
+    detectReversal:
+      typeof record['detectReversal'] === 'boolean'
+        ? record['detectReversal']
+        : DEFAULT_PREFS.detectReversal,
     language: isLanguage(record['language']) ? record['language'] : DEFAULT_PREFS.language,
     zhFont: isZhFont(record['zhFont']) ? record['zhFont'] : DEFAULT_PREFS.zhFont,
   };

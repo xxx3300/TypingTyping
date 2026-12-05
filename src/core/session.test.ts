@@ -75,6 +75,33 @@ describe('buildSession', () => {
     expect(session.contentId).toBe('en-abc');
   });
 
+  it('专项局记录 drillId 与文本 id,不带 levelId', () => {
+    const engine = createEngine('xie');
+    const metrics = computeMetrics(engine);
+
+    const session = buildSession({
+      id: 's-drill',
+      engine,
+      metrics,
+      rating,
+      run: {
+        kind: 'drill',
+        language: 'zh',
+        groupId: 'zh-final-ie-ei',
+        textId: 'drill-zh-final-ie-ei-1',
+        text: 'xie',
+      },
+      language: 'zh',
+      startedAt: 5_000,
+      endedAt: 9_999,
+    });
+
+    expect(session.runKind).toBe('drill');
+    expect(session.drillId).toBe('zh-final-ie-ei');
+    expect(session.contentId).toBe('drill-zh-final-ie-ei-1');
+    expect(session.levelId).toBeUndefined();
+  });
+
   it('墙钟时间由调用方传入,不使用引擎的 performance.now', () => {
     const engine = createEngine('abc');
     const metrics = computeMetrics(engine);

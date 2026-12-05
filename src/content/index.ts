@@ -1,7 +1,10 @@
+import { splitPinyin } from '../core/pinyin';
 import { createSeededRng } from '../core/rng';
 import { pickWords } from '../core/sampling';
 import { splitChars } from '../core/text';
 import type { ChineseText, Language, LevelDefinition } from '../core/types';
+import { isHanChar } from '../core/zh';
+import { DRILL_TEXTS } from './drills';
 import enTextData from './en-texts.json';
 import enWordData from './en-words.json';
 import zhCharsData from './zh-chars.json';
@@ -101,6 +104,9 @@ export const ZH_WORDS = zhWords;
 
 /** 中文带注音短文 8 段 */
 export const ZH_TEXTS: readonly ChineseText[] = zhTexts;
+
+/** 专项题库与查询(数据在 content/drills.ts) */
+export { DRILL_TEXTS, drillTextsFor, getDrillText } from './drills';
 
 /** 中文单字池:字符 → 带声调拼音 */
 const ZH_CHAR_PINYIN = new Map<string, string>((() => {
@@ -217,4 +223,44 @@ export function buildChineseEndlessSource(rng: () => number = Math.random): Chin
   }
 
   return joinChineseTexts(picked);
+}
+
+/** 把「文本 + 注音」逐字塞进查找表;已存在的字不覆盖 */
+function addPinyinTable(
+  table: Map<string, string>,
+  text: string,
+  pinyin: string,
+): void {
+  const chars = splitChars(text);
+  const tokens = splitPinyin(pinyin);
+  let tokenIndex = 0;
+
+  for (const ch of chars) {
+    if (!isHanChar(ch)) continue;
+    const token = tokens[tokenIndex];
+    tokenIndex += 1;
+    if (token === undefined) continue;
+    if (!table.has(ch)) table.set(ch, token);
+  }
+}
+
+/**
+ * 汉字 → 带声调拼音,给打反检测做推断用(§10.3)。
+ *
+ * 同一字多音时优先采用词 / 短文里的上下文读音,单字表最后兜底;
+ * 仍然只是推断,不保证与用户心里读的音一致。
+ */
+export function buildChinesePinyinLookup(): ReadonlyMap<string, string> {
+  const table = new Map<string, string>();
+
+  for (const entry of ZH_WORDS) addPinyinTable(table, entry.word, entry.pinyin);
+  for (const text of ZH_TEXTS) addPinyinTable(table, text.text, text.pinyin);
+  for (const drill of DRILL_TEXTS) {
+    if (drill.language === 'zh' && drill.pinyin !== undefined) {
+      addPinyinTable(table, drill.text, drill.pinyin);
+    }
+  }
+  addPinyinTable(table, ZH_CHARS.text, ZH_CHARS.pinyin);
+
+  return table;
 }

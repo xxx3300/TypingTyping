@@ -4,6 +4,7 @@ import {
   CUSTOM_TEXT_MAX_CHARS,
   createCustomText,
   customTextId,
+  isCustomTextOverLimit,
   normalizeCustomText,
 } from './custom';
 
@@ -23,6 +24,11 @@ describe('normalizeCustomText', () => {
 
   it('空文本清洗后为空', () => {
     expect(normalizeCustomText('   \n\n  ')).toBe('');
+  });
+
+  it('超过上限时能提前判断,给界面提示用', () => {
+    expect(isCustomTextOverLimit('a'.repeat(CUSTOM_TEXT_MAX_CHARS))).toBe(false);
+    expect(isCustomTextOverLimit('a'.repeat(CUSTOM_TEXT_MAX_CHARS + 1))).toBe(true);
   });
 });
 

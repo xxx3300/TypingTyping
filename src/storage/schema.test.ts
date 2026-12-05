@@ -21,8 +21,8 @@ const legacyRow = {
 } as const;
 
 describe('SCHEMA_VERSION', () => {
-  it('当前是 v2', () => {
-    expect(SCHEMA_VERSION).toBe(2);
+  it('当前是 v3', () => {
+    expect(SCHEMA_VERSION).toBe(3);
   });
 });
 

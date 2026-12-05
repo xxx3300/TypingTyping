@@ -49,6 +49,8 @@ type DialogState =
   | null;
 
 export default function SettingsPage(): ReactElement {
+  const detectReversal = usePracticeStore((state) => state.config.detectReversal);
+  const setDetectReversal = usePracticeStore((state) => state.setDetectReversal);
   const [count, setCount] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -240,6 +242,34 @@ export default function SettingsPage(): ReactElement {
             <div className="card__label">中文字体</div>
           </div>
           <FontSwitcher />
+        </div>
+      </div>
+
+      <div className="card">
+        <h2 className="card__title">练习</h2>
+
+        <div className="card__row">
+          <div>
+            <div className="card__label">打反检测</div>
+            <div className="card__hint">
+              推断韵母 / 声母互换，达到阈值时在结算页建议专项练习
+            </div>
+          </div>
+          <div className="switch-wrap">
+            <span className="switch__label">{detectReversal ? '开' : '关'}</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={detectReversal}
+              aria-label="打反检测"
+              className={detectReversal ? 'switch switch--on' : 'switch'}
+              onClick={() => {
+                setDetectReversal(!detectReversal);
+              }}
+            >
+              <span className="switch__thumb" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
 

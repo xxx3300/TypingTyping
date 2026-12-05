@@ -8,6 +8,8 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 
+import { buildChinesePinyinLookup, drillTextsFor } from '../../content';
+import { detectReversal, type DrillSuggestion } from '../../core/drills';
 import { computeMetrics } from '../../core/metrics';
 import { LEVEL_COUNT } from '../../core/levels';
 import { computeRating } from '../../core/rating';
@@ -38,6 +40,9 @@ import { usePracticeStore } from '../state/practice-store';
 /** 汉字模式下可接受的 ASCII 字符(标点、空格、换行由引擎的等价判断处理) */
 const ASCII_PRINTABLE = /^[\x20-\x7e]$/;
 
+/** 打反检测用的语料注音表;只读,模块加载时建一次 */
+const ZH_PINYIN_LOOKUP = buildChinesePinyinLookup();
+
 export default function PracticePage(): ReactElement {
   const config = usePracticeStore((state) => state.config);
   const engine = usePracticeStore((state) => state.engine);
@@ -58,6 +63,7 @@ export default function PracticePage(): ReactElement {
 
   const restart = usePracticeStore((state) => state.restart);
   const startLevel = usePracticeStore((state) => state.startLevel);
+  const startDrill = usePracticeStore((state) => state.startDrill);
   const tick = usePracticeStore((state) => state.tick);
   const pause = usePracticeStore((state) => state.pause);
   const setStrict = usePracticeStore((state) => state.setStrict);
@@ -104,6 +110,41 @@ export default function PracticePage(): ReactElement {
       }),
     [metrics.netWpm, metrics.accuracy, metrics.durationMs, levelIndex],
   );
+
+  /**
+   * 打反检测(§10.3):只在结算时算一次。
+   * 专项 / 新手村不重复提示;关闭检测时不计算;中文汉字模式依赖预注音推断。
+   */
+  const suggestion = useMemo<DrillSuggestion | null>(() => {
+    if (!resultVisible || !config.detectReversal) return null;
+    if (run.kind === 'drill' || run.kind === 'newbie') return null;
+
+    return detectReversal({
+      language,
+      ...(language === 'zh' ? { zhMode } : {}),
+      target,
+      keystrokes: engine.keystrokes,
+      ...(language === 'zh' && zhMode === 'hanzi'
+        ? {
+            targetPinyin: zh?.pinyin,
+            pinyinOfChar: (char: string): string | null =>
+              ZH_PINYIN_LOOKUP.get(char) ?? null,
+          }
+        : {}),
+      ...(language === 'zh' && zhMode === 'pinyin' ? { units } : {}),
+      enabled: config.detectReversal,
+    });
+  }, [
+    resultVisible,
+    config.detectReversal,
+    run.kind,
+    language,
+    zhMode,
+    target,
+    engine.keystrokes,
+    zh,
+    units,
+  ]);
 
   const paused = engine.pausedAt !== null;
   const finished = engine.endedAt !== null;
@@ -306,7 +347,9 @@ export default function PracticePage(): ReactElement {
 
   const handleCloseResult = useCallback((): void => {
     dismissResult();
-    navigate(run.kind === 'custom' ? '/custom' : '/levels');
+    if (run.kind === 'custom') navigate('/custom');
+    else if (run.kind === 'drill') navigate('/drills');
+    else navigate('/levels');
   }, [dismissResult, run.kind]);
 
   const handleSkipNewbie = useCallback((): void => {
@@ -314,6 +357,17 @@ export default function PracticePage(): ReactElement {
     dismissResult();
     navigate('/levels');
   }, [dismissResult]);
+
+  const handleOpenSuggestedDrill = useCallback((): void => {
+    if (suggestion === null) return;
+
+    const text = drillTextsFor(suggestion.group.id)[0];
+    if (text === undefined) return;
+
+    dismissResult();
+    startDrill(text.id);
+    focusTyping();
+  }, [suggestion, dismissResult, startDrill, focusTyping]);
 
   const handleSecondary = useCallback((): void => {
     if (run.kind === 'level') {
@@ -331,6 +385,12 @@ export default function PracticePage(): ReactElement {
       writeNewbieDone();
       dismissResult();
       navigate('/levels');
+      return;
+    }
+
+    if (run.kind === 'drill') {
+      dismissResult();
+      navigate('/drills');
       return;
     }
 
@@ -366,16 +426,30 @@ export default function PracticePage(): ReactElement {
       <header className="practice-top">
         <div className="practice-top__left">
           <BackButton
-            label={isNewbie ? '返回关卡' : '返回闯关页'}
+            label={
+              run.kind === 'custom'
+                ? '返回自定义文本'
+                : run.kind === 'drill'
+                  ? '返回专项练习'
+                  : '返回关卡'
+            }
             onClick={() => {
-              navigate('/levels');
+              if (run.kind === 'custom') navigate('/custom');
+              else if (run.kind === 'drill') navigate('/drills');
+              else navigate('/levels');
             }}
           />
 
           <div className="practice-top__heading">
             {isNewbie ? null : (
               <span className="practice-top__eyebrow">
-                {isLevel ? '闯关模式' : run.kind === 'custom' ? '自定义' : '自由练习'}
+                {isLevel
+                  ? '闯关模式'
+                  : run.kind === 'custom'
+                    ? '自定义'
+                    : run.kind === 'drill'
+                      ? '专项练习'
+                      : '自由练习'}
               </span>
             )}
             <span className="practice-top__title">{targetTitle}</span>
@@ -510,7 +584,13 @@ export default function PracticePage(): ReactElement {
             ? '返回自定义文本'
             : run.kind === 'newbie'
               ? '返回关卡'
-              : '返回闯关页'
+              : run.kind === 'drill'
+                ? '返回专项练习'
+                : '返回闯关页'
+        }
+        suggestion={suggestion}
+        onOpenSuggestion={
+          suggestion === null ? undefined : handleOpenSuggestedDrill
         }
         onRestart={handleRestart}
         onNext={handleSecondary}

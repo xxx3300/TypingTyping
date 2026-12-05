@@ -251,31 +251,37 @@ export default function ResultPage(): ReactElement {
               ) : null}
             </div>
 
-            <div className="result-detail__pb">
-              <span className="result-detail__pb-label">
-                {selected.runKind === 'level' ? '本关历史最佳' : '本模式历史最佳'}
-              </span>
-              {bucketBest === null ? (
-                <span className="result-detail__pb-empty">
-                  还没有可比较的成绩（不足 15 秒的局不参与 PB）
+            {selected.runKind === 'drill' ? null : (
+              <div className="result-detail__pb">
+                <span className="result-detail__pb-label">
+                  {selected.runKind === 'level' ? '本关历史最佳' : '本模式历史最佳'}
                 </span>
-              ) : (
-                <>
-                  <span>
-                    净速度 <b>{Math.round(bucketBest.bestWpm)}</b>{' '}
-                    {selected.language === 'zh' ? '字/分' : 'WPM'}
+                {bucketBest === null ? (
+                  <span className="result-detail__pb-empty">
+                    还没有可比较的成绩（不足 15 秒的局不参与 PB）
                   </span>
-                  <span>
-                    准确率 <b>{Math.round(bucketBest.bestAccuracy)}%</b>
-                  </span>
-                  <span>
-                    KPS <b>{bucketBest.bestKps.toFixed(1)}</b>
-                  </span>
-                  <span>{bucketBest.bestStars === null ? '—' : `${bucketBest.bestStars} 星`}</span>
-                  <span className="result-detail__pb-count">{bucketBest.sessions} 局有评级</span>
-                </>
-              )}
-            </div>
+                ) : (
+                  <>
+                    <span>
+                      净速度 <b>{Math.round(bucketBest.bestWpm)}</b>{' '}
+                      {selected.language === 'zh' ? '字/分' : 'WPM'}
+                    </span>
+                    <span>
+                      准确率 <b>{Math.round(bucketBest.bestAccuracy)}%</b>
+                    </span>
+                    <span>
+                      KPS <b>{bucketBest.bestKps.toFixed(1)}</b>
+                    </span>
+                    <span>
+                      {bucketBest.bestStars === null ? '—' : `${bucketBest.bestStars} 星`}
+                    </span>
+                    <span className="result-detail__pb-count">
+                      {bucketBest.sessions} 局有评级
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
           </article>
 
           <section className="history" aria-labelledby="history-title">

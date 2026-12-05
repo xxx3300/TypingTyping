@@ -24,12 +24,13 @@ describe('LANGUAGES', () => {
 });
 
 describe('RUN_KINDS', () => {
-  it('M1.1 起只有关卡与无尽', () => {
-    expect(RUN_KINDS).toEqual(['level', 'custom', 'endless']);
+  it('M5 起有关卡 / 自定义文本 / 专项 / 旧无尽', () => {
+    expect(RUN_KINDS).toEqual(['level', 'custom', 'drill', 'endless']);
   });
 
   it('isRunKind 只接受全集内的值', () => {
     expect(isRunKind('level')).toBe(true);
+    expect(isRunKind('drill')).toBe(true);
     expect(isRunKind('endless')).toBe(true);
     expect(isRunKind('words')).toBe(false);
     expect(isRunKind(1)).toBe(false);

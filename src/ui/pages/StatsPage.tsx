@@ -6,8 +6,11 @@ import {
   buildPracticeStreak,
   summarizePractice,
 } from '../../core/stats';
-import type { Session } from '../../core/types';
-import { readCustomText } from '../../storage/custom-text';
+import type { Language, Session } from '../../core/types';
+import {
+  migrateLegacyCustomText,
+  readCurrentCustomTextId,
+} from '../../storage/custom-text';
 import { listSessions } from '../../storage/sessions';
 import BackHomeLink from '../components/BackHomeLink';
 import PageCompanion from '../components/PageCompanion';
@@ -49,6 +52,9 @@ function formatPracticeTime(durationMs: number): string {
 
 export default function StatsPage(): ReactElement {
   const [sessions, setSessions] = useState<readonly Session[] | null>(null);
+  const [currentCustomIds, setCurrentCustomIds] = useState<
+    Partial<Record<Language, string | null>>
+  >({});
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [range, setRange] = useState<StatsRange>(30);
@@ -62,9 +68,14 @@ export default function StatsPage(): ReactElement {
       try {
         // 刚打完的局可能仍在写入;先等它落库再读
         await usePracticeStore.getState().awaitPendingSave();
+        await migrateLegacyCustomText();
         const rows = await listSessions();
         if (cancelled) return;
         setSessions(rows);
+        setCurrentCustomIds({
+          en: readCurrentCustomTextId('en'),
+          zh: readCurrentCustomTextId('zh'),
+        });
       } catch (loadError: unknown) {
         console.error('读取统计记录失败', loadError);
         if (!cancelled) {
@@ -87,8 +98,7 @@ export default function StatsPage(): ReactElement {
   const enTrend = buildDailyStats(rows, range, now, 'en');
   const zhTrend = buildDailyStats(rows, range, now, 'zh');
   const heatDays = buildDailyStats(rows, HEATMAP_DAYS, now);
-  const currentCustom = readCustomText();
-  const boards = buildPersonalBestBoards(rows, currentCustom?.id ?? null);
+  const boards = buildPersonalBestBoards(rows, currentCustomIds);
 
   return (
     <section className="page stats-page page--companion">

@@ -27,6 +27,11 @@ export function normalizeCustomText(raw: string): string {
   return normalized;
 }
 
+/** 清洗后是否超过单段上限。界面用它提示「已截断」 */
+export function isCustomTextOverLimit(raw: string): boolean {
+  return normalizeWhitespace(raw).length > CUSTOM_TEXT_MAX_CHARS;
+}
+
 /** FNV-1a 32 位 hash，输出 8 位十六进制 */
 function hashText(value: string): string {
   let hash = 0x811c9dc5;

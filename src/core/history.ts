@@ -28,13 +28,16 @@ export interface PersonalBest {
 
 /** 分桶键。同一个键的局互相比较 */
 export function sessionBucketKey(
-  session: Pick<Session, 'language' | 'runKind' | 'levelId' | 'contentId'>,
+  session: Pick<Session, 'language' | 'runKind' | 'levelId' | 'drillId' | 'contentId'>,
 ): string {
   if (session.runKind === 'level') {
     return `level:${session.language}:${session.levelId ?? 0}`;
   }
   if (session.runKind === 'custom') {
     return `custom:${session.language}:${session.contentId ?? 'unknown'}`;
+  }
+  if (session.runKind === 'drill') {
+    return `drill:${session.language}:${session.drillId ?? 'unknown'}`;
   }
   return `endless:${session.language}`;
 }
@@ -107,6 +110,8 @@ export function summarizePersonalBest(sessions: readonly Session[]): PersonalBes
  */
 export function isPersonalBest(session: Session, sessions: readonly Session[]): boolean {
   if (!countsForPersonalBest(session)) return false;
+  // 专项成绩单独统计,不进 PB、不显示「新纪录」(§10.3)
+  if (session.runKind === 'drill') return false;
 
   const key = sessionBucketKey(session);
   let hasOther = false;

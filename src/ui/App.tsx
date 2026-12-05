@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 
 import KeyTransitionHost from './components/KeyTransitionHost';
 import CustomTextPage from './pages/CustomTextPage';
+import DrillsPage from './pages/DrillsPage';
 import HomePage from './pages/HomePage';
 import LevelsPage from './pages/LevelsPage';
 import PracticePage from './pages/PracticePage';
@@ -19,6 +20,8 @@ function renderPage(route: RoutePath): ReactElement {
       return <LevelsPage />;
     case '/custom':
       return <CustomTextPage />;
+    case '/drills':
+      return <DrillsPage />;
     case '/practice':
       return <PracticePage />;
     case '/result':

@@ -1742,6 +1742,30 @@
   font-size: 11px;
 }
 
+.result__suggestion {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.result__suggestion-text {
+  flex: 1;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.result__suggestion-button {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  font-size: 13px;
+}
+
 .result__actions {
   display: flex;
   gap: 10px;

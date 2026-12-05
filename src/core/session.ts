@@ -75,6 +75,15 @@ export function buildSession(input: BuildSessionInput): Session {
     throw new Error('新手村不写 Session');
   }
 
+  if (run.kind === 'drill') {
+    return {
+      ...base,
+      runKind: 'drill',
+      drillId: run.groupId,
+      contentId: run.textId,
+    };
+  }
+
   return {
     ...base,
     runKind: 'custom',

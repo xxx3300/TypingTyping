@@ -1,6 +1,11 @@
 import { create } from 'zustand';
 
-import { buildChineseLevelSource, EN_ALL_WORDS } from '../../content';
+import {
+  buildChineseLevelSource,
+  EN_ALL_WORDS,
+  getDrillText,
+} from '../../content';
+import { getDrillGroup } from '../../core/drills';
 import {
   activeElapsedMs,
   applyEvent,
@@ -110,6 +115,19 @@ function createRun(run: PracticeRun, config: PracticeConfig, zhMode: ZhMode): Bu
     if (run.language === 'zh') {
       units = buildHanziUnits(run.text);
     }
+  } else if (run.kind === 'drill') {
+    // 专项：中文有预注音，和普通中文关一样支持汉字 / 拼音两种判分
+    const group = getDrillGroup(run.groupId);
+    title = group === undefined ? '专项练习' : `${group.label} 专项`;
+    displayTarget = run.text;
+    if (run.language === 'zh' && run.pinyin !== undefined) {
+      zh = annotateChinese(run.text, run.pinyin);
+      built = buildZhTarget(zh, zhMode);
+      target = built.target;
+      units = built.units;
+    } else {
+      target = run.text;
+    }
   } else {
     // 新手村：中英入口共用同一篇英文范文，不记 Session、不进 PB
     title = '新手村';
@@ -169,6 +187,8 @@ interface PracticeStore {
   readonly startLevel: (levelId: number) => void;
   /** 用当前自定义文本开一局；contentId 用于当前文本 PB */
   readonly startCustom: (text: string, contentId: string) => void;
+  /** 用一篇专项文本开一局；查不到文本时不动 */
+  readonly startDrill: (textId: string) => void;
   /** 进入新手村：中英共用同一篇固定文本 */
   readonly startNewbie: () => void;
   /** 重开当前文本(同一段),Tab 与工具栏都用它 */
@@ -177,6 +197,8 @@ interface PracticeStore {
   readonly tick: (now: number) => void;
   readonly pause: (now: number, reason: PauseReason) => void;
   readonly setStrict: (strict: boolean) => void;
+  /** 打反检测开关;写入偏好,下一局起生效 */
+  readonly setDetectReversal: (enabled: boolean) => void;
   /** 模式与输入环境不符:显示提示;拼音模式还会暂停计时 */
   readonly notifyImeMismatch: (kind: ImeNotice['kind'], now: number) => void;
   readonly clearImeNotice: () => void;
@@ -377,6 +399,27 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
       );
     },
 
+    startDrill: (textId) => {
+      const state = get();
+      const text = getDrillText(textId);
+      if (text === undefined) return;
+
+      replaceRun(
+        createRun(
+          {
+            kind: 'drill',
+            language: text.language,
+            groupId: text.groupId,
+            textId: text.id,
+            text: text.text,
+            ...(text.pinyin === undefined ? {} : { pinyin: text.pinyin }),
+          },
+          state.config,
+          state.zhMode,
+        ),
+      );
+    },
+
     startNewbie: () => {
       const state = get();
       replaceRun(
@@ -453,6 +496,15 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
         config,
         engine: withStrict(state.engine, strict),
       });
+    },
+
+    setDetectReversal: (detectReversal) => {
+      const state = get();
+      if (state.config.detectReversal === detectReversal) return;
+
+      const config: PracticeConfig = { ...state.config, detectReversal };
+      writePracticeConfig(config);
+      set({ config });
     },
 
     notifyImeMismatch: (kind, now) => {

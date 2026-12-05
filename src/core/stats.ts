@@ -290,13 +290,14 @@ export function summarizePractice(sessions: readonly Session[]): PracticeSummary
  */
 export function buildPersonalBestBoards(
   sessions: readonly Session[],
-  currentCustomId: string | null = null,
+  currentCustomIds: Partial<Record<Language, string | null>> = {},
 ): readonly LanguagePersonalBestBoard[] {
   return LANGUAGES.map((language) => {
     const rated = sessions.filter(
       (session) => session.language === language && countsForPersonalBest(session),
     );
 
+    const currentCustomId = currentCustomIds[language] ?? null;
     const custom =
       currentCustomId === null
         ? null

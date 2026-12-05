@@ -5,6 +5,12 @@ export default defineConfig({
   // 硬约束:必须是相对路径,否则打包成 file:// 后资源全部加载失败
   base: './',
   plugins: [react()],
+  server: {
+    watch: {
+      // 编辑器的原子写会在源文件旁生成 .tmpdir,Windows 下监听它容易 EBUSY
+      ignored: ['**/*.tmpdir/**'],
+    },
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,

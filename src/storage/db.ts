@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 
+import type { CustomText } from '../core/custom';
 import type { Session } from '../core/types';
 import { migrateSessions } from './schema';
 
@@ -21,6 +22,7 @@ export { SCHEMA_VERSION } from './schema';
 export class TypingDatabase extends Dexie {
   sessions!: EntityTable<Session, 'id'>;
   meta!: EntityTable<MetaRow, 'key'>;
+  customTexts!: EntityTable<CustomText, 'id'>;
 
   constructor() {
     super('TypingTyping');
@@ -47,6 +49,13 @@ export class TypingDatabase extends Dexie {
           await table.bulkPut(migrated);
         }
       });
+
+    // v3:自定义文本从「只保留一份」改为多篇管理,并搬进 IndexedDB(§10.4)
+    this.version(3).stores({
+      sessions: 'id, startedAt, [language+runKind], [runKind+levelId]',
+      meta: 'key',
+      customTexts: 'id, language, updatedAt',
+    });
   }
 }
 

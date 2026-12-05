@@ -54,6 +54,10 @@ export default function LevelsPage(): ReactElement {
     navigate('/custom');
   };
 
+  const openDrills = (): void => {
+    navigate('/drills');
+  };
+
   const openNewbie = (): void => {
     startNewbie();
     navigate('/practice');
@@ -71,13 +75,23 @@ export default function LevelsPage(): ReactElement {
         <h1 className="levels__title">{language === 'zh' ? '中文打字' : '英文打字'}</h1>
       </header>
 
-      <button type="button" className="custom-card" onClick={openCustom}>
-        <span className="custom-card__symbol" aria-hidden="true">
-          TXT
-        </span>
-        <span className="custom-card__title">自定义文本</span>
-        <span className="custom-card__action">开始</span>
-      </button>
+      <div className="entry-grid">
+        <button type="button" className="custom-card" onClick={openCustom}>
+          <span className="custom-card__symbol" aria-hidden="true">
+            TXT
+          </span>
+          <span className="custom-card__title">自定义文本</span>
+          <span className="custom-card__action">开始</span>
+        </button>
+
+        <button type="button" className="custom-card custom-card--drill" onClick={openDrills}>
+          <span className="custom-card__symbol" aria-hidden="true">
+            练
+          </span>
+          <span className="custom-card__title">专项练习</span>
+          <span className="custom-card__action">开始</span>
+        </button>
+      </div>
 
       <section className="levels__section">
         <div className="levels__section-head">

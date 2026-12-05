@@ -34,9 +34,10 @@ const IMPORT_NOTICE_KEY = 'typingtyping.notice.imported';
 /** 未设置过时的默认值:跟随系统 */
 const DEFAULT_THEME: ThemeMode = 'system';
 
-/** 未设置过时的默认练习偏好 */
+/** 未设置过时的默认练习偏好。打反检测默认开启(§16) */
 const DEFAULT_PRACTICE: PracticeConfig = {
   strict: false,
+  detectReversal: true,
 };
 
 /** 未设置过时的默认语言 */
@@ -80,8 +81,11 @@ export function readPracticeConfig(): PracticeConfig {
 
     const record = parsed as Record<string, unknown>;
     const rawStrict = record['strict'];
+    const rawDetect = record['detectReversal'];
     return {
       strict: typeof rawStrict === 'boolean' ? rawStrict : DEFAULT_PRACTICE.strict,
+      detectReversal:
+        typeof rawDetect === 'boolean' ? rawDetect : DEFAULT_PRACTICE.detectReversal,
     };
   } catch {
     return DEFAULT_PRACTICE;

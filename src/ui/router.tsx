@@ -12,6 +12,7 @@ export const ROUTES = [
   '/',
   '/levels',
   '/custom',
+  '/drills',
   '/practice',
   '/result',
   '/stats',

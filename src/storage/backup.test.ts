@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 
 import type { Session } from '../core/types';
 import {
@@ -9,7 +9,13 @@ import {
   type BackupPrefs,
 } from './backup';
 
-const prefs: BackupPrefs = { theme: 'dark', strict: true, language: 'en', zhFont: 'kai' };
+const prefs: BackupPrefs = {
+  theme: 'dark',
+  strict: true,
+  detectReversal: true,
+  language: 'en',
+  zhFont: 'kai',
+};
 
 let nextId = 1;
 
@@ -47,7 +53,7 @@ describe('buildExport', () => {
 
     expect(payload.app).toBe(BACKUP_APP);
     expect(payload.kind).toBe(BACKUP_KIND);
-    expect(payload.schemaVersion).toBe(2);
+    expect(payload.schemaVersion).toBe(3);
     expect(payload.exportedAt).toBe('2026-12-05T10:00:00.000Z');
     expect(payload.prefs).toEqual(prefs);
     expect(payload.sessions).toHaveLength(1);
@@ -159,6 +165,7 @@ describe('parseBackup', () => {
     expect(result.payload.prefs).toEqual({
       theme: 'system',
       strict: false,
+      detectReversal: true,
       language: 'en',
       zhFont: 'kai',
     });
@@ -194,7 +201,7 @@ describe('parseBackup · v1 迁移', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
 
-    expect(result.payload.schemaVersion).toBe(2);
+    expect(result.payload.schemaVersion).toBe(3);
     expect(result.payload.sessions[0]?.runKind).toBe('endless');
     expect(result.payload.sessions[0]?.stars).toBe(4);
     expect(result.notes[0]).toMatch(/旧版记录/);
@@ -221,6 +228,7 @@ describe('parseBackup · 中文记录(M3)', () => {
     const payload = buildExport([session], {
       theme: 'dark',
       strict: false,
+      detectReversal: false,
       language: 'zh',
       zhFont: 'song',
     });
@@ -232,6 +240,7 @@ describe('parseBackup · 中文记录(M3)', () => {
     expect(result.payload.sessions[0]?.zhMode).toBe('pinyin');
     expect(result.payload.prefs.language).toBe('zh');
     expect(result.payload.prefs.zhFont).toBe('song');
+    expect(result.payload.prefs.detectReversal).toBe(false);
   });
 
   it('旧 v2 备份没有 language / zhMode 时回退英文且不报错', () => {
@@ -265,5 +274,41 @@ describe('parseBackup · 中文记录(M3)', () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.error).toMatch(/zhMode/);
+  });
+});
+
+describe('parseBackup · 专项记录(M5)', () => {
+  it('runKind=drill 与 drillId 能原样往返', () => {
+    const session = makeSession({
+      runKind: 'drill',
+      levelId: undefined,
+      drillId: 'zh-final-ie-ei',
+      contentId: 'drill-zh-final-ie-ei-1',
+    });
+    const result = parseBackup(JSON.stringify(buildExport([session], prefs)));
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.sessions[0]?.runKind).toBe('drill');
+    expect(result.payload.sessions[0]?.drillId).toBe('zh-final-ie-ei');
+    expect(result.payload.sessions[0]?.levelId).toBeUndefined();
+  });
+
+  it('专项记录缺少或写错 drillId 时拒绝', () => {
+    const missing = makeSession({ runKind: 'drill', levelId: undefined });
+    const wrong = {
+      ...makeSession({ runKind: 'drill', levelId: undefined }),
+      drillId: 'not-a-group',
+    } as unknown as Session;
+    expect(parseBackup(JSON.stringify(buildExport([missing], prefs))).ok).toBe(false);
+    expect(parseBackup(JSON.stringify(buildExport([wrong], prefs))).ok).toBe(false);
+  });
+
+  it('非专项记录带 drillId 时拒绝', () => {
+    const broken = {
+      ...makeSession({ runKind: 'level' }),
+      drillId: 'zh-final-ie-ei',
+    } as unknown as Session;
+    expect(parseBackup(JSON.stringify(buildExport([broken], prefs))).ok).toBe(false);
   });
 });

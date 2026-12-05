@@ -1,4 +1,15 @@
-/* 自定义文本页：单块编辑区 + 上传 / 开始 */
+/* 自定义文本页：编辑区 + 我的文本列表 */
+
+.custom-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  align-items: start;
+  gap: 24px;
+}
+
+.custom-layout--single {
+  grid-template-columns: minmax(0, 1fr);
+}
 
 .custom-editor {
   display: flex;
@@ -33,4 +44,104 @@
   display: flex;
   justify-content: flex-end;
   gap: 12px;
+}
+
+/* ---------- 我的文本 ---------- */
+
+.custom-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 20px 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.custom-list__title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.custom-list__items {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.custom-text-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--color-surface-2);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.custom-text-row--active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.custom-text-row__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.custom-text-row__main:hover {
+  background: var(--color-surface);
+}
+
+.custom-text-row__preview {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.custom-text-row__meta {
+  color: var(--color-text-faint);
+  font-size: 13px;
+}
+
+.custom-text-row__delete {
+  flex: 0 0 auto;
+  align-self: center;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.custom-text-row__delete:hover {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+@media (max-width: 1180px) {
+  .custom-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

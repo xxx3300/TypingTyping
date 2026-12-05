@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+﻿import { describe, expect, it } from 'vitest';
 
 import type { Session } from './types';
 import {
@@ -274,7 +274,7 @@ describe('buildPersonalBestBoards', () => {
   ];
 
   it('中英分开,当前文本与关卡也分开', () => {
-    const [en, zh] = buildPersonalBestBoards(sessions, 'en-current');
+    const [en, zh] = buildPersonalBestBoards(sessions, { en: 'en-current' });
 
     expect(en?.language).toBe('en');
     expect(en?.ratedSessions).toBe(5);
@@ -292,14 +292,29 @@ describe('buildPersonalBestBoards', () => {
     ]);
   });
 
+  it('专项记录不进 PB 榜(单独统计,§10.3)', () => {
+    const drill = makeSession({
+      id: 'zh-drill',
+      language: 'zh',
+      runKind: 'drill',
+      drillId: 'zh-final-ie-ei',
+      wpm: 200,
+    });
+    const [, zh] = buildPersonalBestBoards([drill], {});
+
+    expect(zh?.levels).toEqual([]);
+    expect(zh?.custom).toBeNull();
+    expect(zh?.endless).toBeNull();
+  });
+
   it('文本更新后内容标识变化,当前文本 PB 清零', () => {
-    const [en] = buildPersonalBestBoards(sessions, 'en-new-text');
+    const [en] = buildPersonalBestBoards(sessions, { en: 'en-new-text' });
 
     expect(en?.custom).toBeNull();
   });
 
   it('局太短的记录不进 PB', () => {
-    const [en] = buildPersonalBestBoards(sessions, 'en-current');
+    const [en] = buildPersonalBestBoards(sessions, { en: 'en-current' });
 
     expect(en?.levels[0]?.best.bestWpm).toBe(70);
     expect(en?.custom?.bestWpm).toBe(85);
