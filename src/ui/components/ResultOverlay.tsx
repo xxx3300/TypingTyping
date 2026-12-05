@@ -16,7 +16,8 @@ import {
   type HalfCharacter,
 } from '../characters';
 import { formatDuration } from '../format';
-import { BackIcon, StarIcon } from './PracticeIcons';
+import BackButton from './BackButton';
+import { StarIcon } from './PracticeIcons';
 import PlayfulBubble from './PlayfulBubble';
 
 /**
@@ -136,9 +137,7 @@ export default function ResultOverlay({
           aria-modal="true"
           aria-labelledby="result-title"
         >
-        <button type="button" className="result__close" onClick={onClose} aria-label="返回闯关页" title="返回闯关页">
-          <BackIcon />
-        </button>
+        <BackButton label="返回闯关页" className="result__close" onClick={onClose} />
 
         <div className="result__main">
           <header className="result__head">

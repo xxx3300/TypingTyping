@@ -10,36 +10,44 @@
   flex: 1;
 }
 
-/* 次级页左上角的返回首页 */
+/* 全站统一的返回按钮:圆角矩形 + 左箭头 */
 .page__nav {
   display: flex;
   align-items: center;
   gap: 4px;
 }
 
-.back-home {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  min-height: 44px;
-  padding: 10px 20px 10px 12px;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
+.back-button {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
   color: var(--color-text-muted);
-  font-size: 16px;
-  font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast), transform 120ms var(--ease-out);
 }
 
-.back-home:hover {
+.back-button:hover {
+  border-color: var(--color-accent);
   background: var(--color-surface-2);
   color: var(--color-text);
 }
 
-.back-home .icon {
+.back-button:active {
+  transform: scale(0.94);
+}
+
+.back-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.back-button .icon {
   width: 22px;
   height: 22px;
 }

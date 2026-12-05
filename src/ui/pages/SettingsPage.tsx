@@ -17,10 +17,10 @@ import {
   exportAll,
   importAll,
 } from '../../storage/sessions';
+import BackButton from '../components/BackButton';
 import ConfirmDialog from '../components/ConfirmDialog';
 import FontSwitcher from '../components/FontSwitcher';
 import PageCompanion from '../components/PageCompanion';
-import { BackIcon } from '../components/PracticeIcons';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import { formatBackupStamp } from '../format';
 import { goBack } from '../router';
@@ -213,17 +213,12 @@ export default function SettingsPage(): ReactElement {
   return (
     <section className="page page--companion settings-page">
       <div className="page__nav">
-        <button
-          type="button"
-          className="back-home"
-          aria-label="返回上一页"
+        <BackButton
+          label="返回上一页"
           onClick={() => {
             goBack('/');
           }}
-        >
-          <BackIcon />
-          <span>返回</span>
-        </button>
+        />
       </div>
 
       <div className="page__head">

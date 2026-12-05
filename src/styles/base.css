@@ -7,9 +7,19 @@
 }
 
 html,
-body,
+body {
+  height: 100%;
+}
+
+/*
+ * 应用自己的滚动容器。body 只负责铺满视口,
+ * 页面内容统一在 #root 里滚,避免某些浏览器 / HMR 状态下
+ * 文档滚轮失效后整页卡住(统计页长内容曾复现)。
+ */
 #root {
   height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
 }
 
 body {

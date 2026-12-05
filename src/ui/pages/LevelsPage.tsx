@@ -3,7 +3,8 @@ import { useEffect, type ReactElement } from 'react';
 import { bestStarsByLevel } from '../../core/history';
 import { levelsFor } from '../../core/levels';
 import { listSessions } from '../../storage/sessions';
-import { BackIcon, StarIcon } from '../components/PracticeIcons';
+import BackButton from '../components/BackButton';
+import { StarIcon } from '../components/PracticeIcons';
 import { navigate } from '../router';
 import { useKeyTransitionStore } from '../state/key-transition-store';
 import { usePracticeStore } from '../state/practice-store';
@@ -54,16 +55,12 @@ export default function LevelsPage(): ReactElement {
   return (
     <section className="levels">
       <header className="levels__head">
-        <button
-          type="button"
-          className="icon-button"
-          aria-label="返回首页"
+        <BackButton
+          label="返回首页"
           onClick={() => {
             navigate('/');
           }}
-        >
-          <BackIcon />
-        </button>
+        />
         <h1 className="levels__title">{language === 'zh' ? '中文打字' : '英文打字'}</h1>
       </header>
 

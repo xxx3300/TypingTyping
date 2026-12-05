@@ -61,14 +61,21 @@ export default function KeyTransitionHost(): ReactElement | null {
     };
   }, [request, target]);
 
-  // 转场期间锁住页面滚动,结束后恢复
+  // 转场期间锁住页面滚动,结束后恢复。
+  // 应用滚动容器是 #root(body 只铺满视口),所以两处都要锁。
   useEffect(() => {
     if (!active) return undefined;
 
-    const previousOverflow = document.body.style.overflow;
+    const root = document.getElementById('root');
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = root?.style.overflow ?? '';
+
     document.body.style.overflow = 'hidden';
+    if (root) root.style.overflow = 'hidden';
+
     return () => {
-      document.body.style.overflow = previousOverflow;
+      document.body.style.overflow = previousBodyOverflow;
+      if (root) root.style.overflow = previousRootOverflow;
     };
   }, [active]);
 

@@ -13,8 +13,8 @@ import { LEVEL_COUNT } from '../../core/levels';
 import { computeRating } from '../../core/rating';
 import { splitChars } from '../../core/text';
 import { isHanChar } from '../../core/zh';
+import BackButton from '../components/BackButton';
 import CrossfadeImage from '../components/CrossfadeImage';
-import { BackIcon } from '../components/PracticeIcons';
 import PracticeToolbar from '../components/PracticeToolbar';
 import ResultOverlay from '../components/ResultOverlay';
 import SpeedChart from '../components/SpeedChart';
@@ -342,17 +342,12 @@ export default function PracticePage(): ReactElement {
     <section className="practice-screen">
       <header className="practice-top">
         <div className="practice-top__left">
-          <button
-            type="button"
-            className="icon-button"
-            aria-label="返回闯关页"
-            title="返回闯关页"
+          <BackButton
+            label="返回闯关页"
             onClick={() => {
               navigate('/levels');
             }}
-          >
-            <BackIcon />
-          </button>
+          />
 
           <div className="practice-top__heading">
             <span className="practice-top__eyebrow">{isLevel ? '闯关模式' : '自由练习'}</span>
