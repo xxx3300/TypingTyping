@@ -5,7 +5,7 @@
 
 ## 0. 快照
 
-- 最后提交：`M4 修复: 统一返回键并修复统计页滚动`（2026-12-05，`c65d8d3`）；本轮第三轮反馈待提交。
+- 最后提交：`M4 修复: 结算页返回键对齐并精简 PB`（2026-12-05，`7420649`）；工作区干净。
 - 本轮新增：`src/core/stats.ts` + `stats.test.ts`；`StatsTrendChart / StatsHeatmap / PersonalBestBoard` 三个组件；`src/styles/stats.css`；`StatsPage` 从占位改为真实统计；`tokens.css` 新增中英图表色；`AGENTS.md` M4 已实现口径。
 - **第一轮反馈修复**：删除统计页四条解释性注释及同类小字；返回按钮放大；AGENTS §9.4 新增「统计页与数据卡片不写解释性注释」。
 - **第二轮反馈修复**：新建 `BackButton`，全站返回键统一为 44×44 圆角矩形 + 左边框箭头（无文字）；结算卡片返回键从右上移到左上；`#root` 改为应用滚动容器，统计页长内容恢复滚动；`KeyTransitionHost` 同时锁 body 与 #root。
