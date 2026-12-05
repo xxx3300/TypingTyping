@@ -368,4 +368,5 @@ export type PracticeRun =
       readonly text: string;
       /** 当前文本标识；PB 只统计同一标识的局 */
       readonly contentId: string;
-    };
+    }
+  | { readonly kind: 'newbie'; readonly text: string };

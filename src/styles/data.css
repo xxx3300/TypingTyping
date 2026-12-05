@@ -173,6 +173,28 @@
 
 /* ---------- 历史列表 ---------- */
 
+/*
+ * 结果页不允许整页滚动：内容压进一屏，只有历史列表自己滚。
+ */
+.result-page {
+  height: 100%;
+  min-height: 0;
+  padding: 24px 64px;
+  gap: 20px;
+  overflow: hidden;
+}
+
+.result-page .history {
+  flex: 1;
+  min-height: 0;
+}
+
+.result-page .history__list {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}
+
 .history {
   display: flex;
   flex-direction: column;

@@ -25,6 +25,7 @@ const THEME_KEY = 'typingtyping.theme';
 const PRACTICE_KEY = 'typingtyping.practice';
 const LANGUAGE_KEY = 'typingtyping.language';
 const ZH_FONT_KEY = 'typingtyping.zhFont';
+const NEWBIE_DONE_KEY = 'typingtyping.newbieDone';
 
 /** 一次性提示:清理完成 / 导入完成。只放在 sessionStorage,刷新一次即消费 */
 const CLEAR_NOTICE_KEY = 'typingtyping.notice.cleared';
@@ -134,6 +135,24 @@ export function writeZhFont(font: ZhFont): void {
   }
 }
 
+/** 新手村是否已完成 / 跳过；共享给中英两个入口 */
+export function readNewbieDone(): boolean {
+  try {
+    return window.localStorage.getItem(NEWBIE_DONE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** 标记新手村已完成或已跳过 */
+export function writeNewbieDone(): void {
+  try {
+    window.localStorage.setItem(NEWBIE_DONE_KEY, '1');
+  } catch {
+    // 忽略失败
+  }
+}
+
 /**
  * 清除本应用写入 localStorage 的偏好。
  * 只删自己的键,不动同源下别人的数据。
@@ -144,6 +163,7 @@ export function clearPreferences(): void {
     window.localStorage.removeItem(PRACTICE_KEY);
     window.localStorage.removeItem(LANGUAGE_KEY);
     window.localStorage.removeItem(ZH_FONT_KEY);
+    window.localStorage.removeItem(NEWBIE_DONE_KEY);
   } catch {
     // 忽略失败
   }

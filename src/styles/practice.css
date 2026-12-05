@@ -146,11 +146,13 @@
 .home {
   display: flex;
   flex-direction: column;
-  gap: clamp(40px, 5.5vh, 64px);
+  gap: clamp(18px, 2.6vh, 30px);
   width: min(1560px, 98vw);
-  min-height: 100vh;
+  height: 100%;
+  min-height: 0;
   margin: 0 auto;
-  padding: 20px 64px 64px;
+  padding: 12px 64px 24px;
+  overflow: hidden;
   animation: page-fade 220ms ease both;
 }
 
@@ -161,28 +163,28 @@
 }
 
 .home__top .icon-button {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
 }
 
 .home__top .icon {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
 }
 
 .home__hero {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
-  padding-top: clamp(20px, 5vh, 52px);
+  gap: 8px;
+  padding-top: clamp(6px, 1.8vh, 18px);
   text-align: center;
 }
 
 .home__brand {
   color: var(--color-text);
-  font-size: clamp(60px, 8vw, 110px);
+  font-size: clamp(38px, 5.2vw, 66px);
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 1;
@@ -199,11 +201,11 @@
 }
 
 .home__pet-stage {
-  --character-height: 360px;
+  --character-height: 270px;
 
   position: relative;
-  width: min(1120px, 100%);
-  height: 400px;
+  width: min(980px, 100%);
+  height: 290px;
   margin: 0 auto;
   z-index: 0;
 }
@@ -213,7 +215,7 @@
   top: var(--bubble-top, 0px);
   left: 0;
   z-index: 3;
-  width: min(360px, 58%);
+  width: min(310px, 56%);
   animation: bubble-float 5.6s ease-in-out infinite;
   transition: opacity 260ms ease;
 }
@@ -237,10 +239,10 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 160px;
+  height: 136px;
   color: var(--color-bubble-ink);
   font-family: var(--font-playful);
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 600;
   line-height: 1.65;
   letter-spacing: 0.01em;
@@ -459,8 +461,8 @@
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  width: min(1260px, 100%);
+  gap: 18px;
+  width: min(1120px, 100%);
   margin: 0 auto;
 }
 
@@ -469,9 +471,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  min-height: 260px;
-  padding: 36px 42px;
+  gap: 6px;
+  min-height: 190px;
+  padding: 26px 32px;
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: 28px;
@@ -498,7 +500,7 @@
 .language-card__code {
   color: var(--color-accent);
   font-family: var(--font-mono);
-  font-size: 72px;
+  font-size: 52px;
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 1;
@@ -506,7 +508,7 @@
 
 .language-card__title {
   margin-top: auto;
-  font-size: 30px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -514,20 +516,20 @@
 .home__links {
   display: flex;
   justify-content: center;
-  gap: 16px;
-  width: min(1260px, 100%);
+  gap: 12px;
+  width: min(1120px, 100%);
   margin: 0 auto;
 }
 
 .home__link {
-  min-width: 200px;
-  padding: 18px 44px;
+  min-width: 180px;
+  padding: 12px 32px;
   border: 1px solid var(--color-border);
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--color-surface);
   box-shadow: var(--shadow-sm);
   color: var(--color-text-muted);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 650;
   text-align: center;
   cursor: pointer;
@@ -658,8 +660,68 @@
 
 .level-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 18px;
+}
+
+/* 新手村：占满一整行，长度等于下面 5 张关卡卡片的宽度 */
+.newbie-card {
+  position: relative;
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 100px;
+  padding: 18px 28px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
+  border-radius: 20px;
+  background: linear-gradient(135deg, var(--color-accent-soft), var(--color-surface));
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.newbie-card:hover {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+.newbie-card__symbol {
+  color: var(--color-accent);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.newbie-card__title {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.newbie-card__action {
+  margin-left: auto;
+  color: var(--color-accent-strong);
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.newbie-card--done {
+  padding-right: 120px;
+}
+
+.newbie-stamp {
+  position: absolute;
+  top: 50%;
+  right: 24px;
+  width: 76px;
+  height: 76px;
+  color: var(--color-correct);
+  opacity: 0.82;
+  transform: translateY(-50%) rotate(-12deg);
 }
 
 .level-card {
@@ -718,9 +780,9 @@
 /* ---------- 打字页 ---------- */
 
 .practice-screen {
-  --typing-line-height: 96px;
+  --typing-line-height: 88px;
   --typing-visible-lines: 4;
-  --typing-font-size: clamp(46px, 3.4vw, 58px);
+  --typing-font-size: clamp(42px, 3.1vw, 52px);
   --typing-letter-spacing: 0.01em;
   /* 汉字之间留出气口,拼音模式与汉字模式共用同一个步进 */
   --zh-letter-spacing: 0.14em;
@@ -798,6 +860,26 @@
 .practice-top .icon-button {
   width: 44px;
   height: 44px;
+}
+
+.practice-skip {
+  margin-left: 4px;
+  padding: 7px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.practice-skip:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface-2);
+  color: var(--color-text);
 }
 
 .practice-top__left {

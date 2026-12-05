@@ -12,6 +12,10 @@ import { createSeededRng } from './rng';
 import { pickWords } from './sampling';
 import type { Language, LevelDefinition } from './types';
 
+/** 新手村固定文本：中英入口共用同一篇，不参与关卡星级与 PB */
+export const NEWBIE_TEXT =
+  'the quick brown fox jumps over the lazy dog and keeps running through the quiet morning light';
+
 /** 英文 20 关的单词数量,从热身到长段逐步加长 */
 export const LEVEL_WORD_COUNTS = [
   30, 34, 38, 42, 46, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120,

@@ -24,6 +24,7 @@ import {
   pickRandom,
   type HalfCharacter,
 } from '../characters';
+import { writeNewbieDone } from '../../storage/prefs';
 import { navigate } from '../router';
 import { usePracticeStore } from '../state/practice-store';
 
@@ -146,6 +147,13 @@ export default function PracticePage(): ReactElement {
     if (!resultVisible || run.kind !== 'level' || rating.stars === null) return;
     recordLevelStars(run.level.language, run.level.id, rating.stars);
   }, [resultVisible, run, rating.stars, recordLevelStars]);
+
+  // 新手村完成即盖章；跳过也走同一个标记
+  useEffect(() => {
+    if (resultVisible && run.kind === 'newbie') {
+      writeNewbieDone();
+    }
+  }, [resultVisible, run.kind]);
 
   /**
    * 汉字模式下的上屏提交。纯英文说明输入法没开,只提示、不记分(§7.3)。
@@ -301,6 +309,12 @@ export default function PracticePage(): ReactElement {
     navigate(run.kind === 'custom' ? '/custom' : '/levels');
   }, [dismissResult, run.kind]);
 
+  const handleSkipNewbie = useCallback((): void => {
+    writeNewbieDone();
+    dismissResult();
+    navigate('/levels');
+  }, [dismissResult]);
+
   const handleSecondary = useCallback((): void => {
     if (run.kind === 'level') {
       if (run.level.id < LEVEL_COUNT) {
@@ -308,6 +322,13 @@ export default function PracticePage(): ReactElement {
         focusTyping();
         return;
       }
+      dismissResult();
+      navigate('/levels');
+      return;
+    }
+
+    if (run.kind === 'newbie') {
+      writeNewbieDone();
       dismissResult();
       navigate('/levels');
       return;
@@ -338,24 +359,33 @@ export default function PracticePage(): ReactElement {
   }, [handleSwitchMode, zhMode]);
 
   const isLevel = run.kind === 'level';
+  const isNewbie = run.kind === 'newbie';
 
   return (
     <section className="practice-screen">
       <header className="practice-top">
         <div className="practice-top__left">
           <BackButton
-            label="返回闯关页"
+            label={isNewbie ? '返回关卡' : '返回闯关页'}
             onClick={() => {
               navigate('/levels');
             }}
           />
 
           <div className="practice-top__heading">
-            <span className="practice-top__eyebrow">
-              {isLevel ? '闯关模式' : run.kind === 'custom' ? '自定义' : '自由练习'}
-            </span>
+            {isNewbie ? null : (
+              <span className="practice-top__eyebrow">
+                {isLevel ? '闯关模式' : run.kind === 'custom' ? '自定义' : '自由练习'}
+              </span>
+            )}
             <span className="practice-top__title">{targetTitle}</span>
           </div>
+
+          {isNewbie ? (
+            <button type="button" className="practice-skip" onClick={handleSkipNewbie}>
+              跳过
+            </button>
+          ) : null}
 
           <span
             className={paused && !finished ? 'practice-top__paused is-visible' : 'practice-top__paused'}
@@ -475,7 +505,13 @@ export default function PracticePage(): ReactElement {
         metrics={metrics}
         rating={rating}
         speedLabel={speedLabel}
-        closeLabel={run.kind === 'custom' ? '返回自定义文本' : '返回闯关页'}
+        closeLabel={
+          run.kind === 'custom'
+            ? '返回自定义文本'
+            : run.kind === 'newbie'
+              ? '返回关卡'
+              : '返回闯关页'
+        }
         onRestart={handleRestart}
         onNext={handleSecondary}
         onClose={handleCloseResult}

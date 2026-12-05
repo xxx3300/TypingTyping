@@ -31,7 +31,7 @@ import type {
  * (composition 事件只会在可编辑元素上触发)。它不显示候选以外的任何内容。
  */
 
-const LINE_HEIGHT = 96;
+const LINE_HEIGHT = 88;
 const VISIBLE_LINES = 4;
 const VIRTUAL_THRESHOLD = VISIBLE_LINES + 2;
 const MIN_CHARS_PER_LINE = 24;

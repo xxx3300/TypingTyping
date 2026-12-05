@@ -8,7 +8,7 @@ import {
   isRunning,
   setStrict as withStrict,
 } from '../../core/engine';
-import { buildLevelTarget, getLevel } from '../../core/levels';
+import { buildLevelTarget, getLevel, NEWBIE_TEXT } from '../../core/levels';
 import { computeMetrics } from '../../core/metrics';
 import { computeRating } from '../../core/rating';
 import { buildSession } from '../../core/session';
@@ -73,9 +73,11 @@ const IME_NOTICE_TEXT: Readonly<Record<ImeNotice['kind'], string>> = {
   'need-english': '检测到输入法仍在中文状态，已暂停计时；请切换到英文键盘（Win + 空格）',
 };
 
-/** 一局的语言:关卡自身带语言,自定义文本单独记 */
+/** 一局的语言:关卡自身带语言,自定义文本单独记,新手村固定英文 */
 function runLanguage(run: PracticeRun): Language {
-  return run.kind === 'level' ? run.level.language : run.language;
+  if (run.kind === 'level') return run.level.language;
+  if (run.kind === 'newbie') return 'en';
+  return run.language;
 }
 
 /** 按关卡 / 自定义文本生成一局 */
@@ -100,7 +102,7 @@ function createRun(run: PracticeRun, config: PracticeConfig, zhMode: ZhMode): Bu
       target = buildLevelTarget(run.level, EN_ALL_WORDS);
       displayTarget = target;
     }
-  } else {
+  } else if (run.kind === 'custom') {
     // 自定义文本没有预注音：中文只按汉字计字，标点 / 空格不计
     title = '自定义文本';
     target = run.text;
@@ -108,6 +110,11 @@ function createRun(run: PracticeRun, config: PracticeConfig, zhMode: ZhMode): Bu
     if (run.language === 'zh') {
       units = buildHanziUnits(run.text);
     }
+  } else {
+    // 新手村：中英入口共用同一篇英文范文，不记 Session、不进 PB
+    title = '新手村';
+    target = run.text;
+    displayTarget = run.text;
   }
 
   const language = runLanguage(run);
@@ -162,6 +169,8 @@ interface PracticeStore {
   readonly startLevel: (levelId: number) => void;
   /** 用当前自定义文本开一局；contentId 用于当前文本 PB */
   readonly startCustom: (text: string, contentId: string) => void;
+  /** 进入新手村：中英共用同一篇固定文本 */
+  readonly startNewbie: () => void;
   /** 重开当前文本(同一段),Tab 与工具栏都用它 */
   readonly restart: (now: number) => void;
   readonly dispatch: (event: InputEvent) => void;
@@ -221,6 +230,9 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
    */
   const persistFinishedRun = (engine: EngineState): void => {
     const state = get();
+    // 新手村是引导局，不写 Session、不进 PB / 星级 / 趋势
+    if (state.run.kind === 'newbie') return;
+
     const language = runLanguage(state.run);
     const metrics = computeMetrics(engine, {
       language,
@@ -362,6 +374,13 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
           state.config,
           state.zhMode,
         ),
+      );
+    },
+
+    startNewbie: () => {
+      const state = get();
+      replaceRun(
+        createRun({ kind: 'newbie', text: NEWBIE_TEXT }, state.config, state.zhMode),
       );
     },
 

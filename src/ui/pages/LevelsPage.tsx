@@ -1,9 +1,11 @@
-import { useEffect, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 
 import { bestStarsByLevel } from '../../core/history';
 import { levelsFor } from '../../core/levels';
+import { readNewbieDone } from '../../storage/prefs';
 import { listSessions } from '../../storage/sessions';
 import BackButton from '../components/BackButton';
+import NewbieStamp from '../components/NewbieStamp';
 import { StarIcon } from '../components/PracticeIcons';
 import { navigate } from '../router';
 import { useKeyTransitionStore } from '../state/key-transition-store';
@@ -18,7 +20,9 @@ import { usePracticeStore } from '../state/practice-store';
 export default function LevelsPage(): ReactElement {
   const language = usePracticeStore((state) => state.language);
   const startLevel = usePracticeStore((state) => state.startLevel);
+  const startNewbie = usePracticeStore((state) => state.startNewbie);
   const levelStars = usePracticeStore((state) => state.levelStars);
+  const [newbieDone] = useState(readNewbieDone);
   const hydrateLevelStars = usePracticeStore((state) => state.hydrateLevelStars);
   const startKeyTransition = useKeyTransitionStore((state) => state.start);
 
@@ -50,6 +54,11 @@ export default function LevelsPage(): ReactElement {
     navigate('/custom');
   };
 
+  const openNewbie = (): void => {
+    startNewbie();
+    navigate('/practice');
+  };
+
   return (
     <section className="levels">
       <header className="levels__head">
@@ -76,6 +85,20 @@ export default function LevelsPage(): ReactElement {
         </div>
 
         <div className="level-grid">
+          <button
+            type="button"
+            className={newbieDone ? 'newbie-card newbie-card--done' : 'newbie-card'}
+            data-testid="newbie-card"
+            onClick={openNewbie}
+          >
+            <span className="newbie-card__symbol" aria-hidden="true">
+              新手
+            </span>
+            <span className="newbie-card__title">新手村</span>
+            {newbieDone ? null : <span className="newbie-card__action">开始</span>}
+            {newbieDone ? <NewbieStamp /> : null}
+          </button>
+
           {levels.map((level) => {
             const stars = starsForLanguage[level.id] ?? 0;
             return (

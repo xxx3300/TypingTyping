@@ -71,6 +71,10 @@ export function buildSession(input: BuildSessionInput): Session {
     };
   }
 
+  if (run.kind === 'newbie') {
+    throw new Error('新手村不写 Session');
+  }
+
   return {
     ...base,
     runKind: 'custom',
