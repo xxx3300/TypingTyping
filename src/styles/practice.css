@@ -740,7 +740,8 @@
 .practice-companion {
   position: absolute;
   right: 0;
-  bottom: 0;
+  /* body zoom 0.85 后 100vh 比视口少约 1vh，往下补一点让角色紧贴底边 */
+  bottom: calc(-1vh - 1px);
   left: auto;
   z-index: 0;
   width: auto;
