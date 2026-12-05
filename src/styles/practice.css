@@ -1545,18 +1545,15 @@
   }
 }
 
+/* 结算卡返回键跟着内容流走,和卡片左内边距对齐,不绝对定位悬空 */
 .result__close {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  z-index: 4;
+  margin-bottom: 14px;
 }
 
 .result__head {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  padding-left: 56px;
 }
 
 .result__eyebrow {
