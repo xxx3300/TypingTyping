@@ -26,7 +26,7 @@ export function formatSessionLabel(
       ? `第 ${session.levelId ?? '?'} 关`
       : session.runKind === 'custom'
         ? '自定义文本'
-        : '无尽模式';
+        : '旧无尽';
   return `${language} · ${mode}`;
 }
 
