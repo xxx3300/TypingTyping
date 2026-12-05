@@ -211,7 +211,7 @@ export default function SettingsPage(): ReactElement {
   };
 
   return (
-    <section className="page page--companion">
+    <section className="page page--companion settings-page">
       <div className="page__nav">
         <button
           type="button"
@@ -243,7 +243,6 @@ export default function SettingsPage(): ReactElement {
         <div className="card__row card__row--font">
           <div>
             <div className="card__label">中文字体</div>
-            <div className="card__hint">只影响中文打字区的汉字；拼音、英文和界面文字不变</div>
           </div>
           <FontSwitcher />
         </div>

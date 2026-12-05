@@ -407,6 +407,45 @@
 
 /* ---------- 设置页数据区 ---------- */
 
+/* 设置页整体文字放大:标签、说明、按钮、分段控件 */
+.settings-page .card__title {
+  font-size: 17px;
+}
+
+.settings-page .card__label {
+  font-size: 21px;
+}
+
+.settings-page .card__hint {
+  font-size: 16px;
+}
+
+.settings-page .card__hint--note {
+  font-size: 15px;
+}
+
+.settings-page .segmented__item {
+  padding: 9px 20px;
+  font-size: 16px;
+}
+
+.settings-page .button {
+  padding: 12px 26px;
+  font-size: 17px;
+}
+
+.settings-page .data-status {
+  font-size: 15px;
+}
+
+.settings-page .back-home {
+  font-size: 16px;
+}
+
+.settings-page .page__foot {
+  font-size: 14px;
+}
+
 /* 设置项下方的第二行灰色说明(导出位置 / 数据存放位置) */
 .card__hint--note {
   margin-top: 5px;
