@@ -5,7 +5,7 @@
 
 ## 0. 快照
 
-- 最后提交：`b885d26 M5 修复: 我的文本改用结果页同款左滑删除`（2026-12-06）。
+- 最后提交：`c999818 M5 修复: 我的文本列表铺满卡片并裁切左滑`（2026-12-06）。
 - 本轮新增 / 改动：
   - 自定义文本多篇管理：`src/storage/custom-text.ts` 重写，Dexie v3 新增 `customTexts` 表；备份 `SCHEMA_VERSION` 升到 3（v2 兼容透传）；`CustomTextPage` 支持上传 / 粘贴 / 切换 / 删除 / 超长提示；旧单篇 localStorage 自动迁移。
   - 专项练习：`src/core/drills.ts`（分组与打反检测）、`src/content/drills.ts`（18 组 × 10 篇，4 句拼成）、`src/ui/pages/DrillsPage.tsx`、路由 `/drills`、关卡页入口、`drills.css`。
