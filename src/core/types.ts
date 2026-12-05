@@ -255,4 +255,3 @@ export interface LevelDefinition {
 export type PracticeRun =
   | { readonly kind: 'level'; readonly level: LevelDefinition }
   | { readonly kind: 'endless' };
-
