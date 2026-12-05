@@ -35,6 +35,10 @@
   --color-star: #b87900;
   --color-on-accent: #ffffff;
 
+  /* 统计页图表:英文 / 中文各一根线,单位不同但各自成图 */
+  --color-series-en: #6c4cff;
+  --color-series-zh: #d94c86;
+
   /* 圆角 */
   --radius-xs: 6px;
   --radius-sm: 10px;
@@ -123,6 +127,9 @@
   --color-wrong: #ff8a86;
   --color-star: #f5c451;
   --color-on-accent: #16121f;
+
+  --color-series-en: #8b78ff;
+  --color-series-zh: #ff8fba;
 
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
   --shadow-md: 0 16px 40px rgb(0 0 0 / 45%);

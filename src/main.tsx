@@ -9,6 +9,7 @@ import './styles/base.css';
 import './styles/app.css';
 import './styles/practice.css';
 import './styles/data.css';
+import './styles/stats.css';
 
 // 渲染前先套用主题与中文字体,避免首屏闪一下默认值
 initTheme();
