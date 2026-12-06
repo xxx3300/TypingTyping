@@ -138,11 +138,12 @@ export default function SkinCanvas({
     const drawKeyboard = (now: number): void => {
       const cell = 38;
       const gap = 6;
-      const cols = Math.max(1, Math.floor((state.width + gap) / (cell + gap)));
-      const rows = Math.max(1, Math.floor((state.height + gap) / (cell + gap)));
-      const gridWidth = cols * cell + (cols - 1) * gap;
+      const step = cell + gap;
+      // 横向铺满：列数向上取整，行首从 0 开始，错开行左侧再补半颗键。
+      const cols = Math.max(1, Math.ceil((state.width + gap) / step));
+      const rows = Math.max(1, Math.floor((state.height + gap) / step));
       const gridHeight = rows * cell + (rows - 1) * gap;
-      const offsetX = (state.width - gridWidth) / 2;
+      const offsetX = 0;
       const offsetY = (state.height - gridHeight) / 2;
 
       ctx.font = `600 15px ${monoFont}`;
@@ -150,11 +151,16 @@ export default function SkinCanvas({
       ctx.textBaseline = 'middle';
 
       for (let row = 0; row < rows; row += 1) {
-        for (let col = 0; col < cols; col += 1) {
-          // 相邻行错开半个键位,更接近真实键盘的排布
-          const rowShift = row % 2 === 0 ? 0 : (cell + gap) / 2;
-          const x = offsetX + rowShift + col * (cell + gap);
-          const y = offsetY + row * (cell + gap);
+        // 相邻行错开三分之一键宽；错开行左侧补一颗键，
+        // 避免行首留下空位，让整片键帽连续铺满。
+        const shifted = row % 2 === 1;
+        const rowShift = shifted ? cell / 3 : 0;
+        const startCol = shifted ? -1 : 0;
+        const endCol = shifted ? cols : cols - 1;
+
+        for (let col = startCol; col <= endCol; col += 1) {
+          const x = offsetX + rowShift + col * step;
+          const y = offsetY + row * step;
           const cx = x + cell / 2;
           const cy = y + cell / 2;
           const distance = Math.hypot(cx - state.x, cy - state.y);
@@ -189,7 +195,8 @@ export default function SkinCanvas({
               : rgba(textColor, 0.22);
           ctx.stroke();
 
-          const letter = LETTERS[(row * cols + col) % LETTERS.length] ?? 'A';
+          const letterIndex = (row * (cols + 2) + (col + 1)) % LETTERS.length;
+          const letter = LETTERS[letterIndex] ?? 'A';
           // 字母是这档皮肤的识别点;浅色主题下也要能看出「键帽上有字」
           ctx.fillStyle =
             strength > 0.02
@@ -342,10 +349,10 @@ export default function SkinCanvas({
           });
           if (state.points.length > 140) state.points.shift();
 
-          // 滑动时少量碎屑掉落;频率和数量都低于点击
+          // 滑动时持续掉少量碎屑;点击时是一大把
           if (skin === 'trail') {
             const now = performance.now();
-            if (now - state.lastDrop > 110) {
+            if (now - state.lastDrop > 60) {
               state.lastDrop = now;
               spawnFragments('move');
             }
@@ -357,8 +364,8 @@ export default function SkinCanvas({
     const spawnFragments = (kind: 'click' | 'move'): void => {
       if (skin !== 'trail' || reduced) return;
       const colors = [accent, ...TRAIL_COLORS];
-      // 点击是一小把碎片;滑动时只掉 1-2 个,形成轻轻的碎屑
-      const count = kind === 'click' ? 12 : Math.random() < 0.65 ? 2 : 1;
+      // 点击是一大把碎片;滑动时也持续掉 6-9 个,形成明显的碎屑雨
+      const count = kind === 'click' ? 40 : 6 + Math.floor(Math.random() * 4);
       for (let index = 0; index < count; index += 1) {
         const angle = (Math.PI * 2 * index) / count + Math.random() * 0.5;
         const speed = kind === 'click' ? 60 + Math.random() * 180 : 10 + Math.random() * 40;

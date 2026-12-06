@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -141,8 +141,15 @@
 - **验证**：`pnpm test` **22 文件 / 292 用例**通过；`pnpm build` 通过。浏览器截图：`.tmp-shots/glass-home.png`、`glass-settings.png`、`glass-levels.png`、`glass-result-empty.png`；中文关卡页显示新章节（故宫博物院 / 黄传惕、我的伯父鲁迅先生 / 周晔等）。
 - **遗留**：英文 100 章仍是 30 部公版书分章，部分作者（H. G. Wells 等）超过 3 章；本次按用户此前“中文作者最多 2/3 篇”的语境只重排了中文。若英文也要 ≤3 篇，需要再补 12 位以上公版作者并重建英文关卡。
 
-## 7. 下一步
+## 7. 2026-12-06 反馈：严格度居中 + 键盘连续 + 碎屑变多
 
-- 等用户验收 M8 / M11 / 本次语料与玻璃扩展；通过后再写完成版提交，并进入 M9（Electron 壳 + 绿色版打包）。
+- **严格度文案居中**：`.strictness__word` 增加 `text-align: center`，四句状态文案在固定 150px 槽位居中；滑块宽度与端点数字不变。
+- **键盘皮肤**：相邻行偏移由半个键距改为 **三分之一键宽**；列数向上取整、`offsetX = 0`，错开行左侧额外补一颗键，左右边缘连续铺满，不再出现行首空位。
+- **拖尾碎屑**：滑动掉落由每 110ms 1–2 个改为 **每 60ms 6–9 个**；点击一次由 12 个改为 **40 个**。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`（左缘裁切 `keyboard-left-flush2-crop.png`）、`trail-fragments-40.png`。
+
+## 8. 下一步
+
+- 等用户验收 M8 / M11 / 语料 / 玻璃 / 本轮皮肤细节；通过后再写完成版提交，并进入 M9（Electron 壳 + 绿色版打包）。
 - 若用户要求调整：皮肤视觉在 `src/ui/effects/SkinCanvas.tsx`；字符配色与对比度在 `src/core/colors.ts`；宠物台词在 `src/ui/pet-lines.ts`，气泡位置在 `practice.css` / `data.css`；中文语料在 `src/content/level-texts.json`。
-- 提交建议：`M6 修复: 中文语料作者去重，同一作者最多 3 篇` + `M8 修复: 液态玻璃扩展到全站卡片与按钮`。
+- 提交建议：`M8 修复: 严格度文案居中、键盘三分之一连续排布、拖尾碎屑增加`。
