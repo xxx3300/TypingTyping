@@ -5,7 +5,7 @@
 
 ## 0. 快照
 
-- 最后提交：`d6d3b0a 修复: 首页气泡改为脸侧小三角尾巴`。
+- 最后提交：`c530930 修复: 首页气泡与人物间距缩到 14px`。
 - 本轮改动：
   - `src/core/colors.ts` / `colors.test.ts`：字符配色只剩默认 / 自定义；对比度计算与自定义回退；用例改为 282 全量。
   - `src/core/types.ts`：`AppearanceConfig` 去掉 `intensity / effectColor`；`ColorPresetId` 只剩 `default / custom`；保留 `SkinId` 与 `TypingPalette`。
