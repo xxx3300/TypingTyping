@@ -123,6 +123,7 @@ export default function SkinCanvas({
       inside: false,
       pressUntil: 0,
       lastFrame: 0,
+      lastDrop: 0,
       width: 1,
       height: 1,
       points: [] as TrailPoint[],
@@ -150,7 +151,9 @@ export default function SkinCanvas({
 
       for (let row = 0; row < rows; row += 1) {
         for (let col = 0; col < cols; col += 1) {
-          const x = offsetX + col * (cell + gap);
+          // 相邻行错开半个键位,更接近真实键盘的排布
+          const rowShift = row % 2 === 0 ? 0 : (cell + gap) / 2;
+          const x = offsetX + rowShift + col * (cell + gap);
           const y = offsetY + row * (cell + gap);
           const cx = x + cell / 2;
           const cy = y + cell / 2;
@@ -338,27 +341,43 @@ export default function SkinCanvas({
             hue: skin === 'glow' ? -1 : state.points.length % 2 === 0 ? -1 : state.points.length,
           });
           if (state.points.length > 140) state.points.shift();
+
+          // 滑动时少量碎屑掉落;频率和数量都低于点击
+          if (skin === 'trail') {
+            const now = performance.now();
+            if (now - state.lastDrop > 110) {
+              state.lastDrop = now;
+              spawnFragments('move');
+            }
+          }
         }
       }
     };
 
-    const spawnFragments = (): void => {
+    const spawnFragments = (kind: 'click' | 'move'): void => {
       if (skin !== 'trail' || reduced) return;
       const colors = [accent, ...TRAIL_COLORS];
-      const count = 12;
+      // 点击是一小把碎片;滑动时只掉 1-2 个,形成轻轻的碎屑
+      const count = kind === 'click' ? 12 : Math.random() < 0.65 ? 2 : 1;
       for (let index = 0; index < count; index += 1) {
         const angle = (Math.PI * 2 * index) / count + Math.random() * 0.5;
-        const speed = 60 + Math.random() * 180;
+        const speed = kind === 'click' ? 60 + Math.random() * 180 : 10 + Math.random() * 40;
         state.fragments.push({
-          x: state.x,
-          y: state.y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 80 - Math.random() * 120,
-          size: 4 + Math.random() * 6,
+          x: state.x + (Math.random() - 0.5) * 10,
+          y: state.y + (Math.random() - 0.5) * 10,
+          vx:
+            kind === 'click'
+              ? Math.cos(angle) * speed
+              : (Math.random() - 0.5) * 60,
+          vy:
+            kind === 'click'
+              ? Math.sin(angle) * speed - 80 - Math.random() * 120
+              : 20 + Math.random() * 50,
+          size: kind === 'click' ? 4 + Math.random() * 6 : 2.5 + Math.random() * 2.5,
           rotation: Math.random() * Math.PI,
-          spin: (Math.random() - 0.5) * 10,
+          spin: (Math.random() - 0.5) * (kind === 'click' ? 10 : 6),
           at: performance.now(),
-          life: 550 + Math.random() * 350,
+          life: kind === 'click' ? 550 + Math.random() * 350 : 320 + Math.random() * 220,
           color: colors[index % colors.length] ?? accent,
         });
       }
@@ -367,7 +386,7 @@ export default function SkinCanvas({
     const handlePointerDown = (event: PointerEvent): void => {
       updatePointer(event);
       state.pressUntil = performance.now() + 220;
-      spawnFragments();
+      spawnFragments('click');
     };
 
     const handlePointerLeave = (): void => {

@@ -41,7 +41,7 @@
 - `none / keyboard / glow / trail`，默认 `none`。设置页标签是「背景皮肤」，排在「主题」之后。
 - `keyboard`：整页 38px 圆角字母键帽网格（约 32 列）；键帽有底部投影，鼠标所在的那一个键下沉 4.5px、投影变薄、填充与边框变成主题色；浅色主题下也能看清字母。无精细指针设备保持静态网格。
 - `glow`：浅色 / 深色主题都有主题色光晕（`--color-accent`），带一层浅浅的鼠标拖尾（520ms 衰减）；不支持自定义颜色。
-- `trail`：小方格静态底纹 + 彩色方格拖尾；拖尾点只由 `pointermove` 产生，不监听按键；点击时在光标位置生成 12 个彩色小方块，初速度向上、受重力下落并旋转淡出。
+- `trail`：小方格静态底纹 + 彩色方格拖尾；拖尾点只由 `pointermove` 产生，不监听按键；滑动时每 110ms 左右掉 1–2 个小碎屑，点击时在光标位置生成 12 个彩色小方块，初速度向上、受重力下落并旋转淡出。
 - 画布元素不透明度固定 `0.18`（§9.2 上限）；练习进行中降到 `0.054`（30%），结算后恢复。设置页不再提供强度调整。
 - `prefers-reduced-motion`：只画一次静态底纹，不启动 rAF、不绑定 pointermove；已用 CDP 模拟并在同一会话内比对 `canvas.toDataURL()`，前后完全一致。
 - 打字区加 94% 实底（`.typing::before`），正文对比度不受皮肤影响；皮肤只在页面空白处可见。
@@ -57,8 +57,22 @@
 ### 2.3 评级严格度
 
 - 设置页滑块 0–100%，默认 100%（最严）；存 `PracticeConfig.strictness`，随备份导出 / 导入。
+- 左端 0、右端 100 显示在轨道端点下方；拖动时拇指上方显示当前百分比；右侧固定宽度文案：<20「你就惯着你自己吧」、20–49「松松紧紧」、50–79「紧紧松松」、≥80「上压力！」。
+- 滑块宽度固定 260px（不随文案长度变化）；窄屏回退到 220px 并把文案换到下一行。
 - `computeRating` 已支持 `strictness`；实时评级（`PracticePage`）与落库评级（`practice-store`）都传该值。
 - 最右端时 §8.3 九条校准样例继续由 `rating.test.ts` 锁定；滑块 s=0 的速度满分线减半也有测试。
+
+### 2.4 设置页与结果页
+
+- 设置页返回键与「设置」标题放进 `.settings-hero`，`position: sticky; top: 0`；滚动时头部用伪元素做向下渐隐的 `backdrop-filter: blur(20px)`，并用 `mask-image` 把模糊渐隐到透明。
+- 液态玻璃：设置页 `.button`、`.segmented`、`.switch`、颜色输入与全站 `.back-button` 使用半透明底 + `backdrop-filter` + 高光边 + 内阴影 + 顶部高光渐变；主按钮 / 危险按钮保留主题色底。
+- 删除设置页四条说明：跟随系统提示、练习中减弱提示、错误下划线提示、严格度只调速度提示。
+- 结果页无记录时显示「去英文关卡」「去中文关卡」两个按钮；点击前先切全局语言再进关卡页。
+
+### 2.5 键盘与拖尾
+
+- 键盘键帽 38px，约 32 列；相邻行错开半个键位；鼠标只点亮所在的一个键帽，悬停 / 按下时键帽下沉 4.5px、收缩 1.4px 并变主题色。
+- 拖尾滑动时生成少量向下碎屑（1–2 个 / 约 110ms，寿命 320–540ms），点击生成 12 个向外散开再下落的大碎片（寿命 550–900ms）。
 
 ## 3. 验收自测证据
 
@@ -76,9 +90,13 @@
 - 练习中（第 1 关输入一个错误字符后）画布 `opacity = 0.054`。
 - 字符配色只剩默认 / 自定义；自定义低对比色 `#333333` 显示 `1.4:1 ✕` 与红色警告。
 - 错误字符 computed style 为 `underline / wavy`，颜色随配色。
-- 严格度滑块从 100 调到 30，localStorage 写 `strictness: 0.3`；再调回 100。
+- 严格度滑块：端点 0/100 在下方，拖动时气泡显示百分比；文案 10→「你就惯着你自己吧」、30→「松松紧紧」、60→「紧紧松松」、90→「上压力！」；宽度固定 260px（布局值）。
+- 设置页滚动 650px 后 `.settings-hero` 顶部仍为 0（吸顶）；头部玻璃 + 渐隐模糊可见。
+- 设置页按钮 / 分段 / 开关 / 返回键的 `backdrop-filter` 生效（实测 `blur(18px) saturate(1.7)`）。
+- 结果页无记录时出现「去英文关卡」「去中文关卡」；点中文后 `language=zh` 且进入 `#/levels`（首关「春（一）」）。
+- 设置页四条说明文案已不存在。
 - reduced-motion（CDP 模拟，同一次 ego_script 内）画布在 pointermove 前后 `toDataURL()` 相同，且静态底纹非空。
-- 截图：`.tmp-shots/m8f-home-keyboard-light.png`、`m8b-glow-light.png`、`m8b-trail-click3.png` / `m8b-trail-click4.png`（本地临时目录，已被 gitignore）。
+- 截图：`.tmp-shots/m8f-home-keyboard-light.png`、`m8g-keyboard-stagger.png`、`m8b-glow-light.png`、`m8g-trail-move.png`、`m8f-trail-fragments.png`、`m8g-settings-sticky2.png`、`m8g-strictness.png`、`m8g-result-empty.png`（本地临时目录，已被 gitignore）。
 
 ### 3.3 已知差异
 

@@ -233,25 +233,26 @@ export default function SettingsPage(): ReactElement {
 
   return (
     <section className="page page--companion settings-page">
-      <div className="page__nav">
-        <BackButton
-          label="返回上一页"
-          onClick={() => {
-            goBack('/');
-          }}
-        />
-      </div>
+      <header className="settings-hero">
+        <div className="page__nav">
+          <BackButton
+            label="返回上一页"
+            onClick={() => {
+              goBack('/');
+            }}
+          />
+        </div>
 
-      <div className="page__head">
-        <h1 className="page__title">设置</h1>
-      </div>
+        <div className="page__head">
+          <h1 className="page__title">设置</h1>
+        </div>
+      </header>
 
       <div className="card">
         <h2 className="card__title">外观</h2>
         <div className="card__row">
           <div>
             <div className="card__label">主题</div>
-            <div className="card__hint">跟随系统时,系统切换深浅色会立即生效</div>
           </div>
           <ThemeSwitcher />
         </div>
@@ -259,7 +260,6 @@ export default function SettingsPage(): ReactElement {
         <div className="card__row">
           <div>
             <div className="card__label">背景皮肤</div>
-            <div className="card__hint">练习进行中自动减弱，结束恢复</div>
           </div>
           <SkinPicker />
         </div>
@@ -285,7 +285,6 @@ export default function SettingsPage(): ReactElement {
         <div className="card__row">
           <div>
             <div className="card__label">评级严格度</div>
-            <div className="card__hint">只调整速度满分线，准确率标准不变</div>
           </div>
           <StrictnessSlider />
         </div>

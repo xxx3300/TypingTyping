@@ -63,7 +63,6 @@ function formatConsistency(value: number | null): string {
 }
 
 export default function ResultPage(): ReactElement {
-  const language = usePracticeStore((state) => state.language);
   const [sessions, setSessions] = useState<readonly Session[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -176,15 +175,28 @@ export default function ResultPage(): ReactElement {
       ) : sessions.length === 0 ? (
         <div className="card data-empty">
           <h2 className="data-empty__title">还没有练习记录 (・ω・)</h2>
-          <button
-            type="button"
-            className="button button--primary"
-            onClick={() => {
-              navigate('/levels');
-            }}
-          >
-            去{language === 'zh' ? '中文' : '英文'}关卡
-          </button>
+          <div className="data-empty__actions">
+            <button
+              type="button"
+              className="button button--primary"
+              onClick={() => {
+                usePracticeStore.getState().setLanguage('en');
+                navigate('/levels');
+              }}
+            >
+              去英文关卡
+            </button>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                usePracticeStore.getState().setLanguage('zh');
+                navigate('/levels');
+              }}
+            >
+              去中文关卡
+            </button>
+          </div>
         </div>
       ) : selected !== null ? (
         <>
