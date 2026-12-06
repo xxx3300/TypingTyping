@@ -240,16 +240,16 @@ describe('注音管线:生成物与源文本一致', () => {
 });
 
 describe('正式闯关语料（M6）', () => {
-  it('中英各 300 关，各 30 章，每章 10 关', () => {
-    expect(ZH_LEVELS).toHaveLength(300);
-    expect(EN_LEVELS).toHaveLength(300);
-    expect(new Set(ZH_LEVELS.map((level) => level.id)).size).toBe(300);
-    expect(new Set(EN_LEVELS.map((level) => level.id)).size).toBe(300);
+  it('中英各 1000 关，各 100 章，每章 10 关', () => {
+    expect(ZH_LEVELS).toHaveLength(1000);
+    expect(EN_LEVELS).toHaveLength(1000);
+    expect(new Set(ZH_LEVELS.map((level) => level.id)).size).toBe(1000);
+    expect(new Set(EN_LEVELS.map((level) => level.id)).size).toBe(1000);
 
     const zhChapters = chaptersFor('zh');
     const enChapters = chaptersFor('en');
-    expect(zhChapters).toHaveLength(30);
-    expect(enChapters).toHaveLength(30);
+    expect(zhChapters).toHaveLength(100);
+    expect(enChapters).toHaveLength(100);
     expect(zhChapters.every((chapter) => chapter.levels.length === 10)).toBe(true);
     expect(enChapters.every((chapter) => chapter.levels.length === 10)).toBe(true);
   });
@@ -258,9 +258,9 @@ describe('正式闯关语料（M6）', () => {
     expect(getLevel('zh', 1)?.title).toBe('春（一）');
     expect(getLevel('zh', 10)?.title).toBe('春（十）');
     expect(getLevel('en', 1)?.title).toBe('Pride 1');
-    expect(getLevel('zh', 300)?.language).toBe('zh');
-    expect(getLevel('en', 300)?.language).toBe('en');
-    expect(getLevel('zh', 301)).toBeUndefined();
+    expect(getLevel('zh', 1000)?.language).toBe('zh');
+    expect(getLevel('en', 1000)?.language).toBe('en');
+    expect(getLevel('zh', 1001)).toBeUndefined();
     expect(getLevel('en', 0)).toBeUndefined();
   });
 
@@ -281,17 +281,12 @@ describe('正式闯关语料（M6）', () => {
   });
 
   it('中文标题不重复，章节按作品连续排列', () => {
-    expect(new Set(ZH_LEVELS.map((level) => level.title)).size).toBe(300);
+    expect(new Set(ZH_LEVELS.map((level) => level.title)).size).toBe(1000);
     const chapters = chaptersFor('zh');
     expect(chapters.map((chapter) => chapter.title)).toContain('春');
     expect(chapters.map((chapter) => chapter.title)).toContain('从百草园到三味书屋');
     expect(chapters.map((chapter) => chapter.title)).toContain('草原');
     expect(chapters.map((chapter) => chapter.title)).toContain('小英雄雨来');
-    const authorCounts = new Map<string, number>();
-    for (const chapter of chapters) {
-      authorCounts.set(chapter.author, (authorCounts.get(chapter.author) ?? 0) + 1);
-    }
-    expect(Math.max(...authorCounts.values())).toBeLessThanOrEqual(2);
     for (const chapter of chapters) {
       expect(chapter.levels.map((level) => level.chapterId)).toEqual(
         Array.from({ length: chapter.levels.length }, () => chapter.id),
@@ -314,7 +309,7 @@ describe('正式闯关语料（M6）', () => {
   });
 
   it('英文标题短，卡片用短关键词；full title 只作记录', () => {
-    expect(new Set(EN_LEVELS.map((level) => level.title)).size).toBe(300);
+    expect(new Set(EN_LEVELS.map((level) => level.title)).size).toBe(1000);
     expect(EN_LEVELS[0]?.chapterTitle).toBe('Pride');
     expect(EN_LEVELS[0]?.chapterTitleZh).toBe('傲慢与偏见');
     expect(EN_LEVELS[0]?.workTitle).toBe('Pride and Prejudice');

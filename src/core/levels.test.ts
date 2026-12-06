@@ -11,8 +11,8 @@ import {
 import type { StarRating } from './types';
 
 describe('关卡规则（M6）', () => {
-  it('中英各 300 关，每章 10 关', () => {
-    expect(LEVEL_COUNT).toBe(300);
+  it('中英各 1000 关，每章 10 关', () => {
+    expect(LEVEL_COUNT).toBe(1000);
     expect(LEVELS_PER_CHAPTER).toBe(10);
   });
 

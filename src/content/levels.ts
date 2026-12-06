@@ -2,7 +2,7 @@
  * 正式闯关语料（M6）。
  *
  * 数据由开发期脚本从公版文本生成，应用只 import 这份 JSON，不做运行时 fetch。
- * 每个语言 30 章 × 10 关 = 300 关；每关都是一段成品文本：
+ * 每个语言 100 章 × 10 关 = 1000 关；每关都是一段成品文本：
  * - 中文每关 50–100 个汉字，带逐字预注音
  * - 英文每关 54–92 词，纯 ASCII、无对话
  */
@@ -18,10 +18,10 @@ interface RawLevelData {
 
 const data = levelData as RawLevelData;
 
-/** 英文 300 关 */
+/** 英文 1000 关 */
 export const EN_LEVELS: readonly LevelDefinition[] = data.en;
 
-/** 中文 300 关 */
+/** 中文 1000 关 */
 export const ZH_LEVELS: readonly LevelDefinition[] = data.zh;
 
 /** 按语言取全部关卡 */
@@ -45,7 +45,7 @@ export function chapterForLevel(
 }
 
 /**
- * 按语言把 300 关按章节分组。
+ * 按语言把 1000 关按章节分组。
  * 章节顺序与关卡顺序一致，每章固定 10 关。
  */
 export function chaptersFor(language: Language): readonly LevelChapter[] {

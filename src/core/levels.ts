@@ -7,8 +7,8 @@
 
 import type { StarRating } from './types';
 
-/** 中英各 300 关 */
-export const LEVEL_COUNT = 300;
+/** 中英各 1000 关（100 章 × 10 关） */
+export const LEVEL_COUNT = 1000;
 
 /**
  * 正式关卡语料版本。

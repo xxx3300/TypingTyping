@@ -20,7 +20,7 @@ import { usePracticeStore } from '../state/practice-store';
 /**
  * 关卡页（M6）：新手村 / 自定义文本 / 专项练习同排入口，下面是章节化闯关。
  *
- * 中英各 30 章 × 10 关。卡片显示文本标题（如「春（一）」），
+ * 中英各 100 章 × 10 关。卡片显示文本标题（如「春（一）」），
  * 英语标题过长由 CSS 省略。解锁只看上一关是否完成，不看星数。
  */
 export default function LevelsPage(): ReactElement {
@@ -29,6 +29,7 @@ export default function LevelsPage(): ReactElement {
   const levelStars = usePracticeStore((state) => state.levelStars);
   const run = usePracticeStore((state) => state.run);
   const [newbieDone] = useState(readNewbieDone);
+  const [lockedNotice, setLockedNotice] = useState(0);
   const hydrateLevelStars = usePracticeStore((state) => state.hydrateLevelStars);
   const startKeyTransition = useKeyTransitionStore((state) => state.start);
 
@@ -81,6 +82,12 @@ export default function LevelsPage(): ReactElement {
   useEffect(() => {
     setActiveChapterId(initialChapterId);
   }, [initialChapterId]);
+
+  useEffect(() => {
+    if (lockedNotice === 0) return undefined;
+    const timer = window.setTimeout(() => setLockedNotice(0), 1600);
+    return () => window.clearTimeout(timer);
+  }, [lockedNotice]);
 
   const openLevel = (
     levelId: number,
@@ -238,9 +245,13 @@ export default function LevelsPage(): ReactElement {
                     type="button"
                     className={unlocked ? 'level-card' : 'level-card level-card--locked'}
                     key={level.id}
-                    disabled={!unlocked}
-                    aria-label={`${level.title}，${stars} 星${unlocked ? '' : '，完成上一关后解锁'}`}
+                    aria-disabled={!unlocked}
+                    aria-label={`${level.title}，${stars} 星${unlocked ? '' : '，未解锁'}`}
                     onClick={(event) => {
+                      if (!unlocked) {
+                        setLockedNotice(Date.now());
+                        return;
+                      }
                       openLevel(level.id, level.title, stars, event.currentTarget);
                     }}
                   >
@@ -274,6 +285,12 @@ export default function LevelsPage(): ReactElement {
           </>
         )}
       </section>
+
+      {lockedNotice === 0 ? null : (
+        <div className="levels__toast" role="status">
+          未解锁
+        </div>
+      )}
     </section>
   );
 }

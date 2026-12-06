@@ -140,7 +140,7 @@ export default function ResultOverlay({
     { label: snapshot.speedLabel, value: Math.round(shownMetrics.netWpm).toString() },
     { label: '准确率', value: `${Math.round(shownMetrics.accuracy)}%` },
     { label: '每秒击键 KPS', value: shownMetrics.kps.toFixed(1) },
-    { label: '用时', value: formatDuration(shownMetrics.durationMs) },
+    { label: '用时', value: formatDuration(shownMetrics.durationMs).replaceAll(' ', '') },
     { label: '错误', value: shownMetrics.errors.toString() },
   ];
 
