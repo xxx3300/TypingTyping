@@ -124,6 +124,8 @@ export default function SkinCanvas({
       pressUntil: 0,
       lastFrame: 0,
       lastDrop: 0,
+      lastHold: 0,
+      pressed: false,
       width: 1,
       height: 1,
       points: [] as TrailPoint[],
@@ -291,6 +293,12 @@ export default function SkinCanvas({
         ctx.fill();
       }
 
+      // 按住不动时持续掉碎屑；点击仍然是一次大爆发
+      if (state.pressed && now - state.lastHold > 90) {
+        state.lastHold = now;
+        spawnFragments('hold');
+      }
+
       // 点击碎片:从光标位置向下自由落体,边落边旋转、淡出
       updateFragments(now);
       for (const fragment of state.fragments) {
@@ -361,14 +369,20 @@ export default function SkinCanvas({
       }
     };
 
-    const spawnFragments = (kind: 'click' | 'move'): void => {
+    const spawnFragments = (kind: 'click' | 'move' | 'hold'): void => {
       if (skin !== 'trail' || reduced) return;
       const colors = [accent, ...TRAIL_COLORS];
-      // 点击是一大把碎片;滑动时也持续掉 6-9 个,形成明显的碎屑雨
-      const count = kind === 'click' ? 40 : 6 + Math.floor(Math.random() * 4);
+      // 点击是一大把；滑动持续掉 6-9 个；按住不动每 90ms 再掉 8-12 个
+      const count =
+        kind === 'click' ? 40 : kind === 'hold' ? 8 + Math.floor(Math.random() * 5) : 6 + Math.floor(Math.random() * 4);
       for (let index = 0; index < count; index += 1) {
         const angle = (Math.PI * 2 * index) / count + Math.random() * 0.5;
-        const speed = kind === 'click' ? 60 + Math.random() * 180 : 10 + Math.random() * 40;
+        const speed =
+          kind === 'click'
+            ? 60 + Math.random() * 180
+            : kind === 'hold'
+              ? 8 + Math.random() * 42
+              : 10 + Math.random() * 40;
         state.fragments.push({
           x: state.x + (Math.random() - 0.5) * 10,
           y: state.y + (Math.random() - 0.5) * 10,
@@ -379,12 +393,24 @@ export default function SkinCanvas({
           vy:
             kind === 'click'
               ? Math.sin(angle) * speed - 80 - Math.random() * 120
-              : 20 + Math.random() * 50,
-          size: kind === 'click' ? 4 + Math.random() * 6 : 2.5 + Math.random() * 2.5,
+              : kind === 'hold'
+                ? 12 + Math.random() * 34
+                : 20 + Math.random() * 50,
+          size:
+            kind === 'click'
+              ? 4 + Math.random() * 6
+              : kind === 'hold'
+                ? 4 + Math.random() * 4
+                : 2.5 + Math.random() * 2.5,
           rotation: Math.random() * Math.PI,
           spin: (Math.random() - 0.5) * (kind === 'click' ? 10 : 6),
           at: performance.now(),
-          life: kind === 'click' ? 550 + Math.random() * 350 : 320 + Math.random() * 220,
+          life:
+            kind === 'click'
+              ? 550 + Math.random() * 350
+              : kind === 'hold'
+                ? 480 + Math.random() * 320
+                : 320 + Math.random() * 220,
           color: colors[index % colors.length] ?? accent,
         });
       }
@@ -393,7 +419,21 @@ export default function SkinCanvas({
     const handlePointerDown = (event: PointerEvent): void => {
       updatePointer(event);
       state.pressUntil = performance.now() + 220;
+      state.pressed = true;
+      state.lastHold = performance.now();
       spawnFragments('click');
+    };
+
+    const handlePointerUp = (): void => {
+      state.pressed = false;
+    };
+
+    const handlePointerCancel = (): void => {
+      state.pressed = false;
+    };
+
+    const handleBlur = (): void => {
+      state.pressed = false;
     };
 
     const handlePointerLeave = (): void => {
@@ -408,6 +448,9 @@ export default function SkinCanvas({
     if (animated) {
       window.addEventListener('pointermove', handlePointerMove);
       window.addEventListener('pointerdown', handlePointerDown);
+      window.addEventListener('pointerup', handlePointerUp);
+      window.addEventListener('pointercancel', handlePointerCancel);
+      window.addEventListener('blur', handleBlur);
       document.addEventListener('pointerleave', handlePointerLeave);
     }
 
@@ -425,6 +468,9 @@ export default function SkinCanvas({
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerCancel);
+      window.removeEventListener('blur', handleBlur);
       document.removeEventListener('pointerleave', handlePointerLeave);
     };
   }, [visible, config, theme, dimmed, reduced]);
