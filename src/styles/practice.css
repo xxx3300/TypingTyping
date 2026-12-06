@@ -1104,7 +1104,8 @@
   right: 0;
   bottom: 0;
   left: auto;
-  z-index: 0;
+  /* 卡片底色之上、正文之下；从背景里透出来，但不会挡住输入 */
+  z-index: 1;
   width: auto;
   height: clamp(480px, 78vh, 760px);
   padding: 0;
@@ -1112,8 +1113,8 @@
   background: transparent;
   opacity: 0.2;
   overflow: hidden;
-  cursor: pointer;
-  pointer-events: auto;
+  cursor: default;
+  pointer-events: none;
   transform: none;
   transition: opacity 180ms ease, filter 180ms ease;
   -webkit-tap-highlight-color: transparent;
@@ -1429,7 +1430,7 @@
 
 .typing {
   position: relative;
-  z-index: 1;
+  z-index: auto;
   width: min(100%, 1200px);
   height: calc(var(--typing-line-height) * var(--typing-visible-lines));
   margin: 10px auto 0;
@@ -1448,6 +1449,7 @@
 
 .typing__viewport {
   position: relative;
+  z-index: 2;
   height: calc(var(--typing-line-height) * var(--typing-visible-lines));
   overflow-x: hidden;
   overflow-y: auto;
@@ -1693,7 +1695,7 @@
 
 .chart {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   width: min(100%, 1200px);
   pointer-events: none;
   margin: 10px auto 0;

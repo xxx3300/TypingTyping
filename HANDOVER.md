@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -148,7 +148,8 @@
 - **键盘皮肤**：相邻行偏移由半个键距改为 **三分之一键宽**；列数向上取整、`offsetX = 0`，错开行左侧额外补一颗键，左右边缘连续铺满，不再出现行首空位。
 - **拖尾碎屑**：滑动掉落由每 110ms 1–2 个改为 **每 60ms 6–9 个**；点击一次由 12 个改为 **40 个**。
 - **首页气泡贴脸**：气泡改为贴在角色脸侧（与角色边缘约 18px、垂直与嘴巴同高），按舞台宽度夹紧防裁切；尾巴用独立 SVG 从气泡内缘弯到嘴巴，不再靠气泡外移对嘴；去掉气泡浮动，避免尾巴与气泡脱节。`FullCharacter` 增加 `mouthX`。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`（左缘裁切 `keyboard-left-flush2-crop.png`）、`trail-fragments-40.png`、`bubble-tail-custom.png`、`bubble-tail-right-settled.png`、`bubble-narrow.png`。
+- **打字页人物层级**：`.practice-companion` 从 `z-index: 0` 提到 **1**，`.typing` 取消 stacking context、其 `::before` 底色降到 0，`typing__viewport` 与 `.chart` 提到 2；人物从打字区底色上方透出，但正文和折线仍压在人物上面；人物改为 `pointer-events: none`，不抢输入焦点。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`。
 
 ## 8. 下一步
 
