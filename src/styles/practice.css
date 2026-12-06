@@ -313,6 +313,7 @@
   border-top: 11px solid transparent;
   border-bottom: 11px solid transparent;
   content: '';
+  opacity: 0.82;
   pointer-events: none;
 }
 
@@ -394,6 +395,7 @@
   width: 90px;
   height: 80px;
   overflow: visible;
+  opacity: 0.82;
   pointer-events: none;
 }
 
@@ -520,7 +522,7 @@
 
 @keyframes bubble-fill {
   to {
-    fill-opacity: 1;
+    fill-opacity: 0.82;
   }
 }
 
@@ -2225,7 +2227,7 @@
 
   .home__bubble-shape path {
     stroke-dashoffset: 0 !important;
-    fill-opacity: 1 !important;
+    fill-opacity: 0.82 !important;
   }
 
   .home__bubble-tail-line,
