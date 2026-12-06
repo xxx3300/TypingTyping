@@ -1221,7 +1221,7 @@
   min-height: 117.647vh;
   margin: 0 auto;
   padding: 20px 64px 32px;
-  animation: practice-reveal 520ms var(--ease-out) both;
+  animation: practice-reveal 520ms var(--ease-out) backwards;
 }
 
 /* 底部半身角色:低透明度,压在语料下方;下半部分可点 */

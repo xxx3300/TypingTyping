@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactElement } from 'react';
+import { createPortal } from 'react-dom';
 
 import PlayfulBubble from './PlayfulBubble';
 
@@ -40,7 +41,7 @@ export default function PetSpeech({ text, open, variant }: PetSpeechProps): Reac
 
   if (!mounted || text.length === 0) return null;
 
-  return (
+  const bubble = (
     <div
       className={`pet-speech pet-speech--${variant}${closing ? ' is-out' : ''}`}
       role="status"
@@ -49,4 +50,8 @@ export default function PetSpeech({ text, open, variant }: PetSpeechProps): Reac
       <PlayfulBubble text={text} tail={false} />
     </div>
   );
+
+  // 练习页 .practice-screen 有常驻 transform；fixed 子元素会被它当包含块，
+  // 挂到 body 才能稳定贴视口，避免气泡出现时带出布局抖动。
+  return variant === 'practice' ? createPortal(bubble, document.body) : bubble;
 }

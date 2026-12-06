@@ -1,8 +1,22 @@
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell, protocol } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
 const { spawn } = require('node:child_process');
+
+// 用 app:// 自定义安全协议承载 dist，避免 file:// 下 IndexedDB 被 Chromium 拒绝
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'app',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      corsEnabled: true,
+      stream: true,
+    },
+  },
+]);
 
 /**
  * TypingTyping desktop shell.
@@ -10,7 +24,9 @@ const { spawn } = require('node:child_process');
  * 渲染层仍是 Vite 打包出来的 dist；这里只负责窗口、保存对话框和用户数据路径。
  */
 app.setName('TypingTyping');
-const userDataPath = path.join(app.getPath('appData'), 'TypingTyping');
+const userDataPath =
+  process.env.TYPINGTYPING_USER_DATA ||
+  path.join(app.getPath('appData'), 'TypingTyping');
 const cleanupMarkerPath = path.join(app.getPath('appData'), 'TypingTyping.cleanup-pending');
 app.setPath('userData', userDataPath);
 
@@ -48,6 +64,41 @@ function retryPendingCleanup() {
 
 retryPendingCleanup();
 
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.ico': 'image/x-icon',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+};
+
+/** 把 app://bundle/... 映射到 dist 目录；app:// 是 secure origin，IndexedDB 可正常用 */
+function registerAppProtocol() {
+  const distRoot = path.resolve(__dirname, '..', 'dist');
+  protocol.handle('app', async (request) => {
+    const url = new URL(request.url);
+    let relative = decodeURIComponent(url.pathname).replace(/^\/+/, '');
+    if (relative === '') relative = 'index.html';
+
+    const filePath = path.resolve(distRoot, relative);
+    if (filePath !== distRoot && !filePath.startsWith(`${distRoot}${path.sep}`)) {
+      return new Response('Not found', { status: 404 });
+    }
+
+    try {
+      const body = await fs.readFile(filePath);
+      const type = MIME_TYPES[path.extname(filePath).toLowerCase()] ?? 'application/octet-stream';
+      return new Response(body, { headers: { 'content-type': type } });
+    } catch {
+      return new Response('Not found', { status: 404 });
+    }
+  });
+}
+
 /** @type {BrowserWindow | null} */
 let mainWindow = null;
 
@@ -73,7 +124,7 @@ function createWindow() {
   mainWindow.once('ready-to-show', () => {
     mainWindow?.show();
   });
-  mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+  mainWindow.loadURL('app://bundle/index.html');
 
   // 外部链接交给系统浏览器，不在应用内打开
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -82,7 +133,8 @@ function createWindow() {
   });
   mainWindow.webContents.on('will-navigate', (event, url) => {
     const current = mainWindow?.webContents.getURL() ?? '';
-    if (url !== current && !url.startsWith('file://')) {
+    if (url.startsWith('app://bundle/')) return;
+    if (url !== current) {
       event.preventDefault();
       if (/^https?:/i.test(url)) void shell.openExternal(url);
     }
@@ -160,6 +212,7 @@ app.whenReady().then(() => {
     return { ok: true };
   });
 
+  registerAppProtocol();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
