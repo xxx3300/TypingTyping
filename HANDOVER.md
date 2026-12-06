@@ -5,8 +5,8 @@
 
 ## 0. 快照
 
-- 最后提交：`af64bcb M6 完成版: 验收通过，300 关 × 2 正式语料`。
-- 本轮提交：`M7 功能: 新手村 16 关与首次选择、启动动画`（见 git log）。
+- 最后提交：`8da60d4 M7 功能: 新手村 16 关与首次选择、启动动画`。
+- 上一阶段：`af64bcb M6 完成版: 验收通过，300 关 × 2 正式语料`。
 - 本轮改动：
   - `src/core/newbie.ts` / `newbie.test.ts`（新增）：16 关课程（15 个左右手对称键位 + 毕业挑战）、键盘三排、指法映射、顺序解锁、95% 达标判断。
   - `src/storage/prefs.ts`：新增 `onboardingChoice` / `onboardingSeen` / `newbieProgress` 的读写与 `resetNewbiePrefs`；清除数据时一并删除。
