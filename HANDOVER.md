@@ -134,8 +134,15 @@
 - 验证：`pnpm test` **22 文件 / 291 用例**；`pnpm build` 通过。浏览器实测：首页气泡环 y≈268.2 / 嘴巴 273.5（第一张）、另一张 274.9 / 276.6；练习页连击 100% 后出现「手指别停…」、连续 3 个错后出现「主人，别皱眉…」；注入一条 1 WPM 的历史记录后，5 个正确字符 + 9 秒出现「主人破纪录了…」（测试记录已删）；设置 / 关卡页气泡在右上角空白，未挡卡片。
 - 截图：`.tmp-shots/m11-home-bubble2.png`、`m11-home-bubble-right.png`、`m11-settings-pet2.png`、`m11-practice-pet.png`、`m11-levels-pet.png`。
 
-## 6. 下一步
+## 6. 2026-12-06 复核：全站玻璃 + 中文语料
 
-- 等用户验收 M8 / M11；通过后再写完成版提交，并进入 M9（Electron 壳 + 绿色版打包）。
-- 若用户要求调整：皮肤视觉在 `src/ui/effects/SkinCanvas.tsx`；字符配色与对比度在 `src/core/colors.ts`；宠物台词在 `src/ui/pet-lines.ts`，气泡位置在 `practice.css` / `data.css`。
-- 提交建议：`M11 功能: 合并现有角色作为宠物，连击/破纪录/错误反应与 50 条台词库`。
+- **液态玻璃覆盖**：`src/styles/data.css` 末尾新增全站选择器，覆盖 `.card` / `.language-card` / `.level-card` / `.newbie-card` / `.custom-card` / `.drill-card` / `.stats-card` / `.chapter-tab` / `.home__link` / `.button` / `.back-button` / `.icon-button` / `.toolbar__button` / `.segmented` / `.switch` / `.result__panel` / `.dialog__panel` / `.history__item` / `.onboard-option` / `.onboard__skip` / `.intro__skip` / `.result__close`。主按钮保留强调色玻璃，选中态保留 accent 边框；分段控件内部 item 透明，只让容器磨砂。
+- **中文语料重排**：`src/content/level-texts.json` 由 100 章 / 29 个作者改为 **100 章 / 86 位作者，同一作者最多 3 篇**。教材 42 章补真实作者（卖火柴的小女孩→安徒生、昆虫备忘录→汪曾祺等）；鲁迅保留 3 篇、毛泽东保留 3 篇，其余 26 章替换为故宫博物院、我的伯父鲁迅先生、北京的春节、汤姆·索亚历险记、海的女儿等 26 位作者的作品；每关 50–100 汉字、逐字注音重新生成。`content.test.ts` 新增作者上限与“教材不是作者”断言。
+- **验证**：`pnpm test` **22 文件 / 292 用例**通过；`pnpm build` 通过。浏览器截图：`.tmp-shots/glass-home.png`、`glass-settings.png`、`glass-levels.png`、`glass-result-empty.png`；中文关卡页显示新章节（故宫博物院 / 黄传惕、我的伯父鲁迅先生 / 周晔等）。
+- **遗留**：英文 100 章仍是 30 部公版书分章，部分作者（H. G. Wells 等）超过 3 章；本次按用户此前“中文作者最多 2/3 篇”的语境只重排了中文。若英文也要 ≤3 篇，需要再补 12 位以上公版作者并重建英文关卡。
+
+## 7. 下一步
+
+- 等用户验收 M8 / M11 / 本次语料与玻璃扩展；通过后再写完成版提交，并进入 M9（Electron 壳 + 绿色版打包）。
+- 若用户要求调整：皮肤视觉在 `src/ui/effects/SkinCanvas.tsx`；字符配色与对比度在 `src/core/colors.ts`；宠物台词在 `src/ui/pet-lines.ts`，气泡位置在 `practice.css` / `data.css`；中文语料在 `src/content/level-texts.json`。
+- 提交建议：`M6 修复: 中文语料作者去重，同一作者最多 3 篇` + `M8 修复: 液态玻璃扩展到全站卡片与按钮`。

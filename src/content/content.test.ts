@@ -294,6 +294,15 @@ describe('正式闯关语料（M6）', () => {
     }
   });
 
+  it('中文同一作者最多 3 篇，且不把教材当作者', () => {
+    const counts = new Map<string, number>();
+    for (const chapter of chaptersFor('zh')) {
+      counts.set(chapter.author, (counts.get(chapter.author) ?? 0) + 1);
+      expect(chapter.author).not.toBe('小学语文教材');
+    }
+    expect(Math.max(...counts.values())).toBeLessThanOrEqual(3);
+  });
+
   it('英文每关 50–100 词、纯 ASCII、无对话引号', () => {
     for (const level of EN_LEVELS) {
       const words = level.text.split(' ').filter((word) => word.length > 0);
