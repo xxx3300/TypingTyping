@@ -78,6 +78,14 @@ export default function SettingsPage(): ReactElement {
       .catch((error: unknown) => {
         console.error('读取数据目录失败', error);
       });
+    void bridge
+      .consumeCleanupNotice()
+      .then((notice) => {
+        if (!cancelled && notice !== null) setFeedback(notice);
+      })
+      .catch((error: unknown) => {
+        console.error('读取清理结果失败', error);
+      });
     return () => {
       cancelled = true;
     };

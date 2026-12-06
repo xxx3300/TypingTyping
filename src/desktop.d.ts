@@ -11,6 +11,10 @@ interface DesktopBridge {
     readonly defaultName: string;
   }): Promise<DesktopBackupResult>;
   getDataPath(): Promise<string>;
+  consumeCleanupNotice(): Promise<{
+    readonly kind: 'ok' | 'error';
+    readonly text: string;
+  } | null>;
   clearUserData(): Promise<{ readonly ok: boolean }>;
 }
 

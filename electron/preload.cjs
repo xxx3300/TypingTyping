@@ -8,5 +8,6 @@ contextBridge.exposeInMainWorld('typingtypingDesktop', {
   isDesktop: true,
   saveBackup: (payload) => ipcRenderer.invoke('backup:save', payload),
   getDataPath: () => ipcRenderer.invoke('app:data-path'),
+  consumeCleanupNotice: () => ipcRenderer.invoke('app:cleanup-notice'),
   clearUserData: () => ipcRenderer.invoke('app:clear-user-data'),
 });

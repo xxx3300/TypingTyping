@@ -1,6 +1,7 @@
-﻿const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
+const fsSync = require('node:fs');
 const { spawn } = require('node:child_process');
 
 /**
@@ -9,7 +10,43 @@ const { spawn } = require('node:child_process');
  * 渲染层仍是 Vite 打包出来的 dist；这里只负责窗口、保存对话框和用户数据路径。
  */
 app.setName('TypingTyping');
-app.setPath('userData', path.join(app.getPath('appData'), 'TypingTyping'));
+const userDataPath = path.join(app.getPath('appData'), 'TypingTyping');
+const cleanupMarkerPath = path.join(app.getPath('appData'), 'TypingTyping.cleanup-pending');
+app.setPath('userData', userDataPath);
+
+/** 启动时自动清理的结果，由设置页通过 IPC 取走一次 */
+let cleanupNotice = null;
+
+/**
+ * 上次清除数据时目录被占用（或进程中途退出），标记文件还在。
+ * 必须在创建窗口、启动 Chromium 之前重试，避免它再次锁住目录。
+ */
+function retryPendingCleanup() {
+  if (!fsSync.existsSync(cleanupMarkerPath)) return;
+
+  try {
+    if (fsSync.existsSync(userDataPath)) {
+      fsSync.rmSync(userDataPath, { recursive: true, force: true });
+    }
+    if (fsSync.existsSync(userDataPath)) {
+      cleanupNotice = {
+        kind: 'error',
+        text: '上次清除数据未完成：数据目录仍被占用，关闭占用它的程序后会继续重试。',
+      };
+      return;
+    }
+    fsSync.rmSync(cleanupMarkerPath, { force: true });
+    cleanupNotice = { kind: 'ok', text: '上次清除数据的残留目录已清理。' };
+  } catch (error) {
+    console.error('重试清理用户数据失败', error);
+    cleanupNotice = {
+      kind: 'error',
+      text: '上次清除数据未完成：数据目录仍被占用，关闭占用它的程序后会继续重试。',
+    };
+  }
+}
+
+retryPendingCleanup();
 
 /** @type {BrowserWindow | null} */
 let mainWindow = null;
@@ -23,6 +60,7 @@ function createWindow() {
     backgroundColor: '#12111d',
     autoHideMenuBar: true,
     show: false,
+    icon: path.join(__dirname, 'assets', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -84,6 +122,12 @@ app.whenReady().then(() => {
 
   ipcMain.handle('app:data-path', () => app.getPath('userData'));
 
+  ipcMain.handle('app:cleanup-notice', () => {
+    const notice = cleanupNotice;
+    cleanupNotice = null;
+    return notice;
+  });
+
   ipcMain.handle('app:clear-user-data', async (event) => {
     const senderWindow = BrowserWindow.fromWebContents(event.sender) ?? mainWindow;
     const userData = app.getPath('userData');
@@ -96,6 +140,13 @@ app.whenReady().then(() => {
       buttons: ['退出应用'],
       noLink: true,
     });
+
+    // 标记放在 userData 外面：即便目录删失败也不会被一起删掉，下次启动可重试
+    try {
+      fsSync.writeFileSync(cleanupMarkerPath, userData, 'utf8');
+    } catch (error) {
+      console.error('写入清理标记失败', error);
+    }
 
     // Chromium 运行时占用 userData；交给独立 cmd 进程等本进程退出后再删
     const command = `ping 127.0.0.1 -n 3 >nul & rmdir /s /q "${userData}"`;
