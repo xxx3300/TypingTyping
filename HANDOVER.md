@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -161,7 +161,9 @@
 - **连续点击生气符号**：新增 `useAngerClicks`（700ms 内 3 次）；符号改为自绘 SVG「四道红色螺旋怒气」并整体旋转 45°，带脉冲与火星闪烁；触发时按人物实际位置固定（除以 body zoom 校准），生气 1.4s 内不换角色，不再跟着点击跳动；首页 / 页面半身角色可用，文字气泡照常。
 - **透明卡片删除按钮**：不再加任何衬层；`SwipeToDeleteRow` 把 `.history__delete` 的 opacity 直接映射为左滑距离 `clamp(-offset / 64, 0, 1)`，静止为 0，滑 16px 为 0.25、30px 为 0.47、60px 为 0.94；结果页与自定义练习页都不会在静止时透红。
 - **关卡手动解锁**：未解锁关卡弹窗改为「解锁关卡」，只有一个「解锁」按钮，去掉「先完成上一关」说明；点击立即写入按语言分开的 `typingtyping.unlockedLevels.<lang>`，卡片马上解锁，刷新后仍保留。正常完成上一关自动解锁下一关的逻辑不变。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/result-delete-hidden.png`、`result-delete-half2.png`、`anger-spiral2.png`、`unlock-dialog.png` 等。
+- **拖尾碎屑**：滑动掉落由每 60ms 6–9 个改为 **9–12 个**，尺寸由 2.5–5px 改为 **4.5–8.5px**；长按碎屑约 **34%** 初速度向上（140–280px/s），先弹起再被重力拉下，其余仍向下。
+- **生气符号素材替换**：把 `xiaoyunyun_images/生气符号.png` 裁掉透明边、补成方形并缩到 192×192，输出 `src/assets/anger-symbol.webp`；`AngerMark` 改为引用该 WebP，保留脉冲动效和锁定位置。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/anger-user-drawn.png`、`result-delete-hidden.png`、`result-delete-half2.png`、`unlock-dialog.png` 等。
 
 ## 8. 下一步
 

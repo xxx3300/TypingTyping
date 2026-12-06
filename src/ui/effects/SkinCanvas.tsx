@@ -372,9 +372,9 @@ export default function SkinCanvas({
     const spawnFragments = (kind: 'click' | 'move' | 'hold'): void => {
       if (skin !== 'trail' || reduced) return;
       const colors = [accent, ...TRAIL_COLORS];
-      // 点击是一大把；滑动持续掉 6-9 个；按住不动每 90ms 再掉 8-12 个
+      // 点击是一大把；滑动持续掉 9-12 个；按住不动每 90ms 再掉 8-12 个
       const count =
-        kind === 'click' ? 40 : kind === 'hold' ? 8 + Math.floor(Math.random() * 5) : 6 + Math.floor(Math.random() * 4);
+        kind === 'click' ? 40 : kind === 'hold' ? 8 + Math.floor(Math.random() * 5) : 9 + Math.floor(Math.random() * 4);
       for (let index = 0; index < count; index += 1) {
         const angle = (Math.PI * 2 * index) / count + Math.random() * 0.5;
         const speed =
@@ -383,6 +383,8 @@ export default function SkinCanvas({
             : kind === 'hold'
               ? 8 + Math.random() * 42
               : 10 + Math.random() * 40;
+        // 长按掉落的碎屑里约三分之一先向上弹一点，再被重力拉回去
+        const upward = kind === 'hold' && Math.random() < 0.34;
         state.fragments.push({
           x: state.x + (Math.random() - 0.5) * 10,
           y: state.y + (Math.random() - 0.5) * 10,
@@ -393,15 +395,17 @@ export default function SkinCanvas({
           vy:
             kind === 'click'
               ? Math.sin(angle) * speed - 80 - Math.random() * 120
-              : kind === 'hold'
-                ? 12 + Math.random() * 34
-                : 20 + Math.random() * 50,
+              : upward
+                ? -(140 + Math.random() * 140)
+                : kind === 'hold'
+                  ? 18 + Math.random() * 40
+                  : 24 + Math.random() * 56,
           size:
             kind === 'click'
               ? 4 + Math.random() * 6
               : kind === 'hold'
-                ? 4 + Math.random() * 4
-                : 2.5 + Math.random() * 2.5,
+                ? 4.5 + Math.random() * 4
+                : 4.5 + Math.random() * 4,
           rotation: Math.random() * Math.PI,
           spin: (Math.random() - 0.5) * (kind === 'click' ? 10 : 6),
           at: performance.now(),
@@ -410,7 +414,7 @@ export default function SkinCanvas({
               ? 550 + Math.random() * 350
               : kind === 'hold'
                 ? 480 + Math.random() * 320
-                : 320 + Math.random() * 220,
+                : 340 + Math.random() * 220,
           color: colors[index % colors.length] ?? accent,
         });
       }
