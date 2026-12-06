@@ -1,4 +1,4 @@
-import {
+﻿import {
   useEffect,
   useLayoutEffect,
   useRef,
@@ -69,7 +69,7 @@ export default function HomePage(): ReactElement {
     const rect = characterRef.current?.getBoundingClientRect();
     if (rect === undefined) return;
     const zoom = Number.parseFloat(window.getComputedStyle(document.body).zoom) || 1;
-    setAngerPoint({ left: (rect.left - 10) / zoom, top: (rect.top - 10) / zoom });
+    setAngerPoint({ left: (rect.left - 6) / zoom, top: (rect.top - 6) / zoom });
   }, [angry]);
 
   /**

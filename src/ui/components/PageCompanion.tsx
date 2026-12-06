@@ -1,4 +1,4 @@
-import {
+﻿import {
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -41,7 +41,7 @@ export default function PageCompanion({ speech = true }: PageCompanionProps): Re
     const rect = buttonRef.current?.getBoundingClientRect();
     if (rect === undefined) return;
     const zoom = Number.parseFloat(window.getComputedStyle(document.body).zoom) || 1;
-    setAngerPoint({ left: (rect.left - 10) / zoom, top: (rect.top - 10) / zoom });
+    setAngerPoint({ left: (rect.left - 6) / zoom, top: (rect.top - 6) / zoom });
   }, [angry]);
 
   const say = useCallback((): void => {
