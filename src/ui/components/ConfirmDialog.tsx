@@ -21,6 +21,8 @@ export interface ConfirmDialogProps {
   readonly children: ReactNode;
   readonly confirmLabel: string;
   readonly cancelLabel?: string;
+  /** 只显示一个主按钮时关掉取消按钮（Esc / 点遮罩仍可关闭） */
+  readonly showCancel?: boolean;
   readonly danger?: boolean;
   readonly busy?: boolean;
   readonly onConfirm: () => void;
@@ -33,6 +35,7 @@ export default function ConfirmDialog({
   children,
   confirmLabel,
   cancelLabel = '取消',
+  showCancel = true,
   danger = false,
   busy = false,
   onConfirm,
@@ -65,8 +68,8 @@ export default function ConfirmDialog({
   // 危险操作先聚焦取消;普通操作聚焦确认
   useEffect(() => {
     if (!open || !mounted) return;
-    (danger ? cancelRef : confirmRef).current?.focus({ preventScroll: true });
-  }, [open, mounted, danger]);
+    (danger && showCancel ? cancelRef : confirmRef).current?.focus({ preventScroll: true });
+  }, [open, mounted, danger, showCancel]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -109,15 +112,17 @@ export default function ConfirmDialog({
         <div className="dialog__body">{children}</div>
 
         <div className="dialog__actions">
-          <button
-            type="button"
-            className="button"
-            ref={cancelRef}
-            disabled={busy}
-            onClick={onCancel}
-          >
-            {cancelLabel}
-          </button>
+          {showCancel ? (
+            <button
+              type="button"
+              className="button"
+              ref={cancelRef}
+              disabled={busy}
+              onClick={onCancel}
+            >
+              {cancelLabel}
+            </button>
+          ) : null}
           <button
             type="button"
             className={danger ? 'button button--danger' : 'button button--primary'}

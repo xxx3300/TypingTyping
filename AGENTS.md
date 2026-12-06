@@ -366,8 +366,8 @@ target = base × (0.5 + 0.5 × s)         （s = 严格度滑块，见 §8.3）
 - **主干预设（M6 起）**：章节制，每篇作品 / 主题一章，每章 10 关；中英各 100 章 × 10 关 = 1000 关，全部是成品文本（中文 50–100 字、英文 50–100 词），不再用键位 / 单词生成关卡。成绩可横向比较。
 - **自定义文本**：原「无尽 / 每日挑战」取消，改为上传 / 粘贴自己的文本练习；成绩单独统计，不与闯关星级混（§10.4）。
 - **星级**按 §8.3：**第 1 关完成输入且准确率 ≥80% 时 5 星，全错按正常评级（1 星）**；第 2–20 关满分线从 40 逐关抬到 100；第 21 关起固定。前期好拿星，后期必须真正变快。
-- **解锁只看完成，不看星数**：打完即 ≥ 1 星可解锁下一关；章节门看「已完成关数」。星级只展示，不作进度门槛。
-- **解锁与点击**：未解锁关卡仍可点击，弹出「关卡尚未解锁」卡片，写明先完成哪一关，并可直接「去打上一关」；解锁后点击从该关开始。练习旧关时「下一关」固定为 `id + 1`，即使该关已经打过且已解锁也不跳过。
+- **解锁与星数**：正常完成一关（≥1 星）会自动解锁下一关；未解锁关卡点击后弹「解锁关卡」卡片，**只显示一个「解锁」按钮**，点击立即解锁该关，不要求先完成上一关。星级只展示，不作进度门槛。
+- **解锁与点击**：已解锁关卡点击从该关开始；手动解锁记录按语言存本地，刷新后仍在。练习旧关时「下一关」固定为 `id + 1`，即使该关已经打过且已解锁也不跳过。
 - 进度存本地：`levelId → { stars, bestScore, bestWpm, bestAccuracy, completedAt }`。
 
 ### 10.3 专项练习
@@ -624,7 +624,7 @@ Vite/TS/React/Zustand/Dexie 骨架、CSS 变量主题、hash 路由、core 类�
 > - **英文语料**：30 部耳熟能详的公版书（Pride and Prejudice / Gatsby / Sherlock Holmes / A Christmas Carol / Great Expectations / Jane Eyre / Frankenstein / Dracula / Dorian Gray / The Time Machine / The War of the Worlds / The Invisible Man / Treasure Island / Jekyll and Hyde / Alice / Through the Looking-Glass / The Secret Garden / The Wizard of Oz / Little Women / The Call of the Wild / White Fang / Moby Dick / The Scarlet Letter / The Awakening / Heart of Darkness / The Hound of the Baskervilles / The Railway Children / Anne of Green Gables / A Little Princess / The Wind in the Willows）。取原著前段叙述文字，整段跳过对话段、再剔除引号句；纯 ASCII。
 > - **标题与翻译**：中文「春（一）」…「春（十）」；英文短关键词「Pride 1」…，卡片单行省略。英文篇名的中文翻译**只显示在章节标题处**（如「Pride（傲慢与偏见）」），不进入关卡卡片、打字正文或练习页标题。
 > - **入口同排**：新手村、自定义文本、专项练习三个卡放在关卡页上方同一行；新手村不再占关卡整行，完成 / 跳过仍盖章。
-> - **章节与解锁**：每章 10 关，章节标签可横向滚动；只完成上一关（≥1 星）才解锁下一关，章节门与关卡门是同一套顺序。旧版 20 关成绩用 `Session.contentId = 'levels-m6-2026-12'` 隔离，不套到新 1000 关，也不进新关卡 PB；历史记录仍保留。
+> - **章节与解锁**：每章 10 关，章节标签可横向滚动；正常完成上一关（≥1 星）自动解锁下一关；未解锁关卡也可点「解锁」直接解锁。旧版 20 关成绩用 `Session.contentId = 'levels-m6-2026-12'` 隔离，不套到新 1000 关，也不进新关卡 PB；历史记录仍保留。
 > - **结算**：局太短 / 无星时不显示「下一关」，避免绕过解锁；有星才显示下一关。
 > - **测试 / 构建**：`pnpm test` **19 文件 / 261 用例**通过；`pnpm build` 通过（语料内联后 JS 约 886 kB，Vite 仅提示 chunk > 500 kB）。
 
@@ -637,7 +637,7 @@ Vite/TS/React/Zustand/Dexie 骨架、CSS 变量主题、hash 路由、core 类�
 - [x] 新手村、自定义文本、专项练习同排在上方，新手村不再占关卡整行
 - [x] 星级按 §8.3 + §8.3.1：第 1 关准确率 ≥80% 且完成输入时 5 星、全错 1 星；30 WPM / 92% 在第 2 / 10 / 20 关分别为 4 / 3 / 3 星
 - [x] 重开浏览器后进度仍在
-- [x] 章节解锁逻辑正确：完成上一关才解锁下一关；局太短不能解锁
+- [x] 章节解锁逻辑正确：完成上一关自动解锁下一关；未解锁关卡可点「解锁」直接解锁；局太短不能解锁
 - [x] 自定义文本 / 专项成绩不影响闯关星级与进度
 - [x] `pnpm test` / `pnpm build` 通过
 

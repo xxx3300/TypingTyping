@@ -46,6 +46,7 @@ const NEWBIE_DONE_KEY = 'typingtyping.newbieDone';
 const ONBOARDING_CHOICE_KEY = 'typingtyping.onboardingChoice';
 const ONBOARDING_SEEN_KEY = 'typingtyping.onboardingSeen';
 const NEWBIE_PROGRESS_KEY = 'typingtyping.newbieProgress';
+const UNLOCKED_LEVELS_KEY = 'typingtyping.unlockedLevels';
 
 /** 一次性提示:清理完成 / 导入完成。只放在 sessionStorage,刷新一次即消费 */
 const CLEAR_NOTICE_KEY = 'typingtyping.notice.cleared';
@@ -230,6 +231,42 @@ export function writeNewbieDone(): void {
   }
 }
 
+/** 手动解锁的关卡 id（按语言分开） */
+function unlockedLevelsKey(language: Language): string {
+  return `${UNLOCKED_LEVELS_KEY}.${language}`;
+}
+
+/** 读取手动解锁的关卡；只接受正整数，坏数据直接忽略 */
+export function readUnlockedLevels(language: Language): ReadonlySet<number> {
+  try {
+    const raw = window.localStorage.getItem(unlockedLevelsKey(language));
+    if (raw === null) return new Set();
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return new Set();
+    return new Set(
+      parsed.filter(
+        (value): value is number =>
+          typeof value === 'number' && Number.isInteger(value) && value > 0,
+      ),
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+/** 写入手动解锁的关卡，去重后排序保存 */
+export function writeUnlockedLevels(
+  language: Language,
+  ids: ReadonlySet<number>,
+): void {
+  try {
+    const sorted = [...ids].sort((a, b) => a - b);
+    window.localStorage.setItem(unlockedLevelsKey(language), JSON.stringify(sorted));
+  } catch {
+    // 忽略写入失败
+  }
+}
+
 /** 读取首次引导选择；未选过或值非法返回 null */
 export function readOnboardingChoice(): OnboardingChoice | null {
   try {
@@ -348,6 +385,8 @@ export function clearPreferences(): void {
     window.localStorage.removeItem(ONBOARDING_CHOICE_KEY);
     window.localStorage.removeItem(ONBOARDING_SEEN_KEY);
     window.localStorage.removeItem(NEWBIE_PROGRESS_KEY);
+    window.localStorage.removeItem(unlockedLevelsKey('en'));
+    window.localStorage.removeItem(unlockedLevelsKey('zh'));
   } catch {
     // 忽略失败
   }

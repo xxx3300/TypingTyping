@@ -8,7 +8,7 @@ import {
   isLevelUnlocked,
   LEVEL_CONTENT_ID,
 } from '../../core/levels';
-import { readNewbieDone } from '../../storage/prefs';
+import { readNewbieDone, readUnlockedLevels, writeUnlockedLevels } from '../../storage/prefs';
 import { listSessions } from '../../storage/sessions';
 import BackButton from '../components/BackButton';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -32,6 +32,9 @@ export default function LevelsPage(): ReactElement {
   const run = usePracticeStore((state) => state.run);
   const [newbieDone] = useState(readNewbieDone);
   const [lockedLevelId, setLockedLevelId] = useState<number | null>(null);
+  const [unlockedLevelIds, setUnlockedLevelIds] = useState<ReadonlySet<number>>(
+    () => readUnlockedLevels(language),
+  );
   const hydrateLevelStars = usePracticeStore((state) => state.hydrateLevelStars);
   const startKeyTransition = useKeyTransitionStore((state) => state.start);
 
@@ -79,6 +82,11 @@ export default function LevelsPage(): ReactElement {
       cancelled = true;
     };
   }, [hydrateLevelStars, language]);
+
+  // 切换语言后重新读取手动解锁的关卡
+  useEffect(() => {
+    setUnlockedLevelIds(readUnlockedLevels(language));
+  }, [language]);
 
   // 切换语言后回到第一章（页面通常会重新挂载，这里兜底）
   useEffect(() => {
@@ -138,21 +146,18 @@ export default function LevelsPage(): ReactElement {
     lockedLevelId === null
       ? undefined
       : levels.find((level) => level.id === lockedLevelId);
-  const previousLevel =
-    lockedLevel === undefined
-      ? undefined
-      : levels.find((level) => level.id === lockedLevel.id - 1);
 
   const closeLockedDialog = (): void => {
     setLockedLevelId(null);
   };
 
-  const goPreviousLevel = (): void => {
+  const unlockLockedLevel = (): void => {
     if (lockedLevel === undefined) return;
-    const target = previousLevel;
+    const next = new Set(unlockedLevelIds);
+    next.add(lockedLevel.id);
+    setUnlockedLevelIds(next);
+    writeUnlockedLevels(language, next);
     setLockedLevelId(null);
-    if (target === undefined) return;
-    openLevel(target.id, target.title, starsForLanguage[target.id] ?? 0);
   };
 
   return (
@@ -259,7 +264,8 @@ export default function LevelsPage(): ReactElement {
             <div className="level-grid">
               {activeChapter.levels.map((level) => {
                 const stars = starsForLanguage[level.id] ?? 0;
-                const unlocked = isLevelUnlocked(level.id, completed);
+                const unlocked =
+                  isLevelUnlocked(level.id, completed) || unlockedLevelIds.has(level.id);
                 return (
                   <button
                     type="button"
@@ -308,24 +314,16 @@ export default function LevelsPage(): ReactElement {
 
       <ConfirmDialog
         open={lockedLevel !== undefined}
-        title="关卡尚未解锁"
-        confirmLabel="去打上一关"
-        cancelLabel="知道了"
-        onConfirm={goPreviousLevel}
+        title="解锁关卡"
+        confirmLabel="解锁"
+        showCancel={false}
+        onConfirm={unlockLockedLevel}
         onCancel={closeLockedDialog}
       >
         {lockedLevel === undefined ? null : (
-          <>
-            <p>
-              第 {String(lockedLevel.id).padStart(2, '0')} 关「
-              {lockedLevel.title}」还没有解锁。
-            </p>
-            <p>
-              {previousLevel === undefined
-                ? '先完成上一关即可解锁。'
-                : `先完成第 ${String(previousLevel.id).padStart(2, '0')} 关「${previousLevel.title}」，这一关就会自动解锁。`}
-            </p>
-          </>
+          <p>
+            第 {String(lockedLevel.id).padStart(2, '0')} 关「{lockedLevel.title}」
+          </p>
         )}
       </ConfirmDialog>
 
