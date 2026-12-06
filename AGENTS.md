@@ -706,7 +706,7 @@ Vite/TS/React/Zustand/Dexie 骨架、CSS 变量主题、hash 路由、core 类�
 
 **做**：Electron 主进程 / preload、electron-builder 配置、完整版清除数据（detached 删除进程 + 失败重试）；导出改用系统保存对话框（M2 后续增强）。
 
-> **已实现（2026-12-07）**：只产出 `release/TypingTyping/` 绿色文件夹；`TypingTyping.exe` 是 C# 启动器（带 `--no-sandbox` 启动、负责 exe 图标），`TypingTypingApp.exe` 是 Electron 主程序。preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走 `dialog.showSaveDialog`；设置页用 `app.getPath('userData')` 动态显示当前电脑的绝对物理路径，导出后显示上次文件完整路径；清除数据写 `TypingTyping.cleanup-pending` 标记，启动时在创建窗口前重试，结果在设置页提示。应用图标用圆形 logo 生成 `build/icon.ico` / `build/icon.png`，启动器、主程序、窗口与 favicon 同步。
+> **已实现（2026-12-07）**：只产出 `release/TypingTyping/` 绿色文件夹；`TypingTyping.exe` 是 C# 启动器（带 `--no-sandbox` 启动、负责 exe 图标），`TypingTypingApp.exe` 是 Electron 主程序。两个 exe 的版本信息 `CompanyName = yunxie`，版权 `Copyright © 2026 yunxie`。preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走 `dialog.showSaveDialog`；设置页用 `app.getPath('userData')` 动态显示当前电脑的绝对物理路径，导出后显示上次文件完整路径；清除数据写 `TypingTyping.cleanup-pending` 标记，启动时在创建窗口前重试，结果在设置页提示。应用图标用圆形 logo 生成 `build/icon.ico` / `build/icon.png`，启动器、主程序、窗口与 favicon 同步。
 
 **验收**
 
@@ -716,7 +716,7 @@ Vite/TS/React/Zustand/Dexie 骨架、CSS 变量主题、hash 路由、core 类�
 - [x] 删除失败下次启动前重试并在设置页显示结果
 - [x] 断网可正常使用
 - [x] 拷给他人不带任何个人记录
-- [x] 启动器 / 主程序 / 窗口 / favicon 使用圆形 TypingTyping logo
+- [x] 启动器 / 主程序 / 窗口 / favicon 使用圆形 TypingTyping logo；版本信息 CompanyName = yunxie（SmartScreen 发布者仍取决于代码签名证书）
 - [x] `pnpm test` / `pnpm build` 通过
 
 ### M10 · AI 生成语料 ❌（2026-12-05 用户决定取消）

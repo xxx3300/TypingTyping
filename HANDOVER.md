@@ -1,11 +1,11 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-07。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测；M9 打包与导出位置已实现并产出安装物。**
 >
-> **M9 产物（2026-12-07）**：只保留 `release/TypingTyping/` 一个绿色文件夹。`TypingTyping.exe` 是轻薄启动器（负责 `--no-sandbox` 启动和文件夹图标），`TypingTypingApp.exe` 是 Electron 主程序；不再产出单文件 exe。桌面 preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走系统保存对话框；设置页用 `app.getPath('userData')` 动态显示**当前电脑**的绝对物理路径，导出后显示上次文件完整路径；清除数据会关库后由主进程 detached 删除整个 userData 并退出；失败会留下 `TypingTyping.cleanup-pending` 标记，下次启动在窗口创建前重试，并在设置页提示结果。应用图标、启动器、窗口图标、网页 favicon 已换成 `TypingTyping-logo` 的圆形版本。
+> **M9 产物（2026-12-07）**：只保留 `release/TypingTyping/` 一个绿色文件夹。`TypingTyping.exe` 是轻薄启动器（负责 `--no-sandbox` 启动和文件夹图标），`TypingTypingApp.exe` 是 Electron 主程序；两个 exe 的 `CompanyName` 都是 `yunxie`、版权 `Copyright © 2026 yunxie`；不再产出单文件 exe。桌面 preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走系统保存对话框；设置页用 `app.getPath('userData')` 动态显示**当前电脑**的绝对物理路径，导出后显示上次文件完整路径；清除数据会关库后由主进程 detached 删除整个 userData 并退出；失败会留下 `TypingTyping.cleanup-pending` 标记，下次启动在窗口创建前重试，并在设置页提示结果。应用图标、启动器、窗口图标、网页 favicon 已换成 `TypingTyping-logo` 的圆形版本。
 >
-> **已知**：网页版拿不到磁盘路径，只能显示「浏览器本地存储（IndexedDB）」；物理路径只在打包版可见，不代表某台固定电脑。
+> **已知**：网页版拿不到磁盘路径，只能显示「浏览器本地存储（IndexedDB）」；物理路径只在打包版可见，不代表某台固定电脑。Windows 的 SmartScreen「未知发布者」只能靠正式代码签名证书消除，版本信息里的 CompanyName 已改为 yunxie。
 
 ## 0. 快照
 

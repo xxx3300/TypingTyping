@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "TypingTyping · 中英双语打字训练器",
-  "author": "昀勰",
+  "author": "yunxie",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -26,6 +26,7 @@
   "build": {
     "appId": "com.typingtyping.app",
     "productName": "TypingTyping",
+    "copyright": "Copyright © 2026 yunxie",
     "directories": {
       "output": "release"
     },
