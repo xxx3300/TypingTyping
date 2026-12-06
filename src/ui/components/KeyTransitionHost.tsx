@@ -133,6 +133,8 @@ export default function KeyTransitionHost(): ReactElement | null {
     }, MOVE_MS + 40 + KEYCAP_MS);
 
     const navigateTimer = window.setTimeout(() => {
+      const root = document.getElementById('root');
+      if (root) root.scrollTop = 0;
       navigate(target);
       setPhase('fade');
     }, MOVE_MS + 40 + KEYCAP_MS + EXPAND_MS);
