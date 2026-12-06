@@ -5,7 +5,7 @@
 
 ## 0. 快照
 
-- 最后提交：`8c2fb0b M8 修复: 光晕自动切深色，键帽字母更清晰，皮肤入口前置`（本轮改动尚未提交）。
+- 最后提交：`1115ebc M8 功能: 严格度滑块端点文案、设置页吸顶玻璃与结果空状态双入口`。
 - 本轮改动：
   - `src/core/colors.ts` / `colors.test.ts`：字符配色只剩默认 / 自定义；对比度计算与自定义回退；用例改为 282 全量。
   - `src/core/types.ts`：`AppearanceConfig` 去掉 `intensity / effectColor`；`ColorPresetId` 只剩 `default / custom`；保留 `SkinId` 与 `TypingPalette`。
