@@ -166,14 +166,6 @@ export default function NewbieDrill({
           <span>{lesson.title}</span>
         </div>
 
-        <p className="newbie-result__note">
-          {passed
-            ? hasNext
-              ? '进度已记下，不计入正式成绩。'
-              : '16 关全部完成。关卡页的新手村卡已经盖章。'
-            : '慢一点，先把每个键按准；准确率够了就会解锁下一关。'}
-        </p>
-
         <div className="newbie-result__actions">
           {passed ? (
             <button type="button" className="button button--primary" onClick={onNext}>
@@ -252,22 +244,12 @@ export default function NewbieDrill({
         })}
       </div>
 
-      <div className="newbie-drill__hintline">
-        <span>按下第一个键开始计时</span>
-        <span>
-          下一个：<b>{expected === ' ' ? '空格' : expected.toUpperCase()}</b>
-        </span>
-      </div>
-
       <KeyboardDiagram
         compact
         activeKeys={[]}
         learnedKeys={learnedKeys}
         activeKey={activeKey}
       />
-
-      <p className="newbie-drill__tip">{lesson.tip}</p>
-      <p className="newbie-drill__note">打不出字的话，先按 Win + 空格切到英文键盘。</p>
     </section>
   );
 }

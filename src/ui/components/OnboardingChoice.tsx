@@ -1,31 +1,24 @@
-import { useEffect, useId, type ReactElement } from 'react';
-
-import type { OnboardingIntent } from '../state/onboarding-store';
+import { useEffect, type ReactElement } from 'react';
 
 /**
  * 新手 / 老手选择卡。
  *
- * 背景压暗并轻微模糊；两张卡分别是「进入新手村」和「跳过引导」。
- * 「先随便逛逛」不写选择结果，只关闭卡片；下次点语言卡还会出现。
+ * 只保留三个元素：我是新手卡、我是老手卡、先随便逛逛。
+ * 背景压暗；卡片打开时锁滚动并把主界面设为 inert。
  */
 
 export interface OnboardingChoiceProps {
-  readonly intent: OnboardingIntent;
   readonly onNewbie: () => void;
   readonly onVeteran: () => void;
   readonly onSkip: () => void;
 }
 
 export default function OnboardingChoice({
-  intent,
   onNewbie,
   onVeteran,
   onSkip,
 }: OnboardingChoiceProps): ReactElement {
-  const titleId = useId();
-  const fromLanguage = intent.kind === 'language';
-
-  // 打开期间锁滚动；Escape 等同「先逛逛」
+  // 打开期间锁滚动；Escape 等同「先随便逛逛」
   useEffect(() => {
     const root = document.getElementById('root');
     const main = document.querySelector<HTMLElement>('.app__main');
@@ -59,20 +52,8 @@ export default function OnboardingChoice({
         className="onboard__card"
         role="dialog"
         aria-modal="true"
-        aria-labelledby={titleId}
+        aria-label="选择新手或老手"
       >
-        <span className="onboard__eyebrow">
-          {fromLanguage ? '开始之前' : '第一次见面'}
-        </span>
-        <h1 className="onboard__title" id={titleId}>
-          先选个起点
-        </h1>
-        <p className="onboard__lead">
-          {fromLanguage
-            ? '会盲打就直接开始；想从头认识键位，就先进新手村。'
-            : '第一次来，建议从 F / J 的两个小凸点开始；已经会盲打，直接跳过。'}
-        </p>
-
         <div className="onboard__options">
           <button
             type="button"
@@ -89,20 +70,7 @@ export default function OnboardingChoice({
                 J<span className="onboard-kbd__bump" />
               </span>
             </span>
-
-            <span className="onboard-option__body">
-              <strong className="onboard-option__title">我是新手</strong>
-              <span className="onboard-option__desc">
-                从基准位开始，16 关把盲打键位走一遍
-              </span>
-            </span>
-
-            <span className="onboard-option__go">
-              进新手村
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </span>
+            <strong className="onboard-option__title">我是新手</strong>
           </button>
 
           <button
@@ -117,28 +85,13 @@ export default function OnboardingChoice({
                 </svg>
               </span>
             </span>
-
-            <span className="onboard-option__body">
-              <strong className="onboard-option__title">我是老手</strong>
-              <span className="onboard-option__desc">
-                跳过引导，直接开始；设置里还能重看
-              </span>
-            </span>
-
-            <span className="onboard-option__go">
-              跳过引导
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </span>
+            <strong className="onboard-option__title">我是老手</strong>
           </button>
         </div>
 
         <button type="button" className="onboard__skip" onClick={onSkip}>
-          {fromLanguage ? '以后再说，先让我打字' : '先随便逛逛'}
+          先随便逛逛
         </button>
-
-        <p className="onboard__foot">先随便逛逛也行；之后点语言卡还能再选</p>
       </section>
     </div>
   );

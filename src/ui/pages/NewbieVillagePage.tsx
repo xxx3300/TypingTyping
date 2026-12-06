@@ -12,7 +12,6 @@ import {
   type NewbieLesson,
 } from '../../core/newbie';
 import {
-  readNewbieDone,
   readNewbieProgress,
   writeNewbieDone,
   writeNewbieProgress,
@@ -58,7 +57,6 @@ function fingerHint(lesson: NewbieLesson): string {
 
 export default function NewbieVillagePage(): ReactElement {
   const [progress, setProgress] = useState<NewbieProgress>(() => readNewbieProgress());
-  const [done, setDone] = useState(() => readNewbieDone());
   const [view, setView] = useState<View>({ kind: 'map' });
   const [skipOpen, setSkipOpen] = useState(false);
   const currentCardRef = useRef<HTMLButtonElement>(null);
@@ -88,7 +86,6 @@ export default function NewbieVillagePage(): ReactElement {
       writeOnboardingChoice('newbie');
       useOnboardingStore.getState().setChoice('newbie');
     }
-    setDone(true);
   }, [allDone]);
 
   const recordPass = useCallback((lessonId: number, accuracy: number): void => {
@@ -147,7 +144,6 @@ export default function NewbieVillagePage(): ReactElement {
       writeOnboardingChoice('veteran');
       useOnboardingStore.getState().setChoice('veteran');
     }
-    setDone(true);
     navigate('/levels');
   }, []);
 
@@ -222,11 +218,6 @@ export default function NewbieVillagePage(): ReactElement {
                 activeKeys={activeKeys}
                 learnedKeys={learnedKeysThrough(lesson.id)}
               />
-              {isFinale ? null : (
-                <p className="newbie-lesson__legend">
-                  亮紫 / 亮粉是本关左右键，其他彩色键是已学，灰键是还没学。
-                </p>
-              )}
             </div>
 
             <div className="newbie-lesson__hands">
@@ -238,11 +229,6 @@ export default function NewbieVillagePage(): ReactElement {
                 <p className="newbie-lesson__finger-label">A – Z · 双手十指全部上场</p>
               ) : null}
             </div>
-          </div>
-
-          <div className="newbie-lesson__tip">
-            <span className="newbie-lesson__tip-label">小提示</span>
-            <p>{lesson.tip}</p>
           </div>
 
           <div className="newbie-lesson__actions">
@@ -268,7 +254,7 @@ export default function NewbieVillagePage(): ReactElement {
           }}
         />
         <div className="newbie__heading">
-          <span className="newbie__eyebrow">盲打入门 · {completed.size} / {NEWBIE_LESSON_COUNT}</span>
+          <span className="newbie__eyebrow">{completed.size} / {NEWBIE_LESSON_COUNT}</span>
           <h1 className="newbie__title">新手村</h1>
         </div>
 
@@ -310,9 +296,6 @@ export default function NewbieVillagePage(): ReactElement {
           style={{ width: `${(completed.size / NEWBIE_LESSON_COUNT) * 100}%` }}
         />
       </div>
-      <p className="newbie__rule">
-        每关先看指法，再跟打；准确率 ≥ {NEWBIE_PASS_ACCURACY}% 解锁下一关。
-      </p>
 
       {allDone ? (
         <div className="newbie__graduate">
@@ -324,7 +307,6 @@ export default function NewbieVillagePage(): ReactElement {
           </span>
           <div className="newbie__graduate-text">
             <strong>新手村毕业</strong>
-            <span>16 关的键位都见过了，去闯关里打一篇真正的文章吧。</span>
           </div>
           <button
             type="button"
@@ -336,8 +318,6 @@ export default function NewbieVillagePage(): ReactElement {
             去闯关
           </button>
         </div>
-      ) : done ? (
-        <p className="newbie__skipped">已跳过新手村，进度保留，随时可以回来继续。</p>
       ) : null}
 
       <div className="newbie__chapters">
@@ -349,7 +329,6 @@ export default function NewbieVillagePage(): ReactElement {
             <section className="newbie__chapter" key={chapter.id}>
               <div className="newbie__chapter-head">
                 <h2 className="newbie__chapter-title">{chapter.title}</h2>
-                <p className="newbie__chapter-sub">{chapter.subtitle}</p>
               </div>
 
               <div
@@ -444,9 +423,8 @@ export default function NewbieVillagePage(): ReactElement {
         onConfirm={confirmSkip}
       >
         <p>
-          已完成 <b>{completed.size}</b> / {NEWBIE_LESSON_COUNT} 关。进度会保留，之后还能回来继续。
+          已完成 <b>{completed.size}</b> / {NEWBIE_LESSON_COUNT} 关。
         </p>
-        <p>关卡页的新手村卡会盖上「已通过」章。</p>
       </ConfirmDialog>
     </section>
   );

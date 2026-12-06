@@ -136,7 +136,6 @@ export default function TypingIntro({ onDone }: TypingIntroProps): ReactElement 
         <p className="intro__brand">
           Typing<span>Typing</span>
         </p>
-        <p className="intro__caption">指尖落下，文字开始跳舞</p>
       </div>
 
       <button
@@ -149,7 +148,6 @@ export default function TypingIntro({ onDone }: TypingIntroProps): ReactElement 
       >
         跳过
       </button>
-      <span className="intro__hint">按任意键跳过</span>
     </div>
   );
 }

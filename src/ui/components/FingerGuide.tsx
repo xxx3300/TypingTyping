@@ -76,12 +76,12 @@ function Hand({ side, active }: HandProps): ReactElement {
           />
           <rect
             className={`finger-hand__thumb${active === 'index' ? ' is-near' : ''}`}
-            x="104"
-            y="88"
+            x="112"
+            y="86"
             width="16"
-            height="38"
+            height="40"
             rx="8"
-            transform="rotate(34 112 88)"
+            transform="rotate(38 120 86)"
           />
         </g>
       </svg>

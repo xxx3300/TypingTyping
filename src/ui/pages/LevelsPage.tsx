@@ -82,8 +82,29 @@ export default function LevelsPage(): ReactElement {
     setActiveChapterId(initialChapterId);
   }, [initialChapterId]);
 
-  const openLevel = (levelId: number): void => {
+  const openLevel = (
+    levelId: number,
+    title: string,
+    stars: number,
+    element: HTMLElement,
+  ): void => {
     startLevel(levelId);
+
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const rect = element.getBoundingClientRect();
+      element.style.opacity = '0';
+      startKeyTransition('/practice', {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        label: String(levelId).padStart(2, '0'),
+        title,
+        stars,
+      });
+      return;
+    }
+
     startKeyTransition('/practice');
   };
 
@@ -219,8 +240,8 @@ export default function LevelsPage(): ReactElement {
                     key={level.id}
                     disabled={!unlocked}
                     aria-label={`${level.title}，${stars} 星${unlocked ? '' : '，完成上一关后解锁'}`}
-                    onClick={() => {
-                      openLevel(level.id);
+                    onClick={(event) => {
+                      openLevel(level.id, level.title, stars, event.currentTarget);
                     }}
                   >
                     <span className="level-card__top">

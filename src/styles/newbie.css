@@ -361,26 +361,6 @@
   }
 }
 
-.intro__caption {
-  color: rgb(247 243 255 / 62%);
-  font-size: 15px;
-  letter-spacing: 0.22em;
-  opacity: 0;
-  animation: intro-caption 600ms ease 2.08s both;
-}
-
-@keyframes intro-caption {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .intro__skip {
   position: fixed;
   right: 30px;
@@ -400,15 +380,6 @@
   border-color: rgb(255 255 255 / 42%);
   background: rgb(255 255 255 / 12%);
   color: #fff;
-}
-
-.intro__hint {
-  position: fixed;
-  bottom: 38px;
-  left: 32px;
-  color: rgb(247 243 255 / 34%);
-  font-size: 12px;
-  letter-spacing: 0.08em;
 }
 
 /* ---------- 新手 / 老手选择卡 ---------- */
@@ -442,9 +413,9 @@
 
 .onboard__card {
   position: relative;
-  width: min(860px, 94vw);
+  width: min(720px, 94vw);
   max-height: calc(100vh - 56px);
-  padding: 44px 48px 30px;
+  padding: 34px 36px 28px;
   overflow-x: hidden;
   overflow-y: auto;
   border: 1px solid var(--color-border);
@@ -484,51 +455,26 @@
   }
 }
 
-.onboard__eyebrow {
-  position: relative;
-  color: var(--color-accent-strong);
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: 0.2em;
-}
-
-.onboard__title {
-  position: relative;
-  margin-top: 8px;
-  font-size: clamp(36px, 3.4vw, 46px);
-  font-weight: 780;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
-}
-
-.onboard__lead {
-  position: relative;
-  max-width: 620px;
-  margin-top: 10px;
-  color: var(--color-text-muted);
-  font-size: 15.5px;
-  line-height: 1.7;
-}
-
 .onboard__options {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  margin-top: 28px;
 }
 
 .onboard-option {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  min-height: 280px;
-  padding: 24px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 220px;
+  padding: 26px;
   border: 1px solid var(--color-border);
   border-radius: 22px;
   background: var(--color-surface-2);
   color: var(--color-text);
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   transition:
     transform 180ms var(--ease-out),
@@ -620,47 +566,10 @@
   stroke-linejoin: round;
 }
 
-.onboard-option__body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 .onboard-option__title {
-  font-size: 23px;
+  font-size: 24px;
   font-weight: 760;
   letter-spacing: -0.02em;
-}
-
-.onboard-option__desc {
-  color: var(--color-text-muted);
-  font-size: 13.5px;
-  line-height: 1.6;
-}
-
-.onboard-option__go {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: auto;
-  color: var(--color-accent-strong);
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.onboard-option__go svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 160ms var(--ease-out);
-}
-
-.onboard-option:hover .onboard-option__go svg {
-  transform: translateX(4px);
 }
 
 .onboard__skip {
@@ -680,14 +589,6 @@
 .onboard__skip:hover {
   border-color: var(--color-accent);
   color: var(--color-accent-strong);
-}
-
-.onboard__foot {
-  position: relative;
-  margin-top: 10px;
-  color: var(--color-text-faint);
-  font-size: 12px;
-  text-align: center;
 }
 
 /* ---------- 新手村地图 ---------- */
@@ -787,12 +688,6 @@
   transition: width 420ms var(--ease-out);
 }
 
-.newbie__rule {
-  margin-top: -14px;
-  color: var(--color-text-faint);
-  font-size: 13px;
-}
-
 .newbie__graduate {
   display: flex;
   align-items: center;
@@ -865,19 +760,6 @@
   font-weight: 750;
 }
 
-.newbie__graduate-text span {
-  color: var(--color-text-muted);
-  font-size: 13.5px;
-}
-
-.newbie__skipped {
-  padding: 12px 16px;
-  border: 1px dashed var(--color-border-strong);
-  border-radius: 14px;
-  color: var(--color-text-muted);
-  font-size: 13.5px;
-}
-
 .newbie__chapters {
   display: flex;
   flex-direction: column;
@@ -900,11 +782,6 @@
   font-size: 23px;
   font-weight: 730;
   letter-spacing: -0.015em;
-}
-
-.newbie__chapter-sub {
-  color: var(--color-text-faint);
-  font-size: 13px;
 }
 
 .newbie-grid {
@@ -1445,14 +1322,6 @@
   gap: 12px;
 }
 
-.newbie-lesson__legend {
-  max-width: 560px;
-  color: var(--color-text-faint);
-  font-size: 12px;
-  line-height: 1.5;
-  text-align: center;
-}
-
 .newbie-lesson__hands {
   display: flex;
   flex-direction: column;
@@ -1466,24 +1335,6 @@
   font-size: 13px;
   letter-spacing: 0.04em;
   text-align: center;
-}
-
-.newbie-lesson__tip {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px 18px;
-  border-left: 3px solid var(--color-accent);
-  border-radius: 12px;
-  background: var(--color-accent-soft);
-  font-size: 14px;
-  line-height: 1.65;
-}
-
-.newbie-lesson__tip-label {
-  flex: 0 0 auto;
-  color: var(--color-accent-strong);
-  font-weight: 750;
 }
 
 .newbie-lesson__actions {
@@ -1624,32 +1475,6 @@
   opacity: 0;
 }
 
-.newbie-drill__hintline {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  color: var(--color-text-faint);
-  font-size: 13px;
-}
-
-.newbie-drill__hintline b {
-  color: var(--color-accent-strong);
-  font-family: var(--font-mono);
-  font-size: 15px;
-}
-
-.newbie-drill__tip {
-  color: var(--color-text-muted);
-  font-size: 13px;
-  text-align: center;
-}
-
-.newbie-drill__note {
-  color: var(--color-text-faint);
-  font-size: 12px;
-  text-align: center;
-}
-
 .newbie-drill > .kb {
   align-self: center;
 }
@@ -1762,13 +1587,6 @@
   font-size: 13px;
 }
 
-.newbie-result__note {
-  max-width: 620px;
-  color: var(--color-text-muted);
-  font-size: 13.5px;
-  line-height: 1.65;
-}
-
 .newbie-result__actions {
   display: flex;
   flex-wrap: wrap;
@@ -1858,9 +1676,5 @@
 
   .newbie-drill__target {
     margin-left: 0;
-  }
-
-  .intro__hint {
-    display: none;
   }
 }

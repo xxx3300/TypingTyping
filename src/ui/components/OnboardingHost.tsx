@@ -75,7 +75,6 @@ export default function OnboardingHost(): ReactElement | null {
   if (stage === 'choice') {
     return (
       <OnboardingChoice
-        intent={intent}
         onNewbie={handleNewbie}
         onVeteran={handleVeteran}
         onSkip={handleSkip}
