@@ -27,6 +27,9 @@ describe('宠物台词库(M11)', () => {
       expect(pool.length).toBeGreaterThanOrEqual(50);
       expect(pool.every((line) => line.trim().length > 0)).toBe(true);
       expect(new Set(pool).size).toBe(pool.length);
+      // 气泡文案统一以颜文字收尾，不能再用句号 / 问号 / 叹号 / 省略号
+      expect(pool.every((line) => !/[。！？…]$/.test(line))).toBe(true);
+      expect(pool.every((line) => /[)）✧y*ノง]$/.test(line))).toBe(true);
     });
   }
 
