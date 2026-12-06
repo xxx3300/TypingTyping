@@ -2,8 +2,7 @@
  * 打字字符配色与对比度校验(§9.3)。
  *
  * 纯逻辑:只做颜色计算,不碰 DOM、不读设置。
- * 默认 / 高对比 / 色盲友好三套预设都必须过 4.5:1;
- * 自定义颜色允许保存,但设置页要用 paletteContrast 给出提示。
+ * 预设只剩「默认」;自定义颜色允许保存,但设置页要用 paletteContrast 给出提示。
  */
 
 import type { AppearanceConfig, ColorPresetId, TypingPalette } from './types';
@@ -23,12 +22,7 @@ export const MIN_CONTRAST = 4.5;
 /** 预设配色 id;custom 不在这里 */
 export type PresetColorId = Exclude<ColorPresetId, 'custom'>;
 
-/**
- * 三套预设配色。
- *
- * default 与 tokens.css 的默认值一致;contrast 拉高对比;
- * colorblind 把红绿换蓝橙,避免红绿色盲无法区分。
- */
+/** 默认配色;与 tokens.css 的字符颜色一致 */
 export const PRESET_PALETTES: Readonly<
   Record<PresetColorId, Readonly<Record<ThemeName, TypingPalette>>>
 > = {
@@ -36,21 +30,11 @@ export const PRESET_PALETTES: Readonly<
     light: { correct: '#157f3d', wrong: '#c02b2b', cursor: '#6c4cff' },
     dark: { correct: '#5fd08a', wrong: '#ff8a86', cursor: '#8b78ff' },
   },
-  contrast: {
-    light: { correct: '#0a5f26', wrong: '#a30f0f', cursor: '#4527d9' },
-    dark: { correct: '#9dffbd', wrong: '#ffb1ae', cursor: '#d9c9ff' },
-  },
-  colorblind: {
-    light: { correct: '#1558c9', wrong: '#a8500a', cursor: '#7b1fa2' },
-    dark: { correct: '#7fc4ff', wrong: '#ffb15c', cursor: '#d7b3ff' },
-  },
 };
 
-/** 默认外观:无皮肤、强度 75%、默认配色 */
+/** 默认外观:无皮肤、默认字符配色 */
 export const DEFAULT_APPEARANCE: AppearanceConfig = {
   skin: 'none',
-  intensity: 0.75,
-  effectColor: '#8b78ff',
   colorPreset: 'default',
   customColors: PRESET_PALETTES.default.light,
 };
@@ -94,14 +78,6 @@ export function contrastRatio(foreground: string, background: string): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
-/** 把强度限制在 0-1;非数字回退默认值 */
-export function clampIntensity(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) {
-    return DEFAULT_APPEARANCE.intensity;
-  }
-  return Math.min(1, Math.max(0, value));
-}
-
 /**
  * 解析当前生效的三个颜色。
  *
@@ -110,7 +86,7 @@ export function clampIntensity(value: unknown): number {
  */
 export function resolvePalette(config: AppearanceConfig, theme: ThemeName): TypingPalette {
   if (config.colorPreset !== 'custom') {
-    return PRESET_PALETTES[config.colorPreset][theme];
+    return PRESET_PALETTES.default[theme];
   }
 
   const fallback = PRESET_PALETTES.default[theme];

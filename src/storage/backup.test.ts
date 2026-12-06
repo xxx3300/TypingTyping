@@ -284,12 +284,10 @@ describe('parseBackup · 中文记录(M3)', () => {
   });
 });
 
-describe('parseBackup · 皮肤 / 配色(M8)', () => {
-  it('皮肤、强度、效果色、自定义配色与严格度能原样往返', () => {
+describe('parseBackup · 皮肤 / 字符配色(M8)', () => {
+  it('皮肤、自定义字符配色与严格度能原样往返', () => {
     const appearance = {
       skin: 'trail' as const,
-      intensity: 0.4,
-      effectColor: '#ff5fa2',
       colorPreset: 'custom' as const,
       customColors: {
         correct: '#1558c9',
@@ -326,7 +324,7 @@ describe('parseBackup · 皮肤 / 配色(M8)', () => {
     expect(result.payload.prefs.strictness).toBe(1);
   });
 
-  it('皮肤 / 强度 / 颜色非法时逐项回退,不整份拒绝', () => {
+  it('皮肤 / 配色非法时逐项回退,不整份拒绝', () => {
     const result = parseBackup(
       JSON.stringify({
         app: BACKUP_APP,
@@ -348,8 +346,6 @@ describe('parseBackup · 皮肤 / 配色(M8)', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.payload.prefs.appearance.skin).toBe('none');
-    expect(result.payload.prefs.appearance.intensity).toBe(1);
-    expect(result.payload.prefs.appearance.effectColor).toBe(DEFAULT_APPEARANCE.effectColor);
     expect(result.payload.prefs.appearance.colorPreset).toBe('default');
     expect(result.payload.prefs.appearance.customColors.correct).toBe(
       DEFAULT_APPEARANCE.customColors.correct,

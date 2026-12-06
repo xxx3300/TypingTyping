@@ -9,11 +9,9 @@ import type { ColorPresetId, TypingPalette } from '../../core/types';
 import { useAppearanceStore } from '../state/appearance-store';
 import { useThemeStore } from '../state/theme-store';
 
-/** 配色预设:默认 / 高对比 / 色盲友好 / 自定义 */
+/** 字符配色:默认 / 自定义 */
 const PRESET_OPTIONS: readonly { readonly value: ColorPresetId; readonly label: string }[] = [
   { value: 'default', label: '默认' },
-  { value: 'contrast', label: '高对比' },
-  { value: 'colorblind', label: '色盲友好' },
   { value: 'custom', label: '自定义' },
 ];
 

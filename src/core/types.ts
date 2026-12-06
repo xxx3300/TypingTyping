@@ -48,20 +48,15 @@ export type SkinId = 'none' | 'keyboard' | 'glow' | 'trail';
 export const SKIN_IDS = ['none', 'keyboard', 'glow', 'trail'] as const satisfies readonly SkinId[];
 
 /**
- * 打字字符配色预设(§9.3)。
+ * 打字字符配色(§9.3)。
  *
- * default: 默认绿 / 红；contrast: 高对比；colorblind: 红绿换蓝橙；
- * custom: 用户自选三个颜色。
+ * default: 默认绿 / 红；custom: 用户自选三个颜色。
+ * 高对比 / 色盲友好两套预设已按 2026-12-06 反馈移除。
  */
-export type ColorPresetId = 'default' | 'contrast' | 'colorblind' | 'custom';
+export type ColorPresetId = 'default' | 'custom';
 
 /** 配色预设全集。顺序即设置页展示顺序 */
-export const COLOR_PRESET_IDS = [
-  'default',
-  'contrast',
-  'colorblind',
-  'custom',
-] as const satisfies readonly ColorPresetId[];
+export const COLOR_PRESET_IDS = ['default', 'custom'] as const satisfies readonly ColorPresetId[];
 
 /** 三个可配色的打字状态:正确 / 错误 / 当前光标 */
 export interface TypingPalette {
@@ -70,13 +65,9 @@ export interface TypingPalette {
   readonly cursor: string;
 }
 
-/** 皮肤与配色偏好。全部只影响外观，不影响成绩 */
+/** 皮肤与字符配色偏好。全部只影响外观，不影响成绩 */
 export interface AppearanceConfig {
   readonly skin: SkinId;
-  /** 皮肤强度 0-1;实际不透明度上限为 0.18 × intensity(§9.2) */
-  readonly intensity: number;
-  /** 光晕 / 拖尾颜色 */
-  readonly effectColor: string;
   readonly colorPreset: ColorPresetId;
   /** 仅 colorPreset === 'custom' 时生效 */
   readonly customColors: TypingPalette;

@@ -18,11 +18,7 @@ import {
   type TypingPalette,
   type ZhFont,
 } from '../core/types';
-import {
-  clampIntensity,
-  DEFAULT_APPEARANCE,
-  isHexColor,
-} from '../core/colors';
+import { DEFAULT_APPEARANCE, isHexColor } from '../core/colors';
 import { NEWBIE_LESSON_COUNT } from '../core/newbie';
 
 /** 界面主题偏好 */
@@ -159,10 +155,6 @@ export function readAppearance(): AppearanceConfig {
     const record = parsed as Record<string, unknown>;
     return {
       skin: isSkinId(record['skin']) ? record['skin'] : DEFAULT_APPEARANCE_CONFIG.skin,
-      intensity: clampIntensity(record['intensity']),
-      effectColor: isHexColor(record['effectColor'])
-        ? record['effectColor']
-        : DEFAULT_APPEARANCE_CONFIG.effectColor,
       colorPreset: isColorPresetId(record['colorPreset'])
         ? record['colorPreset']
         : DEFAULT_APPEARANCE_CONFIG.colorPreset,

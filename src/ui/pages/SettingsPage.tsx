@@ -273,8 +273,7 @@ export default function SettingsPage(): ReactElement {
 
         <div className="card__row">
           <div>
-            <div className="card__label">配色</div>
-            <div className="card__hint">错误字符同时带波浪下划线，不只靠颜色区分</div>
+            <div className="card__label">字符配色</div>
           </div>
           <PalettePicker />
         </div>

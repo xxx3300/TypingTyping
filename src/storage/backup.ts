@@ -8,7 +8,7 @@
  * 备份里只有 sessions 与界面偏好,不包含任何设备信息。
  */
 
-import { clampIntensity, DEFAULT_APPEARANCE, isHexColor } from '../core/colors';
+import { DEFAULT_APPEARANCE, isHexColor } from '../core/colors';
 import {
   isColorPresetId,
   isDrillGroupId,
@@ -374,10 +374,6 @@ function parseAppearance(value: unknown): AppearanceConfig {
   const record = value as Record<string, unknown>;
   return {
     skin: isSkinId(record['skin']) ? record['skin'] : DEFAULT_APPEARANCE.skin,
-    intensity: clampIntensity(record['intensity']),
-    effectColor: isHexColor(record['effectColor'])
-      ? record['effectColor']
-      : DEFAULT_APPEARANCE.effectColor,
     colorPreset: isColorPresetId(record['colorPreset'])
       ? record['colorPreset']
       : DEFAULT_APPEARANCE.colorPreset,

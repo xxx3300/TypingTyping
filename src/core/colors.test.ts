@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  clampIntensity,
   contrastRatio,
   DEFAULT_APPEARANCE,
   isHexColor,
@@ -16,25 +15,17 @@ import type { AppearanceConfig } from './types';
 
 const THEMES: readonly ThemeName[] = ['light', 'dark'];
 
-describe('配色预设对比度(§9.3)', () => {
+describe('默认字符配色对比度(§9.3)', () => {
   for (const theme of THEMES) {
-    for (const [name, palettes] of Object.entries(PRESET_PALETTES)) {
-      it(`${theme} / ${name} 三色都 ≥ ${MIN_CONTRAST}:1`, () => {
-        const palette = palettes[theme];
-        expect(paletteMeetsContrast(palette, theme)).toBe(true);
-        const ratios = paletteContrast(palette, theme);
-        expect(ratios.correct).toBeGreaterThanOrEqual(MIN_CONTRAST);
-        expect(ratios.wrong).toBeGreaterThanOrEqual(MIN_CONTRAST);
-        expect(ratios.cursor).toBeGreaterThanOrEqual(MIN_CONTRAST);
-      });
-    }
+    it(`${theme} 三色都 ≥ ${MIN_CONTRAST}:1`, () => {
+      const palette = PRESET_PALETTES.default[theme];
+      expect(paletteMeetsContrast(palette, theme)).toBe(true);
+      const ratios = paletteContrast(palette, theme);
+      expect(ratios.correct).toBeGreaterThanOrEqual(MIN_CONTRAST);
+      expect(ratios.wrong).toBeGreaterThanOrEqual(MIN_CONTRAST);
+      expect(ratios.cursor).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    });
   }
-
-  it('色盲友好预设把红绿换成蓝橙', () => {
-    const palette = PRESET_PALETTES.colorblind.light;
-    expect(palette.correct).toBe('#1558c9');
-    expect(palette.wrong).toBe('#a8500a');
-  });
 });
 
 describe('对比度计算', () => {
@@ -84,16 +75,16 @@ describe('自定义配色', () => {
     expect(palette.cursor).toBe('#abcdef');
   });
 
-  it('非自定义预设忽略 customColors', () => {
+  it('默认预设忽略 customColors', () => {
     const palette = resolvePalette(
       {
         ...base,
-        colorPreset: 'contrast',
+        colorPreset: 'default',
         customColors: { correct: '#000000', wrong: '#000000', cursor: '#000000' },
       },
       'light',
     );
-    expect(palette).toEqual(PRESET_PALETTES.contrast.light);
+    expect(palette).toEqual(PRESET_PALETTES.default.light);
   });
 });
 
@@ -104,12 +95,5 @@ describe('输入校验', () => {
     expect(isHexColor('157f3d')).toBe(false);
     expect(isHexColor('#157f3')).toBe(false);
     expect(isHexColor('#gggggg')).toBe(false);
-  });
-
-  it('强度钳制在 0-1', () => {
-    expect(clampIntensity(-1)).toBe(0);
-    expect(clampIntensity(2)).toBe(1);
-    expect(clampIntensity(0.4)).toBe(0.4);
-    expect(clampIntensity('x')).toBe(DEFAULT_APPEARANCE.intensity);
   });
 });
