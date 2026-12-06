@@ -1,4 +1,4 @@
-# TypingTyping · M8 + M11 交接文档
+﻿# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-07。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测；M9 打包与导出位置已实现并产出安装物。**
@@ -9,7 +9,7 @@
 
 ## 0. 快照
 
-- 最后提交：`d4909d0 M9 功能: 发布者信息改为 yunxie`。
+- 最后提交：`92a6d45 修复: 打包版存储改用 app 协议并消除气泡抖动`。
 - 本轮改动：
   - **2026-12-07 图标 / 清理重试 / 路径**：圆形 logo 去白底生成 `build/icon.ico`、`build/icon.png`、`electron/assets/icon.png`、`public/favicon.png`；窗口 / exe / favicon 全部换标。清除数据写 `%APPDATA%\TypingTyping.cleanup-pending`，启动时在创建窗口前重试删除并在设置页提示成功 / 仍被占用。设置页显示真实数据目录（桌面加「物理目录」）；导出后把完整文件路径记到 `typingtyping.lastExportPath`，显示为「上次导出：…」。
   - **2026-12-07 打包 / 导出 / 角色**：新增 `electron/main.cjs` + `preload.cjs` + `launcher/Launcher.cs`、`src/desktop.d.ts`、`src/ui/save-backup.ts`；`package.json` 增加 `main` / `build` / `pack:win`，只输出 `release/TypingTyping/`（启动器 `TypingTyping.exe` + 主程序 `TypingTypingApp.exe`）；SettingsPage 导出改「另存为」、动态显示真实数据目录、桌面清除整个 userData；每局开始重置底部角色显示。
