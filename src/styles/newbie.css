@@ -561,9 +561,9 @@
   display: block;
   margin: 34px auto 0;
   padding: 10px 26px;
-  border: 1px solid rgb(255 255 255 / 50%);
+  border: 0;
   border-radius: 999px;
-  background: rgb(255 255 255 / 8%);
+  background: transparent;
   color: #fff;
   font-size: 14px;
   cursor: pointer;
@@ -575,25 +575,13 @@
   text-shadow: 0 0 10px rgb(255 255 255 / 60%);
   transition:
     background-color 160ms ease,
-    border-color 160ms ease,
     box-shadow 160ms ease;
 }
 
-.onboard__skip::before {
-  content: '';
-  position: absolute;
-  inset: -9px;
-  border: 1px solid rgb(255 255 255 / 36%);
-  border-radius: 999px;
-  box-shadow: 0 0 26px rgb(255 255 255 / 40%);
-  pointer-events: none;
-}
-
 .onboard__skip:hover {
-  border-color: #fff;
-  background: rgb(255 255 255 / 16%);
+  background: transparent;
   box-shadow:
-    0 0 0 1px rgb(255 255 255 / 26%),
+    0 0 0 8px rgb(255 255 255 / 8%),
     0 0 24px rgb(255 255 255 / 65%),
     0 0 64px rgb(255 255 255 / 35%),
     0 0 120px rgb(255 255 255 / 20%);

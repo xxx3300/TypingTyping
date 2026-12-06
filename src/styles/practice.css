@@ -112,7 +112,19 @@
 }
 
 .level-launch__card.is-moving {
+  border-color: transparent;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
+  box-shadow:
+    0 18px 40px rgb(20 18 35 / 20%),
+    inset 0 -6px 0 color-mix(in srgb, var(--color-accent) 34%, var(--color-border));
   transform: translate(var(--dx), var(--dy)) scale(var(--move-scale));
+  transition:
+    transform 340ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-radius 300ms ease,
+    border-color 300ms ease,
+    background-color 300ms ease,
+    box-shadow 300ms ease;
 }
 
 .level-launch__card.is-keycap {
@@ -191,7 +203,7 @@
 
 .level-launch__card.is-moving .level-launch__face {
   opacity: 0;
-  transition: opacity 180ms ease 140ms;
+  transition: opacity 200ms ease 120ms;
 }
 
 .level-launch__num {
