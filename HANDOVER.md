@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -164,8 +164,8 @@
 - **拖尾碎屑**：滑动掉落由每 60ms 6–9 个改为 **9–12 个**，尺寸由 2.5–5px 改为 **4.5–8.5px**；长按碎屑约 **34%** 初速度向上（140–280px/s），先弹起再被重力拉下，其余仍向下。
 - **生气符号素材替换**：把 `xiaoyunyun_images/生气符号.png` 裁掉透明边、补成方形并缩到 192×192，输出 `src/assets/anger-symbol.webp`；`AngerMark` 改为引用该 WebP，保留脉冲动效和锁定位置；锚点从人物左上角外 10px 收紧到 **6px**。
 - **未解锁锁图标**：关卡卡片右上角的「未解锁」文字改为自绘 `LockIcon`（28px 圆框、17px 实心锁、主题色描边 / 锁体），锁定卡片透明度 0.48 → **0.55**；卡片 `aria-label` 仍保留「未解锁」。
-- **当前关卡逻辑**：新增 `typingtyping.currentLevel.<lang>`。开始任意关卡写入该关；通关（≥1 星）后写入下一关；手动解锁写入新解锁关；无记录时取「已完成最高关 + 1」。中英各自用主题色高亮唯一当前关；当前关不在本页时，章节最后一张关卡下方出现「回到当前关卡」，点击切章并滚动到卡片。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/current-level-fallback.png`、`current-level-26.png`、`level-unlock-highlight2.png`、`anger-closer.png` 等。
+- **当前关卡逻辑**：新增 `typingtyping.currentLevel.<lang>`。开始任意关卡写入该关；通关（≥1 星）后写入下一关；手动解锁写入新解锁关；无记录时取「已完成最高关 + 1」。中英各自用主题色高亮唯一当前关；当前关不在本页时，章节最后一张关卡下方出现「回到当前关卡」，点击切章并滚动到卡片；按钮改为**中性色、左对齐、随内容宽度**。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/current-jump-neutral2.png`、`current-level-fallback.png`、`level-unlock-highlight2.png` 等。
 
 ## 8. 下一步
 
