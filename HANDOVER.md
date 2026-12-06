@@ -5,7 +5,7 @@
 
 ## 0. 快照
 
-- 最后提交：`b393238 修复: 未解锁关卡改为说明卡片、气泡再贴近人物`。
+- 最后提交：`24f0869 功能: 默认深色主题、方块拖尾、严格度100`。
 - 本轮改动：
   - `src/core/colors.ts` / `colors.test.ts`：字符配色只剩默认 / 自定义；对比度计算与自定义回退；用例改为 282 全量。
   - `src/core/types.ts`：`AppearanceConfig` 去掉 `intensity / effectColor`；`ColorPresetId` 只剩 `default / custom`；保留 `SkinId` 与 `TypingPalette`。
@@ -152,7 +152,8 @@
 - **拖尾长按**：`SkinCanvas` 增加 `pressed` 状态；pointerdown 后即使不移动也每 90ms 生成 8–12 个碎屑，pointerup / pointercancel / window blur 停止；点击仍保留 40 个初始爆发。
 - **第 1 关评级**：保送 5 星增加 `accuracy ≥ 80 && speed > 0` 条件；全错不再 5 星，按正常封顶为 1 星；`rating.test.ts` 增加全错用例。
 - **未解锁关卡卡片**：点击锁定关卡不再只弹 1.6 秒 toast，改为 `ConfirmDialog` 卡片，写明目标关、需先完成的上一关，并提供「去打上一关」；`openLevel` 的转场元素参数改为可选，跨章节也能直接开上一关。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap14.png`、`locked-level-dialog.png`。
+- **新默认值**：主题 `dark`、皮肤 `trail`、严格度 `1.0`（100）；只影响未保存过偏好的用户，已有 localStorage 设置不被覆盖。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap14.png`、`locked-level-dialog.png`、`defaults-dark-trail.png`。
 
 ## 8. 下一步
 
