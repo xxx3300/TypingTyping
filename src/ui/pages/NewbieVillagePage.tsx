@@ -23,6 +23,7 @@ import ConfirmDialog from '../components/ConfirmDialog';
 import FingerGuide, { FINGER_LABELS } from '../components/FingerGuide';
 import KeyboardDiagram from '../components/KeyboardDiagram';
 import NewbieDrill from '../components/NewbieDrill';
+import PageCompanion from '../components/PageCompanion';
 import { navigate } from '../router';
 import { useOnboardingStore } from '../state/onboarding-store';
 
@@ -426,6 +427,8 @@ export default function NewbieVillagePage(): ReactElement {
           已完成 <b>{completed.size}</b> / {NEWBIE_LESSON_COUNT} 关。
         </p>
       </ConfirmDialog>
+
+      <PageCompanion speech={false} />
     </section>
   );
 }

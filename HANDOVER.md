@@ -123,8 +123,19 @@
 | `src/styles/skin.css` | 画布、打字区实底、控件样式 |
 | `src/storage/prefs.ts` / `backup.ts` / `sessions.ts` | 外观与严格度持久化 / 备份 |
 
-## 5. 下一步
+## 5. M11 小宠物（2026-12-06，已合并现有角色）
 
-- 等用户验收 M8；通过后再写「M8 完成版」提交，并进入 M9（Electron 壳 + 绿色版打包）。
-- 若用户要求调整：皮肤视觉在 `src/ui/effects/SkinCanvas.tsx`；字符配色与对比度在 `src/core/colors.ts`；设置页交互在三个 Picker 组件。
-- 提交建议：本轮改动提交为 `M8 修复: 键盘下沉、光晕浅色与拖尾碎片，精简字符配色`；验收通过后补 `M8 完成版`。
+- 不新增宠物素材：现有全身 / 半身角色直接当宠物。首页 4 张全身；练习、设置、结果、统计、关卡、新手村、自定义、专项用普通半身三张（05/06/07）。**嫌弃（08）与惊喜（09/09b）只给结算页**。
+- 页面覆盖：`LevelsPage` / `NewbieVillagePage` / `CustomTextPage` / `DrillsPage` 补 `PageCompanion`；新手村 `speech={false}`，避免挡住右上角「跳过」。
+- 首页气泡：`FullCharacter` 增加 `mouthY`（0.18–0.23），气泡 `top` 用 `calc(100% - var(--character-height) + mouthY × character-height - 176px)` 计算；实测小圆环与嘴巴误差 < 2px。气泡整体外移 100px，避开品牌字。
+- 页面宠物气泡固定右上角（卡片上方空白），练习气泡固定右下角（折线下方），都不带尾巴；淡入/淡出 220ms。
+- 反应：连击 10/25/50/100/200/400；连续错误 ≥3（10 秒冷却）；实时净速度超过当前 PB 桶历史最快（8 秒后，每局一次）；开局问候、75 秒空闲、页面 45 秒轮换、点击换图；结算按高低分。
+- 文字库 `src/ui/pet-lines.ts`：7 个场景各 51 条（首页 / 连击 / 破纪录 / 连续错误 / 页面问候 / 结算高分 / 结算低分），全部内置；`pet-lines.test.ts` 9 例校验 ≥50、无空行、无重复。
+- 验证：`pnpm test` **22 文件 / 291 用例**；`pnpm build` 通过。浏览器实测：首页气泡环 y≈268.2 / 嘴巴 273.5（第一张）、另一张 274.9 / 276.6；练习页连击 100% 后出现「手指别停…」、连续 3 个错后出现「主人，别皱眉…」；设置 / 关卡页气泡在右上角空白，未挡卡片。
+- 截图：`.tmp-shots/m11-home-bubble2.png`、`m11-home-bubble-right.png`、`m11-settings-pet2.png`、`m11-practice-pet.png`、`m11-levels-pet.png`。
+
+## 6. 下一步
+
+- 等用户验收 M8 / M11；通过后再写完成版提交，并进入 M9（Electron 壳 + 绿色版打包）。
+- 若用户要求调整：皮肤视觉在 `src/ui/effects/SkinCanvas.tsx`；字符配色与对比度在 `src/core/colors.ts`；宠物台词在 `src/ui/pet-lines.ts`，气泡位置在 `practice.css` / `data.css`。
+- 提交建议：`M11 功能: 合并现有角色作为宠物，连击/破纪录/错误反应与 50 条台词库`。

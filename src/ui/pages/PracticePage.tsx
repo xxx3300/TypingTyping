@@ -10,6 +10,7 @@ import { createPortal } from 'react-dom';
 
 import { buildChinesePinyinLookup, drillTextsFor } from '../../content';
 import { detectReversal, type DrillSuggestion } from '../../core/drills';
+import { sessionBucketKey, summarizePersonalBest } from '../../core/history';
 import { computeMetrics } from '../../core/metrics';
 import { LEVEL_COUNT } from '../../core/levels';
 import { computeRating } from '../../core/rating';
@@ -17,6 +18,7 @@ import { splitChars } from '../../core/text';
 import { isHanChar } from '../../core/zh';
 import BackButton from '../components/BackButton';
 import CrossfadeImage from '../components/CrossfadeImage';
+import PetSpeech from '../components/PetSpeech';
 import PracticeToolbar from '../components/PracticeToolbar';
 import ResultOverlay from '../components/ResultOverlay';
 import SpeedChart from '../components/SpeedChart';
@@ -26,7 +28,9 @@ import {
   pickRandom,
   type HalfCharacter,
 } from '../characters';
+import { COMBO_LINES, ERROR_LINES, GREET_LINES, RECORD_LINES, pickLine } from '../pet-lines';
 import { writeNewbieDone } from '../../storage/prefs';
+import { listSessions } from '../../storage/sessions';
 import { navigate } from '../router';
 import { usePracticeStore } from '../state/practice-store';
 
@@ -42,6 +46,37 @@ const ASCII_PRINTABLE = /^[\x20-\x7e]$/;
 
 /** 打反检测用的语料注音表;只读,模块加载时建一次 */
 const ZH_PINYIN_LOOKUP = buildChinesePinyinLookup();
+
+/** 连击里程碑;每达到一档说一句 */
+const COMBO_MILESTONES = [10, 25, 50, 100, 200, 400] as const;
+
+/** 当前这一局对应的 PB 桶;新手村不入库 */
+function runBucketKey(run: PracticePageRun): string | null {
+  if (run.kind === 'level') {
+    return sessionBucketKey({
+      runKind: 'level',
+      language: run.level.language,
+      levelId: run.level.id,
+    });
+  }
+  if (run.kind === 'custom') {
+    return sessionBucketKey({
+      runKind: 'custom',
+      language: run.language,
+      contentId: run.contentId,
+    });
+  }
+  if (run.kind === 'drill') {
+    return sessionBucketKey({
+      runKind: 'drill',
+      language: run.language,
+      drillId: run.groupId,
+    });
+  }
+  return null;
+}
+
+type PracticePageRun = ReturnType<typeof usePracticeStore.getState>['run'];
 
 export default function PracticePage(): ReactElement {
   const config = usePracticeStore((state) => state.config);
@@ -75,11 +110,68 @@ export default function PracticePage(): ReactElement {
   const [practiceCompanion, setPracticeCompanion] = useState<HalfCharacter>(() =>
     pickRandom(HALF_CHARACTERS),
   );
+  const [bestWpm, setBestWpm] = useState<number | null>(null);
+  const [petLine, setPetLine] = useState<string | null>(null);
+  const petTimer = useRef<number | null>(null);
+  const lastPetLine = useRef<string>('');
+  const comboIndex = useRef(0);
+  const recordShown = useRef(false);
+  const lastErrorAt = useRef(0);
+  const bucketKey = useMemo(() => runBucketKey(run), [run]);
+
+  const showPetLine = useCallback((pool: readonly string[]): void => {
+    const text = pickLine(pool, lastPetLine.current);
+    lastPetLine.current = text;
+    setPetLine(text);
+    if (petTimer.current !== null) window.clearTimeout(petTimer.current);
+    petTimer.current = window.setTimeout(() => {
+      setPetLine(null);
+      petTimer.current = null;
+    }, 4_500);
+  }, []);
 
   // 每开一局随机换一个半身角色
   useEffect(() => {
     setPracticeCompanion((current) => pickRandom(HALF_CHARACTERS, current));
   }, [sessionId]);
+
+  // 换局:重置连击 / 破纪录 / 错误冷却,并打一声招呼
+  useEffect(() => {
+    comboIndex.current = 0;
+    recordShown.current = false;
+    lastErrorAt.current = 0;
+    setBestWpm(null);
+    setPetLine(null);
+    const greeting = window.setTimeout(() => {
+      showPetLine(GREET_LINES);
+    }, 900);
+    return () => {
+      window.clearTimeout(greeting);
+    };
+  }, [sessionId, showPetLine]);
+
+  // 读取当前桶的历史最快净速度,用于「破纪录」提示
+  useEffect(() => {
+    if (bucketKey === null) {
+      setBestWpm(null);
+      return undefined;
+    }
+    let cancelled = false;
+    void listSessions()
+      .then((all) => {
+        if (cancelled) return;
+        const best = summarizePersonalBest(
+          all.filter((item) => sessionBucketKey(item) === bucketKey),
+        );
+        setBestWpm(best?.bestWpm ?? null);
+      })
+      .catch((error: unknown) => {
+        console.error('读取 PB 失败', error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [bucketKey]);
 
   const frameRef = useRef<HTMLDivElement>(null);
   const imeInputRef = useRef<HTMLTextAreaElement>(null);
@@ -110,6 +202,93 @@ export default function PracticePage(): ReactElement {
         strictness: config.strictness,
       }),
     [metrics.netWpm, metrics.accuracy, metrics.durationMs, levelIndex, config.strictness],
+  );
+
+  /** 末尾连续错误的次数;用来触发「连续错误」反应 */
+  const trailingErrors = useMemo(() => {
+    let count = 0;
+    for (let index = engine.keystrokes.length - 1; index >= 0; index -= 1) {
+      if (engine.keystrokes[index]?.correct === true) break;
+      count += 1;
+    }
+    return count;
+  }, [engine.keystrokes]);
+
+  // 连击里程碑
+  useEffect(() => {
+    if (resultVisible || engine.endedAt !== null) return;
+    while (
+      comboIndex.current < COMBO_MILESTONES.length &&
+      engine.consecutiveCorrect >= (COMBO_MILESTONES[comboIndex.current] ?? Infinity)
+    ) {
+      comboIndex.current += 1;
+      showPetLine(COMBO_LINES);
+    }
+  }, [engine.consecutiveCorrect, engine.endedAt, resultVisible, showPetLine]);
+
+  // 连续错误:3 个以上,且 10 秒内不重复
+  useEffect(() => {
+    if (resultVisible || engine.endedAt !== null || trailingErrors < 3) return;
+    const now = performance.now();
+    if (now - lastErrorAt.current < 10_000) return;
+    lastErrorAt.current = now;
+    showPetLine(ERROR_LINES);
+  }, [trailingErrors, engine.endedAt, resultVisible, showPetLine]);
+
+  // 破纪录:本局实时净速度超过该桶历史最快
+  useEffect(() => {
+    if (
+      resultVisible ||
+      engine.endedAt !== null ||
+      recordShown.current ||
+      bestWpm === null ||
+      metrics.durationMs < 8_000
+    ) {
+      return;
+    }
+    if (metrics.netWpm > bestWpm + 1) {
+      recordShown.current = true;
+      showPetLine(RECORD_LINES);
+    }
+  }, [
+    metrics.netWpm,
+    metrics.durationMs,
+    bestWpm,
+    engine.endedAt,
+    resultVisible,
+    showPetLine,
+  ]);
+
+  // 长时间停在一局里偶尔说一句,避免一直沉默
+  useEffect(() => {
+    if (resultVisible) return undefined;
+    const timer = window.setInterval(() => {
+      const state = usePracticeStore.getState();
+      if (state.engine.startedAt !== null && state.engine.endedAt === null) {
+        showPetLine(GREET_LINES);
+      }
+    }, 75_000);
+    return () => {
+      window.clearInterval(timer);
+    };
+  }, [resultVisible, showPetLine]);
+
+  // 结算层打开时收起宠物气泡,避免和结算气泡打架
+  useEffect(() => {
+    if (!resultVisible) return;
+    setPetLine(null);
+    if (petTimer.current !== null) {
+      window.clearTimeout(petTimer.current);
+      petTimer.current = null;
+    }
+  }, [resultVisible]);
+
+  // 卸载时清掉气泡定时器
+  useEffect(
+    () => () => {
+      if (petTimer.current !== null) window.clearTimeout(petTimer.current);
+    },
+    [],
   );
 
   /**
@@ -566,6 +745,8 @@ export default function PracticePage(): ReactElement {
         </div>,
         document.body,
       )}
+
+      <PetSpeech text={petLine ?? ''} open={petLine !== null} variant="practice" />
 
       <ResultOverlay
         visible={resultVisible}

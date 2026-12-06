@@ -8,6 +8,7 @@ import halfLowered from '../assets/characters/half/07-half-lowered.webp';
 import halfDisgust from '../assets/characters/half/08-half-disgust.webp';
 import halfSurprise from '../assets/characters/half/09-half-surprise.webp';
 import halfSurpriseGlow from '../assets/characters/half/09b-half-surprise-glow.webp';
+import { RESULT_HIGH_LINES, RESULT_LOW_LINES } from './pet-lines';
 import type { StarRating } from '../core/types';
 
 export type BubbleSide = 'left' | 'right';
@@ -17,6 +18,7 @@ export type BubbleSide = 'left' | 'right';
  *
  * `bubbleSide` 是气泡在角色哪一侧;角色会被放到相反一侧。
  * `bubbleTop` 用来微调坐姿/站姿时气泡的垂直位置。
+ * `mouthY` 是嘴巴在角色框内的纵向比例,气泡尾巴的小圆环按它对齐。
  * 这些值按裁切后的图配置,不要只按文件名猜。
  */
 export interface FullCharacter {
@@ -25,6 +27,8 @@ export interface FullCharacter {
   readonly aspect: number;
   readonly bubbleSide: BubbleSide;
   readonly bubbleTop: number;
+  /** 嘴巴中心在角色高度上的比例(0 = 头顶,1 = 脚底) */
+  readonly mouthY: number;
 }
 
 export interface HalfCharacter {
@@ -40,6 +44,7 @@ export const FULL_CHARACTERS: readonly FullCharacter[] = [
     aspect: 0.4745,
     bubbleSide: 'right',
     bubbleTop: 2,
+    mouthY: 0.19,
   },
   {
     id: 'sitting-knees',
@@ -47,6 +52,7 @@ export const FULL_CHARACTERS: readonly FullCharacter[] = [
     aspect: 0.7473,
     bubbleSide: 'left',
     bubbleTop: 8,
+    mouthY: 0.23,
   },
   {
     id: 'standing-side',
@@ -54,6 +60,7 @@ export const FULL_CHARACTERS: readonly FullCharacter[] = [
     aspect: 0.4936,
     bubbleSide: 'left',
     bubbleTop: 0,
+    mouthY: 0.18,
   },
   {
     id: 'sitting-crossed',
@@ -61,6 +68,7 @@ export const FULL_CHARACTERS: readonly FullCharacter[] = [
     aspect: 0.7318,
     bubbleSide: 'right',
     bubbleTop: 10,
+    mouthY: 0.23,
   },
 ];
 
@@ -107,23 +115,9 @@ export function pickIndex(length: number, current?: number): number {
   return next >= current ? next + 1 : next;
 }
 
-const HIGH_CHEERS = [
-  '哥哥你好腻害！！！\n(๑•̀ㅂ•́)و✧',
-  '哥哥今天也太强了吧……\n(￣▽￣)~*',
-  '哇，哥哥的手速好快\n(｡•̀ᴗ-)✧',
-  '哥哥这局也太帅了吧！！！\n(๑>؂<๑)',
-] as const;
-
-const LOW_CHEERS = [
-  '哥哥加油！\n( •̀ ω •́ )y',
-  '哥哥别灰心，再来一局嘛……\n(｡•́︿•̀｡)',
-  '哥哥慢慢来，我陪着你\n(｡•́︿•̀｡)',
-  '哥哥已经很棒了，下次一定行！\n(๑•̀ㅂ•́)و✧',
-] as const;
-
 /** 根据综合分/星级挑一句,高分和低分用不同语气 */
 export function pickCheer(score: number | null, stars: number | null): string {
   const high = (score ?? 0) >= 60 || (stars ?? 0) >= 4;
-  const pool = high ? HIGH_CHEERS : LOW_CHEERS;
-  return pool[Math.floor(Math.random() * pool.length)] ?? pool[0];
+  const pool = high ? RESULT_HIGH_LINES : RESULT_LOW_LINES;
+  return pool[Math.floor(Math.random() * pool.length)] ?? pool[0] ?? '';
 }

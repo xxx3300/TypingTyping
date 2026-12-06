@@ -7,6 +7,7 @@ import {
 } from '../../core/drills';
 import type { DrillCategory } from '../../core/types';
 import BackButton from '../components/BackButton';
+import PageCompanion from '../components/PageCompanion';
 import { navigate } from '../router';
 import { usePracticeStore } from '../state/practice-store';
 
@@ -97,6 +98,7 @@ export default function DrillsPage(): ReactElement {
           </section>
         );
       })}
+      <PageCompanion />
     </section>
   );
 }

@@ -15,6 +15,7 @@ import {
 } from '../../storage/custom-text';
 import type { CustomText } from '../../core/custom';
 import BackButton from '../components/BackButton';
+import PageCompanion from '../components/PageCompanion';
 import SwipeToDeleteRow from '../components/SwipeToDeleteRow';
 import { formatStartedAt } from '../format';
 import { navigate } from '../router';
@@ -278,6 +279,7 @@ export default function CustomTextPage(): ReactElement {
         ) : null}
       </div>
 
+      <PageCompanion />
     </section>
   );
 }

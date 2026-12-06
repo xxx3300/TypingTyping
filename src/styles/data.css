@@ -930,3 +930,67 @@
   position: sticky;
   top: 0;
 }
+
+/* ---------- 宠物气泡（页面 / 练习） ---------- */
+
+.pet-speech {
+  position: fixed;
+  z-index: 60;
+  width: min(240px, 30vw);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 220ms ease;
+  animation: pet-speech-in 220ms var(--ease-out) both;
+}
+
+.pet-speech--page {
+  top: 18px;
+  right: 24px;
+}
+
+.pet-speech--practice {
+  right: 16px;
+  bottom: 10px;
+}
+
+.pet-speech.is-out {
+  opacity: 0;
+}
+
+.pet-speech .home__bubble {
+  width: 100%;
+  height: 122px;
+  font-size: 16px;
+}
+
+.pet-speech .home__bubble-text {
+  padding: 18px 22px;
+}
+
+@keyframes pet-speech-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (width <= 720px) {
+  .pet-speech {
+    width: min(210px, 46vw);
+  }
+
+  .pet-speech--page {
+    top: 12px;
+    right: 12px;
+  }
+}
+
+/* page--companion 会把子元素设成 relative,这里强制气泡回 fixed */
+.page--companion > .pet-speech {
+  position: fixed;
+}

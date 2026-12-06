@@ -290,8 +290,12 @@
 
 .home__bubble-stack {
   position: absolute;
-  top: var(--bubble-top, 0px);
-  left: 0;
+  /* 气泡尾巴的小圆环落在角色嘴巴的高度上(§M11) */
+  top: calc(
+    100% - var(--character-height) + var(--mouth-y, 0.2) * var(--character-height) - 176px +
+      var(--bubble-top, 0px)
+  );
+  left: -100px;
   z-index: 3;
   width: min(310px, 56%);
   animation: bubble-float 5.6s ease-in-out infinite;
@@ -299,7 +303,7 @@
 }
 
 .home__bubble-stack--right {
-  right: 0;
+  right: -100px;
   left: auto;
 }
 
@@ -2212,4 +2216,14 @@
   font-family: var(--font-zh-xing);
   font-weight: 500;
   letter-spacing: 0.02em;
+}
+
+@media (width <= 900px) {
+  .home__bubble-stack {
+    left: 0;
+  }
+
+  .home__bubble-stack--right {
+    right: 0;
+  }
 }

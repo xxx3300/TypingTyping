@@ -7,9 +7,11 @@ import type { ReactElement } from 'react';
  */
 export interface PlayfulBubbleProps {
   readonly text: string;
+  /** 页面 / 练习页的宠物气泡不需要尾巴,默认显示 */
+  readonly tail?: boolean;
 }
 
-export default function PlayfulBubble({ text }: PlayfulBubbleProps): ReactElement {
+export default function PlayfulBubble({ text, tail = true }: PlayfulBubbleProps): ReactElement {
   return (
     <>
       <div className="home__bubble">
@@ -23,34 +25,36 @@ export default function PlayfulBubble({ text }: PlayfulBubbleProps): ReactElemen
         </svg>
         <p className="home__bubble-text">{text}</p>
       </div>
-      <svg className="home__bubble-tail" viewBox="0 0 90 80" aria-hidden="true">
-        <path className="home__bubble-tail-halo" d="M 8 8 C 24 30, 40 38, 57 46" />
-        <circle
-          className="home__bubble-tail-halo-ring home__bubble-tail-halo-ring--mid"
-          cx="50"
-          cy="48"
-          r="9"
-        />
-        <circle
-          className="home__bubble-tail-halo-ring home__bubble-tail-halo-ring--small"
-          cx="71"
-          cy="64"
-          r="5.5"
-        />
-        <path className="home__bubble-tail-line" d="M 8 8 C 24 30, 40 38, 57 46" />
-        <circle
-          className="home__bubble-tail-ring home__bubble-tail-ring--mid"
-          cx="50"
-          cy="48"
-          r="9"
-        />
-        <circle
-          className="home__bubble-tail-ring home__bubble-tail-ring--small"
-          cx="71"
-          cy="64"
-          r="5.5"
-        />
-      </svg>
+      {tail ? (
+        <svg className="home__bubble-tail" viewBox="0 0 90 80" aria-hidden="true">
+          <path className="home__bubble-tail-halo" d="M 8 8 C 24 30, 40 38, 57 46" />
+          <circle
+            className="home__bubble-tail-halo-ring home__bubble-tail-halo-ring--mid"
+            cx="50"
+            cy="48"
+            r="9"
+          />
+          <circle
+            className="home__bubble-tail-halo-ring home__bubble-tail-halo-ring--small"
+            cx="71"
+            cy="64"
+            r="5.5"
+          />
+          <path className="home__bubble-tail-line" d="M 8 8 C 24 30, 40 38, 57 46" />
+          <circle
+            className="home__bubble-tail-ring home__bubble-tail-ring--mid"
+            cx="50"
+            cy="48"
+            r="9"
+          />
+          <circle
+            className="home__bubble-tail-ring home__bubble-tail-ring--small"
+            cx="71"
+            cy="64"
+            r="5.5"
+          />
+        </svg>
+      ) : null}
     </>
   );
 }

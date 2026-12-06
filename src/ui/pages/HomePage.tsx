@@ -11,6 +11,7 @@ import {
   pickRandom,
   type FullCharacter,
 } from '../characters';
+import { HOME_LINES } from '../pet-lines';
 import { navigate } from '../router';
 import { useOnboardingStore } from '../state/onboarding-store';
 import { usePracticeStore } from '../state/practice-store';
@@ -21,15 +22,6 @@ import { usePracticeStore } from '../state/practice-store';
  * 全身角色从 4 张图随机切换,和文案一起换;气泡按角色姿态选择左右侧。
  * 气泡显示 60 秒后淡出,隐藏 3.6 秒再换下一条;点击角色立即换图+换文案。
  */
-const MASCOT_LINES = [
-  '主人，欢迎回来\n今天也来练十分钟吧……',
-  '先求准，再求快，\n别急着冲呀 ( •̀ ω •́ )y',
-  '打完一局，\n活动一下嘛 (￣▽￣)~*',
-  '主人，我好想让你\n练习一下呀……',
-  '卡住的时候\n深呼吸，再继续 (｡•̀ᴗ-)✧',
-  '每天十分钟，\n手感会回来的 (๑>؂<๑)',
-] as const;
-
 const BUBBLE_SHOW_MS = 60_000;
 const BUBBLE_OUT_MS = 320;
 const BUBBLE_HIDDEN_MS = 3600;
@@ -44,7 +36,7 @@ export default function HomePage(): ReactElement {
   const showLanguageChoice = useOnboardingStore((state) => state.showLanguageChoice);
   const [pendingLanguage, setPendingLanguage] = useState<Language | null>(null);
   const [bubblePhase, setBubblePhase] = useState<BubblePhase>('in');
-  const [bubbleIndex, setBubbleIndex] = useState(() => pickIndex(MASCOT_LINES.length));
+  const [bubbleIndex, setBubbleIndex] = useState(() => pickIndex(HOME_LINES.length));
   const [character, setCharacter] = useState<FullCharacter>(() => pickRandom(FULL_CHARACTERS));
 
   useEffect(() => {
@@ -61,7 +53,7 @@ export default function HomePage(): ReactElement {
     } else {
       timer = window.setTimeout(() => {
         setCharacter((current) => pickRandom(FULL_CHARACTERS, current));
-        setBubbleIndex((index) => pickIndex(MASCOT_LINES.length, index));
+        setBubbleIndex((index) => pickIndex(HOME_LINES.length, index));
         setBubblePhase('in');
       }, BUBBLE_HIDDEN_MS);
     }
@@ -73,12 +65,12 @@ export default function HomePage(): ReactElement {
 
   const showNextBubble = (): void => {
     setCharacter((current) => pickRandom(FULL_CHARACTERS, current));
-    setBubbleIndex((index) => pickIndex(MASCOT_LINES.length, index));
+    setBubbleIndex((index) => pickIndex(HOME_LINES.length, index));
     setBubblePhase('in');
   };
 
   const characterSide = character.bubbleSide === 'left' ? 'right' : 'left';
-  const bubbleText = MASCOT_LINES[bubbleIndex] ?? MASCOT_LINES[0];
+  const bubbleText = HOME_LINES[bubbleIndex] ?? HOME_LINES[0];
 
   /** 真正进入所选语言；没选过新手 / 老手时先弹选择卡 */
   const enterLanguage = (next: Language): void => {
@@ -130,7 +122,12 @@ export default function HomePage(): ReactElement {
       <div className="home__practice">
         <div
           className="home__pet-stage"
-          style={{ '--bubble-top': `${character.bubbleTop}px` } as CSSProperties}
+          style={
+            {
+              '--bubble-top': `${character.bubbleTop}px`,
+              '--mouth-y': character.mouthY,
+            } as CSSProperties
+          }
         >
           {bubblePhase !== 'off' && (
             <div

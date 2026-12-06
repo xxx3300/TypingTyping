@@ -12,6 +12,7 @@ import { readNewbieDone } from '../../storage/prefs';
 import { listSessions } from '../../storage/sessions';
 import BackButton from '../components/BackButton';
 import NewbieStamp from '../components/NewbieStamp';
+import PageCompanion from '../components/PageCompanion';
 import { StarIcon } from '../components/PracticeIcons';
 import { navigate } from '../router';
 import { useKeyTransitionStore } from '../state/key-transition-store';
@@ -291,6 +292,8 @@ export default function LevelsPage(): ReactElement {
           未解锁
         </div>
       )}
+
+      <PageCompanion />
     </section>
   );
 }
