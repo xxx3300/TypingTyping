@@ -47,7 +47,7 @@ const ONBOARDING_CHOICE_KEY = 'typingtyping.onboardingChoice';
 const ONBOARDING_SEEN_KEY = 'typingtyping.onboardingSeen';
 const NEWBIE_PROGRESS_KEY = 'typingtyping.newbieProgress';
 const UNLOCKED_LEVELS_KEY = 'typingtyping.unlockedLevels';
-const LATEST_UNLOCKED_KEY = 'typingtyping.latestUnlockedLevel';
+const CURRENT_LEVEL_KEY = 'typingtyping.currentLevel';
 
 /** 一次性提示:清理完成 / 导入完成。只放在 sessionStorage,刷新一次即消费 */
 const CLEAR_NOTICE_KEY = 'typingtyping.notice.cleared';
@@ -268,14 +268,15 @@ export function writeUnlockedLevels(
   }
 }
 
-/** 最近一次手动解锁的关卡 id（按语言分开） */
-function latestUnlockedKey(language: Language): string {
-  return `${LATEST_UNLOCKED_KEY}.${language}`;
+/** 当前练习关卡 id（按语言分开，主题色高亮用） */
+function currentLevelKey(language: Language): string {
+  return `${CURRENT_LEVEL_KEY}.${language}`;
 }
 
-export function readLatestUnlockedLevel(language: Language): number | null {
+/** 读取当前关卡；未设置或非法返回 null，由页面按完成进度推导 */
+export function readCurrentLevel(language: Language): number | null {
   try {
-    const raw = window.localStorage.getItem(latestUnlockedKey(language));
+    const raw = window.localStorage.getItem(currentLevelKey(language));
     if (raw === null) return null;
     const parsed = Number.parseInt(raw, 10);
     return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
@@ -284,9 +285,9 @@ export function readLatestUnlockedLevel(language: Language): number | null {
   }
 }
 
-export function writeLatestUnlockedLevel(language: Language, levelId: number): void {
+export function writeCurrentLevel(language: Language, levelId: number): void {
   try {
-    window.localStorage.setItem(latestUnlockedKey(language), String(levelId));
+    window.localStorage.setItem(currentLevelKey(language), String(levelId));
   } catch {
     // 忽略写入失败
   }
@@ -412,8 +413,8 @@ export function clearPreferences(): void {
     window.localStorage.removeItem(NEWBIE_PROGRESS_KEY);
     window.localStorage.removeItem(unlockedLevelsKey('en'));
     window.localStorage.removeItem(unlockedLevelsKey('zh'));
-    window.localStorage.removeItem(latestUnlockedKey('en'));
-    window.localStorage.removeItem(latestUnlockedKey('zh'));
+    window.localStorage.removeItem(currentLevelKey('en'));
+    window.localStorage.removeItem(currentLevelKey('zh'));
   } catch {
     // 忽略失败
   }

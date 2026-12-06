@@ -1130,8 +1130,8 @@
   height: 17px;
 }
 
-/* 最近一次手动解锁的关卡：用主题色标出来 */
-.levels .level-card.level-card--newly-unlocked {
+/* 当前练习关卡：用主题色标出来 */
+.levels .level-card.level-card--current {
   border-color: var(--color-accent);
   background-color: var(--color-accent-soft);
   box-shadow:
@@ -1139,8 +1139,27 @@
     0 10px 28px color-mix(in srgb, var(--color-accent) 24%, transparent);
 }
 
-.levels .level-card.level-card--newly-unlocked .level-card__num {
+.levels .level-card.level-card--current .level-card__num {
   color: var(--color-accent-strong);
+}
+
+.levels__jump {
+  display: block;
+  margin: 18px auto 0;
+  padding: 10px 24px;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms ease;
+}
+
+.levels__jump:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--color-accent) 22%, transparent);
 }
 
 .level-card__title {

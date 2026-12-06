@@ -37,6 +37,7 @@ import type {
 import {
   readLanguage,
   readPracticeConfig,
+  writeCurrentLevel,
   writeLanguage,
   writePracticeConfig,
 } from '../../storage/prefs';
@@ -276,6 +277,12 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
     const endedAt = Date.now();
     const startedAt = runStartedAt ?? endedAt - metrics.durationMs;
 
+    // 过关后把「当前关卡」推进到下一关；没过关则停留在本关
+    if (state.run.kind === 'level' && rating.stars !== null && rating.stars >= 1) {
+      const next = getLevel(language, state.run.level.id + 1);
+      if (next !== undefined) writeCurrentLevel(language, next.id);
+    }
+
     const session = buildSession({
       id: createSessionId(),
       engine,
@@ -390,6 +397,7 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
       const state = get();
       const level = getLevel(state.language, levelId);
       if (!level) return;
+      writeCurrentLevel(state.language, level.id);
       replaceRun(createRun({ kind: 'level', level }, state.config, state.zhMode));
     },
 

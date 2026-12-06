@@ -9,10 +9,10 @@ import {
   LEVEL_CONTENT_ID,
 } from '../../core/levels';
 import {
-  readLatestUnlockedLevel,
+  readCurrentLevel,
   readNewbieDone,
   readUnlockedLevels,
-  writeLatestUnlockedLevel,
+  writeCurrentLevel,
   writeUnlockedLevels,
 } from '../../storage/prefs';
 import { listSessions } from '../../storage/sessions';
@@ -41,8 +41,8 @@ export default function LevelsPage(): ReactElement {
   const [unlockedLevelIds, setUnlockedLevelIds] = useState<ReadonlySet<number>>(
     () => readUnlockedLevels(language),
   );
-  const [latestUnlockedId, setLatestUnlockedId] = useState<number | null>(() =>
-    readLatestUnlockedLevel(language),
+  const [currentLevelId, setCurrentLevelId] = useState<number | null>(() =>
+    readCurrentLevel(language),
   );
   const hydrateLevelStars = usePracticeStore((state) => state.hydrateLevelStars);
   const startKeyTransition = useKeyTransitionStore((state) => state.start);
@@ -68,6 +68,7 @@ export default function LevelsPage(): ReactElement {
   }, [chapters, run]);
 
   const [activeChapterId, setActiveChapterId] = useState(initialChapterId);
+  const [jumpTick, setJumpTick] = useState(0);
   const activeChapter =
     chapters.find((chapter) => chapter.id === activeChapterId) ?? chapters[0];
 
@@ -95,7 +96,7 @@ export default function LevelsPage(): ReactElement {
   // 切换语言后重新读取手动解锁的关卡
   useEffect(() => {
     setUnlockedLevelIds(readUnlockedLevels(language));
-    setLatestUnlockedId(readLatestUnlockedLevel(language));
+    setCurrentLevelId(readCurrentLevel(language));
   }, [language]);
 
   // 切换语言后回到第一章（页面通常会重新挂载，这里兜底）
@@ -152,6 +153,33 @@ export default function LevelsPage(): ReactElement {
           completed,
         );
 
+  // 当前关卡：优先用本地记录；没有记录时从「已完成的最高关 + 1」推导。
+  const resolvedCurrentId = useMemo(() => {
+    if (currentLevelId !== null && levels.some((level) => level.id === currentLevelId)) {
+      return currentLevelId;
+    }
+    if (completed.size === 0) return levels[0]?.id ?? 1;
+    const highest = Math.max(...completed);
+    return Math.min(highest + 1, levels.length);
+  }, [currentLevelId, levels, completed]);
+
+  const currentChapter = chapters.find((chapter) =>
+    chapter.levels.some((level) => level.id === resolvedCurrentId),
+  );
+
+  // 点「回到当前关卡」后，等章节切换渲染完成再把当前卡片滚到视野中间
+  useEffect(() => {
+    if (jumpTick === 0) return;
+    const card = document.querySelector<HTMLElement>('.level-card--current');
+    if (card === null) return;
+    card.scrollIntoView({
+      block: 'center',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+    });
+  }, [jumpTick, activeChapterId]);
+
   const lockedLevel =
     lockedLevelId === null
       ? undefined
@@ -167,8 +195,8 @@ export default function LevelsPage(): ReactElement {
     next.add(lockedLevel.id);
     setUnlockedLevelIds(next);
     writeUnlockedLevels(language, next);
-    setLatestUnlockedId(lockedLevel.id);
-    writeLatestUnlockedLevel(language, lockedLevel.id);
+    setCurrentLevelId(lockedLevel.id);
+    writeCurrentLevel(language, lockedLevel.id);
     setLockedLevelId(null);
   };
 
@@ -278,14 +306,14 @@ export default function LevelsPage(): ReactElement {
                 const stars = starsForLanguage[level.id] ?? 0;
                 const unlocked =
                   isLevelUnlocked(level.id, completed) || unlockedLevelIds.has(level.id);
-                const newlyUnlocked = unlocked && latestUnlockedId === level.id;
+                const current = resolvedCurrentId === level.id;
                 return (
                   <button
                     type="button"
                     className={[
                       'level-card',
                       unlocked ? '' : 'level-card--locked',
-                      newlyUnlocked ? 'level-card--newly-unlocked' : '',
+                      current ? 'level-card--current' : '',
                     ]
                       .filter(Boolean)
                       .join(' ')}
@@ -293,7 +321,7 @@ export default function LevelsPage(): ReactElement {
                     aria-disabled={!unlocked}
                     aria-label={`${level.title}，${stars} 星${
                       unlocked ? '' : '，未解锁'
-                    }${newlyUnlocked ? '，刚解锁' : ''}`}
+                    }${current ? '，当前关卡' : ''}`}
                     onClick={(event) => {
                       if (!unlocked) {
                         setLockedLevelId(level.id);
@@ -331,6 +359,21 @@ export default function LevelsPage(): ReactElement {
                 );
               })}
             </div>
+
+            {currentChapter !== undefined &&
+            activeChapter !== undefined &&
+            currentChapter.id !== activeChapter.id ? (
+              <button
+                type="button"
+                className="levels__jump"
+                onClick={() => {
+                  setActiveChapterId(currentChapter.id);
+                  setJumpTick((tick) => tick + 1);
+                }}
+              >
+                回到当前关卡
+              </button>
+            ) : null}
           </>
         )}
       </section>
