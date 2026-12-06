@@ -1112,12 +1112,20 @@
 }
 
 .level-card__lock {
-  padding: 2px 7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
   border: 1px solid var(--color-border-strong);
-  border-radius: 999px;
+  border-radius: 50%;
   color: var(--color-text-muted);
-  font-size: 11px;
   white-space: nowrap;
+}
+
+.level-card__lock .icon {
+  width: 13px;
+  height: 13px;
 }
 
 .level-card__title {

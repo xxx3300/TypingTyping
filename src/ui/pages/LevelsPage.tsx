@@ -14,7 +14,7 @@ import BackButton from '../components/BackButton';
 import ConfirmDialog from '../components/ConfirmDialog';
 import NewbieStamp from '../components/NewbieStamp';
 import PageCompanion from '../components/PageCompanion';
-import { StarIcon } from '../components/PracticeIcons';
+import { LockIcon, StarIcon } from '../components/PracticeIcons';
 import { navigate } from '../router';
 import { useKeyTransitionStore } from '../state/key-transition-store';
 import { usePracticeStore } from '../state/practice-store';
@@ -286,7 +286,9 @@ export default function LevelsPage(): ReactElement {
                         {String(level.id).padStart(2, '0')}
                       </span>
                       {unlocked ? null : (
-                        <span className="level-card__lock">未解锁</span>
+                        <span className="level-card__lock" aria-hidden="true">
+                          <LockIcon />
+                        </span>
                       )}
                     </span>
 
