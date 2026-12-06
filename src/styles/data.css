@@ -940,7 +940,7 @@
   z-index: 60;
   width: min(240px, 30vw);
   pointer-events: none;
-  opacity: 1;
+  opacity: 0.5;
   transition: opacity 220ms ease;
   animation: pet-speech-in 220ms var(--ease-out) both;
 }
@@ -961,6 +961,7 @@
 }
 
 .pet-speech.is-out {
+  animation: none;
   opacity: 0;
 }
 
@@ -981,7 +982,7 @@
   }
 
   to {
-    opacity: 1;
+    opacity: 0.5;
     transform: translateY(0) scale(1);
   }
 }
