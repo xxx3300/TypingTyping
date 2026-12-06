@@ -1,4 +1,11 @@
-import { useEffect, useState, type CSSProperties, type ReactElement } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+} from 'react';
 
 import type { Language } from '../../core/types';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -28,6 +35,17 @@ const BUBBLE_HIDDEN_MS = 3600;
 
 type BubblePhase = 'in' | 'out' | 'off';
 
+interface BubbleGeometry {
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+  readonly mouthX: number;
+  readonly mouthY: number;
+  readonly stageWidth: number;
+  readonly stageHeight: number;
+}
+
 export default function HomePage(): ReactElement {
   const language = usePracticeStore((state) => state.language);
   const setLanguage = usePracticeStore((state) => state.setLanguage);
@@ -38,6 +56,85 @@ export default function HomePage(): ReactElement {
   const [bubblePhase, setBubblePhase] = useState<BubblePhase>('in');
   const [bubbleIndex, setBubbleIndex] = useState(() => pickIndex(HOME_LINES.length));
   const [character, setCharacter] = useState<FullCharacter>(() => pickRandom(FULL_CHARACTERS));
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const bubbleRef = useRef<HTMLDivElement | null>(null);
+  const characterRef = useRef<HTMLButtonElement | null>(null);
+  const [bubbleBox, setBubbleBox] = useState<BubbleGeometry | null>(null);
+
+  /**
+   * 气泡贴着角色嘴巴放：气泡在角色脸侧、略低于嘴巴，
+   * 尾巴向上收回嘴巴；左右按舞台内边距夹紧，避免被裁切。
+   */
+  useLayoutEffect(() => {
+    if (bubblePhase === 'off') {
+      setBubbleBox(null);
+      return undefined;
+    }
+
+    const measure = (): void => {
+      const stage = stageRef.current;
+      const bubble = bubbleRef.current;
+      const characterNode = characterRef.current;
+      if (stage === null || bubble === null || characterNode === null) return;
+
+      const stageWidth = stage.offsetWidth;
+      const stageHeight = stage.offsetHeight;
+      const bubbleWidth = bubble.offsetWidth;
+      const bubbleHeight = bubble.offsetHeight;
+      if (stageWidth === 0 || bubbleWidth === 0) return;
+
+      const mouthX =
+        characterNode.offsetLeft -
+        characterNode.offsetWidth / 2 +
+        characterNode.offsetWidth * character.mouthX;
+      const mouthY =
+        characterNode.offsetTop + characterNode.offsetHeight * character.mouthY;
+      const characterLeft = characterNode.offsetLeft - characterNode.offsetWidth / 2;
+      const characterRight = characterLeft + characterNode.offsetWidth;
+      const gap = 18;
+
+      let left =
+        character.bubbleSide === 'right'
+          ? characterRight + gap
+          : characterLeft - bubbleWidth - gap;
+      left = Math.min(Math.max(8, left), stageWidth - bubbleWidth - 8);
+
+      // 气泡和嘴巴同高，放在角色脸侧；尾巴单独绘制，能跨过这段距离。
+      let top = mouthY - bubbleHeight / 2;
+      top = Math.min(Math.max(8, top), stageHeight - bubbleHeight - 8);
+
+      setBubbleBox((current) => {
+        if (
+          current !== null &&
+          Math.abs(current.left - left) < 0.5 &&
+          Math.abs(current.top - top) < 0.5 &&
+          Math.abs(current.mouthX - mouthX) < 0.5 &&
+          Math.abs(current.mouthY - mouthY) < 0.5
+        ) {
+          return current;
+        }
+        return {
+          left,
+          top,
+          width: bubbleWidth,
+          height: bubbleHeight,
+          mouthX,
+          mouthY,
+          stageWidth,
+          stageHeight,
+        };
+      });
+    };
+
+    measure();
+    const observer = new ResizeObserver(measure);
+    if (stageRef.current !== null) observer.observe(stageRef.current);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [bubblePhase, bubbleIndex, character]);
 
   useEffect(() => {
     let timer: number;
@@ -99,6 +196,31 @@ export default function HomePage(): ReactElement {
     enterLanguage(next);
   };
 
+  // 首页尾巴单独画在舞台坐标系里，从气泡内侧弯到嘴巴，避免气泡为了对嘴而离人物太远。
+  let tailPath: string | null = null;
+  let tailMid: { x: number; y: number } | null = null;
+  if (bubbleBox !== null) {
+    const startX =
+      character.bubbleSide === 'right'
+        ? bubbleBox.left
+        : bubbleBox.left + bubbleBox.width;
+    const startY = Math.min(
+      Math.max(bubbleBox.mouthY, bubbleBox.top + 20),
+      bubbleBox.top + bubbleBox.height - 20,
+    );
+    const { mouthX, mouthY } = bubbleBox;
+    const controlX = (startX + mouthX) / 2;
+    const controlY = (startY + mouthY) / 2 - 10;
+    tailPath = `M ${startX} ${startY} Q ${controlX} ${controlY} ${mouthX} ${mouthY}`;
+    const dx = mouthX - startX;
+    const dy = mouthY - startY;
+    const length = Math.hypot(dx, dy) || 1;
+    tailMid = {
+      x: mouthX - (dx / length) * 12,
+      y: mouthY - (dy / length) * 12,
+    };
+  }
+
   return (
     <section className="home">
       <div className="home__top">
@@ -122,6 +244,7 @@ export default function HomePage(): ReactElement {
       <div className="home__practice">
         <div
           className="home__pet-stage"
+          ref={stageRef}
           style={
             {
               '--bubble-top': `${character.bubbleTop}px`,
@@ -134,17 +257,59 @@ export default function HomePage(): ReactElement {
               className={`home__bubble-stack home__bubble-stack--${character.bubbleSide}${
                 bubblePhase === 'out' ? ' is-out' : ''
               }`}
+              ref={bubbleRef}
+              style={
+                bubbleBox === null
+                  ? { visibility: 'hidden' }
+                  : { left: `${bubbleBox.left}px`, top: `${bubbleBox.top}px` }
+              }
               role="status"
               aria-live="polite"
               key={bubbleIndex}
             >
-              <PlayfulBubble text={bubbleText} />
+              <PlayfulBubble text={bubbleText} tail={false} />
             </div>
           )}
+
+          {tailPath !== null && bubbleBox !== null && tailMid !== null ? (
+            <svg
+              className="home__mouth-tail"
+              viewBox={`0 0 ${bubbleBox.stageWidth} ${bubbleBox.stageHeight}`}
+              aria-hidden="true"
+            >
+              <path className="home__mouth-tail-halo" d={tailPath} />
+              <path className="home__mouth-tail-line" d={tailPath} />
+              <circle
+                className="home__mouth-tail-halo-ring"
+                cx={tailMid.x}
+                cy={tailMid.y}
+                r="9"
+              />
+              <circle
+                className="home__mouth-tail-halo-ring"
+                cx={bubbleBox.mouthX}
+                cy={bubbleBox.mouthY}
+                r="5.5"
+              />
+              <circle
+                className="home__mouth-tail-ring"
+                cx={tailMid.x}
+                cy={tailMid.y}
+                r="9"
+              />
+              <circle
+                className="home__mouth-tail-ring"
+                cx={bubbleBox.mouthX}
+                cy={bubbleBox.mouthY}
+                r="5.5"
+              />
+            </svg>
+          ) : null}
 
           <button
             type="button"
             className={`home__character home__character--${characterSide}`}
+            ref={characterRef}
             style={{ '--character-aspect': character.aspect } as CSSProperties}
             aria-label="换一句小玩偶的话"
             title="主人，讨厌~"

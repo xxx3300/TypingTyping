@@ -27,7 +27,8 @@ export interface FullCharacter {
   readonly aspect: number;
   readonly bubbleSide: BubbleSide;
   readonly bubbleTop: number;
-  /** 嘴巴中心在角色高度上的比例(0 = 头顶,1 = 脚底) */
+  /** 嘴巴中心在角色宽度 / 高度上的比例(0 = 左/头顶,1 = 右/脚底) */
+  readonly mouthX: number;
   readonly mouthY: number;
 }
 
@@ -44,6 +45,7 @@ export const FULL_CHARACTERS: readonly FullCharacter[] = [
     aspect: 0.4745,
     bubbleSide: 'right',
     bubbleTop: 2,
+    mouthX: 0.52,
     mouthY: 0.19,
   },
   {
@@ -52,6 +54,7 @@ export const FULL_CHARACTERS: readonly FullCharacter[] = [
     aspect: 0.7473,
     bubbleSide: 'left',
     bubbleTop: 8,
+    mouthX: 0.4,
     mouthY: 0.23,
   },
   {
@@ -60,6 +63,7 @@ export const FULL_CHARACTERS: readonly FullCharacter[] = [
     aspect: 0.4936,
     bubbleSide: 'left',
     bubbleTop: 0,
+    mouthX: 0.5,
     mouthY: 0.18,
   },
   {
@@ -68,6 +72,7 @@ export const FULL_CHARACTERS: readonly FullCharacter[] = [
     aspect: 0.7318,
     bubbleSide: 'right',
     bubbleTop: 10,
+    mouthX: 0.5,
     mouthY: 0.23,
   },
 ];

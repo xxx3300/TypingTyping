@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -127,7 +127,7 @@
 
 - 不新增宠物素材：现有全身 / 半身角色直接当宠物。首页 4 张全身；练习、设置、结果、统计、关卡、新手村、自定义、专项用普通半身三张（05/06/07）。**嫌弃（08）与惊喜（09/09b）只给结算页**。
 - 页面覆盖：`LevelsPage` / `NewbieVillagePage` / `CustomTextPage` / `DrillsPage` 补 `PageCompanion`；新手村 `speech={false}`，避免挡住右上角「跳过」。
-- 首页气泡：`FullCharacter` 增加 `mouthY`（0.18–0.23），气泡 `top` 用 `calc(100% - var(--character-height) + mouthY × character-height - 176px)` 计算；实测小圆环与嘴巴误差 < 2px。气泡整体外移 100px，避开品牌字。
+- 首页气泡：`FullCharacter` 增加 `mouthX` / `mouthY`；气泡贴在角色脸侧（与角色边缘约 18px），垂直与嘴巴同高，舞台内左右夹紧不裁切；尾巴改成舞台坐标里的独立 SVG，从气泡内缘弯到嘴巴，不再靠外移/超长尾巴对嘴。
 - 页面宠物气泡固定右上角（卡片上方空白），练习气泡固定右下角（折线下方），都不带尾巴；淡入/淡出 220ms。
 - 反应：连击 10/25/50/100/200/400；连续错误 ≥3（10 秒冷却）；实时净速度超过当前 PB 桶历史最快（8 秒后，每局一次）；开局问候、75 秒空闲、页面 45 秒轮换、点击换图；结算按高低分。
 - 文字库 `src/ui/pet-lines.ts`：7 个场景各 51 条（首页 / 连击 / 破纪录 / 连续错误 / 页面问候 / 结算高分 / 结算低分），全部内置；`pet-lines.test.ts` 9 例校验 ≥50、无空行、无重复。
@@ -146,7 +146,8 @@
 - **严格度文案居中**：`.strictness__word` 增加 `text-align: center`，四句状态文案在固定 150px 槽位居中；滑块宽度与端点数字不变。
 - **键盘皮肤**：相邻行偏移由半个键距改为 **三分之一键宽**；列数向上取整、`offsetX = 0`，错开行左侧额外补一颗键，左右边缘连续铺满，不再出现行首空位。
 - **拖尾碎屑**：滑动掉落由每 110ms 1–2 个改为 **每 60ms 6–9 个**；点击一次由 12 个改为 **40 个**。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`（左缘裁切 `keyboard-left-flush2-crop.png`）、`trail-fragments-40.png`。
+- **首页气泡贴脸**：气泡改为贴在角色脸侧（与角色边缘约 18px、垂直与嘴巴同高），按舞台宽度夹紧防裁切；尾巴用独立 SVG 从气泡内缘弯到嘴巴，不再靠气泡外移对嘴；去掉气泡浮动，避免尾巴与气泡脱节。`FullCharacter` 增加 `mouthX`。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`（左缘裁切 `keyboard-left-flush2-crop.png`）、`trail-fragments-40.png`、`bubble-tail-custom.png`、`bubble-tail-right-settled.png`、`bubble-narrow.png`。
 
 ## 8. 下一步
 

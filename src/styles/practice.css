@@ -290,21 +290,17 @@
 
 .home__bubble-stack {
   position: absolute;
-  /* 气泡尾巴的小圆环落在角色嘴巴的高度上(§M11) */
-  top: calc(
-    100% - var(--character-height) + var(--mouth-y, 0.2) * var(--character-height) - 176px +
-      var(--bubble-top, 0px)
-  );
-  left: -100px;
+  /* left / top 由 HomePage 按角色嘴巴位置计算，贴脸侧放并夹在舞台内 */
+  left: 0;
+  top: 0;
   z-index: 3;
   width: min(310px, 56%);
-  animation: bubble-float 5.6s ease-in-out infinite;
+  /* 气泡和独立尾巴必须保持相对静止，否则尾巴会从小圆环上漂开 */
   transition: opacity 260ms ease;
 }
 
 .home__bubble-stack--right {
-  right: -100px;
-  left: auto;
+  right: auto;
 }
 
 .home__bubble-stack--right .home__bubble-tail {
@@ -376,6 +372,54 @@
   height: 80px;
   overflow: visible;
   pointer-events: none;
+}
+
+/* 气泡在脸侧、略低于嘴巴时，尾巴翻到气泡上方收回嘴巴 */
+.home__bubble-tail--up {
+  top: -56px;
+  bottom: auto;
+}
+
+.home__bubble-stack--right .home__bubble-tail--up {
+  left: -60px;
+  right: auto;
+}
+
+/* 首页专用：尾巴独立画在舞台坐标系里，从气泡内侧连到嘴巴 */
+.home__mouth-tail {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.home__mouth-tail-line {
+  fill: none;
+  stroke: var(--color-bubble-ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.home__mouth-tail-halo {
+  fill: none;
+  stroke: var(--color-bubble-bg);
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.home__mouth-tail-ring {
+  fill: none;
+  stroke: var(--color-bubble-ink);
+  stroke-width: 2.2;
+}
+
+.home__mouth-tail-halo-ring {
+  fill: none;
+  stroke: var(--color-bubble-bg);
+  stroke-width: 6;
 }
 
 .home__bubble-tail-line {
@@ -2218,12 +2262,3 @@
   letter-spacing: 0.02em;
 }
 
-@media (width <= 900px) {
-  .home__bubble-stack {
-    left: 0;
-  }
-
-  .home__bubble-stack--right {
-    right: 0;
-  }
-}
