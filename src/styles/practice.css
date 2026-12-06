@@ -303,6 +303,29 @@
   right: auto;
 }
 
+/* 气泡朝人物一侧的小三角尾巴；不画长线，避免从嘴巴拉出一根线。 */
+.home__bubble-stack::after {
+  position: absolute;
+  bottom: 30px;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  border-top: 11px solid transparent;
+  border-bottom: 11px solid transparent;
+  content: '';
+  pointer-events: none;
+}
+
+.home__bubble-stack--right::after {
+  left: -18px;
+  border-right: 20px solid var(--color-bubble-bg);
+}
+
+.home__bubble-stack:not(.home__bubble-stack--right)::after {
+  right: -18px;
+  border-left: 20px solid var(--color-bubble-bg);
+}
+
 .home__bubble-stack--right .home__bubble-tail {
   right: auto;
   left: -60px;

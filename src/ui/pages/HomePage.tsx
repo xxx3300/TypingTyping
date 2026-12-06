@@ -40,8 +40,6 @@ interface BubbleGeometry {
   readonly top: number;
   readonly width: number;
   readonly height: number;
-  readonly mouthX: number;
-  readonly mouthY: number;
   readonly stageWidth: number;
   readonly stageHeight: number;
 }
@@ -83,15 +81,11 @@ export default function HomePage(): ReactElement {
       const bubbleHeight = bubble.offsetHeight;
       if (stageWidth === 0 || bubbleWidth === 0) return;
 
-      const mouthX =
-        characterNode.offsetLeft -
-        characterNode.offsetWidth / 2 +
-        characterNode.offsetWidth * character.mouthX;
       const mouthY =
         characterNode.offsetTop + characterNode.offsetHeight * character.mouthY;
       const characterLeft = characterNode.offsetLeft - characterNode.offsetWidth / 2;
       const characterRight = characterLeft + characterNode.offsetWidth;
-      const gap = 56;
+      const gap = 28;
 
       let left =
         character.bubbleSide === 'right'
@@ -99,17 +93,15 @@ export default function HomePage(): ReactElement {
           : characterLeft - bubbleWidth - gap;
       left = Math.min(Math.max(8, left), stageWidth - bubbleWidth - 8);
 
-      // 气泡和嘴巴同高，放在角色脸侧；尾巴单独绘制，能跨过这段距离。
-      let top = mouthY - bubbleHeight / 2;
+      // 气泡在嘴巴斜上方、角色脸侧；尾巴从气泡下缘回勾到嘴巴，避免拉出一条横线。
+      let top = mouthY - bubbleHeight * 0.72;
       top = Math.min(Math.max(8, top), stageHeight - bubbleHeight - 8);
 
       setBubbleBox((current) => {
         if (
           current !== null &&
           Math.abs(current.left - left) < 0.5 &&
-          Math.abs(current.top - top) < 0.5 &&
-          Math.abs(current.mouthX - mouthX) < 0.5 &&
-          Math.abs(current.mouthY - mouthY) < 0.5
+          Math.abs(current.top - top) < 0.5
         ) {
           return current;
         }
@@ -118,8 +110,6 @@ export default function HomePage(): ReactElement {
           top,
           width: bubbleWidth,
           height: bubbleHeight,
-          mouthX,
-          mouthY,
           stageWidth,
           stageHeight,
         };
@@ -196,31 +186,6 @@ export default function HomePage(): ReactElement {
     enterLanguage(next);
   };
 
-  // 首页尾巴单独画在舞台坐标系里，从气泡内侧弯到嘴巴，避免气泡为了对嘴而离人物太远。
-  let tailPath: string | null = null;
-  let tailMid: { x: number; y: number } | null = null;
-  if (bubbleBox !== null) {
-    const startX =
-      character.bubbleSide === 'right'
-        ? bubbleBox.left
-        : bubbleBox.left + bubbleBox.width;
-    const startY = Math.min(
-      Math.max(bubbleBox.mouthY, bubbleBox.top + 20),
-      bubbleBox.top + bubbleBox.height - 20,
-    );
-    const { mouthX, mouthY } = bubbleBox;
-    const controlX = (startX + mouthX) / 2;
-    const controlY = (startY + mouthY) / 2 - 10;
-    tailPath = `M ${startX} ${startY} Q ${controlX} ${controlY} ${mouthX} ${mouthY}`;
-    const dx = mouthX - startX;
-    const dy = mouthY - startY;
-    const length = Math.hypot(dx, dy) || 1;
-    tailMid = {
-      x: mouthX - (dx / length) * 12,
-      y: mouthY - (dy / length) * 12,
-    };
-  }
-
   return (
     <section className="home">
       <div className="home__top">
@@ -270,41 +235,6 @@ export default function HomePage(): ReactElement {
               <PlayfulBubble text={bubbleText} tail={false} />
             </div>
           )}
-
-          {tailPath !== null && bubbleBox !== null && tailMid !== null ? (
-            <svg
-              className="home__mouth-tail"
-              viewBox={`0 0 ${bubbleBox.stageWidth} ${bubbleBox.stageHeight}`}
-              aria-hidden="true"
-            >
-              <path className="home__mouth-tail-halo" d={tailPath} />
-              <path className="home__mouth-tail-line" d={tailPath} />
-              <circle
-                className="home__mouth-tail-halo-ring"
-                cx={tailMid.x}
-                cy={tailMid.y}
-                r="9"
-              />
-              <circle
-                className="home__mouth-tail-halo-ring"
-                cx={bubbleBox.mouthX}
-                cy={bubbleBox.mouthY}
-                r="5.5"
-              />
-              <circle
-                className="home__mouth-tail-ring"
-                cx={tailMid.x}
-                cy={tailMid.y}
-                r="9"
-              />
-              <circle
-                className="home__mouth-tail-ring"
-                cx={bubbleBox.mouthX}
-                cy={bubbleBox.mouthY}
-                r="5.5"
-              />
-            </svg>
-          ) : null}
 
           <button
             type="button"
