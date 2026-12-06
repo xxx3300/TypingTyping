@@ -1,11 +1,11 @@
-# TypingTyping · M8 + M11 交接文档
+﻿# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
 
 ## 0. 快照
 
-- 最后提交：`8e027a5 修复: 打字页人物提到卡片底色之上、正文之下`。
+- 最后提交：`61cc50f M11 修复: 宠物台词统一以颜文字收尾`。
 - 本轮改动：
   - `src/core/colors.ts` / `colors.test.ts`：字符配色只剩默认 / 自定义；对比度计算与自定义回退；用例改为 282 全量。
   - `src/core/types.ts`：`AppearanceConfig` 去掉 `intensity / effectColor`；`ColorPresetId` 只剩 `default / custom`；保留 `SkinId` 与 `TypingPalette`。
