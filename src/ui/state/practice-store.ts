@@ -333,6 +333,8 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
       sessionId: get().sessionId + 1,
       resultVisible: false,
       imeNotice: null,
+      // 每开一局默认显示底部角色；避免上一局手动隐藏后新一局也看不到
+      companionVisible: true,
     });
   };
 

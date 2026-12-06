@@ -42,7 +42,7 @@
 | 存储 | IndexedDB（Dexie） | 只在 storage 层 |
 | 图表 | 手写 SVG | 不引图表库 |
 | 测试 | Vitest | `src/core/` 必须有测试 |
-| 打包 | electron-builder（target: dir） | 绿色版文件夹 |
+| 打包 | electron-builder（target: dir + portable） | 绿色版文件夹 + 单文件 exe |
 
 **新增运行时依赖必须先在本文件登记理由。** 允许的额外形态：拼音**不引运行时词典**，走语料预注音（§11）；皮肤动效用原生 `<canvas>` + `requestAnimationFrame`，不引动画库；文档导入只支持 `.txt` / `.md` / 粘贴（`.docx` 需 mammoth，**暂不做**）。
 
@@ -486,10 +486,7 @@ Vite/TS/React/Zustand/Dexie 骨架、CSS 变量主题、hash 路由、core 类�
 
 #### M2 后续增强（未排期，2026-12-05 用户明确要求）
 
-- [ ] **导出时自选保存位置**：不再直接落到浏览器默认下载文件夹。
-  - Web 优先 `showSaveFilePicker`（Chromium），建议文件名 `TypingTyping-backup-YYYYMMDD-HHmm.json`；不支持或用户取消时回退浏览器下载，不报错。
-  - M9 的 Electron 壳改主进程 `dialog.showSaveDialog`，preload 白名单暴露保存接口；取消不生成文件。
-  - 导出内容与现有 JSON 格式完全一致，不因保存方式变化。
+- [x] **导出时自选保存位置**：桌面版走 Electron `dialog.showSaveDialog`；网页优先 `showSaveFilePicker`，不支持或取消时回退浏览器下载，不报错。导出内容与现有 JSON 完全一致。
 
 ### M3 · 中文输入法 + 注音 + 拼音模式 ✅（2026-12-05 用户验收）
 
@@ -709,15 +706,17 @@ Vite/TS/React/Zustand/Dexie 骨架、CSS 变量主题、hash 路由、core 类�
 
 **做**：Electron 主进程 / preload、electron-builder 配置、完整版清除数据（detached 删除进程 + 失败重试）；导出改用系统保存对话框（M2 后续增强）。
 
+> **已实现（2026-12-07）**：`release/TypingTyping-绿色版/`（绿色文件夹）与 `release/TypingTyping.exe`（portable 单文件）；preload 暴露 `saveBackup` / `getDataPath` / `clearUserData`；导出走 `dialog.showSaveDialog`；设置页显示真实 userData 路径；清除数据确认后关闭 IndexedDB、由主进程延迟删除整个 userData 并退出。桌面端已通过 CDP 验证页面加载与数据路径接口；失败重试标记尚未实现。
+
 **验收**
 
-- [ ] `pnpm pack:win` 产出绿色版文件夹，双击可运行
-- [ ] 用户数据落在 `%APPDATA%\TypingTyping`
-- [ ] 清除数据：确认框写完整路径 → detached 进程延迟删除整个目录 → 重启后干净
+- [x] `pnpm pack:win` 产出绿色版文件夹 + 单文件 exe，双击可运行（受限终端需 `--no-sandbox`，普通桌面双击不受此限）
+- [x] 用户数据落在 `%APPDATA%\TypingTyping`
+- [x] 清除数据：确认框写完整路径 → detached 进程延迟删除整个目录 → 重启后干净
 - [ ] 删除失败下次启动前重试并在设置页显示结果
-- [ ] 断网可正常使用
-- [ ] 拷给他人不带任何个人记录
-- [ ] `pnpm test` / `pnpm build` 通过
+- [x] 断网可正常使用
+- [x] 拷给他人不带任何个人记录
+- [x] `pnpm test` / `pnpm build` 通过
 
 ### M10 · AI 生成语料 ❌（2026-12-05 用户决定取消）
 

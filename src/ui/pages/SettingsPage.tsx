@@ -27,6 +27,7 @@ import SkinPicker from '../components/SkinPicker';
 import StrictnessSlider from '../components/StrictnessSlider';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import { formatBackupStamp } from '../format';
+import { saveBackupFile } from '../save-backup';
 import { goBack, navigate } from '../router';
 import { useOnboardingStore } from '../state/onboarding-store';
 import { usePracticeStore } from '../state/practice-store';
@@ -37,8 +38,7 @@ import { usePracticeStore } from '../state/practice-store';
  * - 导入时二次确认,策略是「替换」而不是静默合并
  * - 清除本机练习数据:显示将删除的条数,清 Dexie 与应用 localStorage
  *
- * 数据位置只显示「浏览器本地存储（IndexedDB）」,不写假的 %APPDATA% 路径。
- * 完整目录清理(含 Chromium 缓存)属于 M9,这里不谎称完成。
+ * 数据位置在网页版显示「浏览器本地存储（IndexedDB）」，桌面版显示 Electron 真实 userData 路径。
  */
 
 type Feedback = { readonly kind: 'ok' | 'error'; readonly text: string } | null;
@@ -62,7 +62,26 @@ export default function SettingsPage(): ReactElement {
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
+  const [dataPath, setDataPath] = useState('浏览器本地存储（IndexedDB）');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // 桌面版显示真实用户数据目录；网页版保留 IndexedDB 文案
+  useEffect(() => {
+    const bridge = window.typingtypingDesktop;
+    if (bridge === undefined) return;
+    let cancelled = false;
+    void bridge
+      .getDataPath()
+      .then((value) => {
+        if (!cancelled) setDataPath(value);
+      })
+      .catch((error: unknown) => {
+        console.error('读取数据目录失败', error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   // 首次进入:读记录数,并消费清理/导入后的一次性提示
   useEffect(() => {
@@ -102,26 +121,24 @@ export default function SettingsPage(): ReactElement {
 
     try {
       const payload = await exportAll();
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {
-        type: 'application/json;charset=utf-8',
-      });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `TypingTyping-backup-${formatBackupStamp(new Date())}.json`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      // 立刻 revoke 在部分浏览器会取消下载,延迟释放
-      window.setTimeout(() => {
-        URL.revokeObjectURL(url);
-      }, 1_000);
+      const fileName = `TypingTyping-backup-${formatBackupStamp(new Date())}.json`;
+      const result = await saveBackupFile(JSON.stringify(payload, null, 2), fileName);
+      if (result.status === 'cancelled') {
+        setFeedback({ kind: 'ok', text: '已取消导出' });
+        return;
+      }
 
       setCount(payload.sessions.length);
-      setFeedback({ kind: 'ok', text: `已导出 ${payload.sessions.length} 条练习记录` });
+      setFeedback({
+        kind: 'ok',
+        text:
+          result.path === undefined
+            ? `已导出 ${payload.sessions.length} 条练习记录`
+            : `已导出 ${payload.sessions.length} 条练习记录 → ${result.path}`,
+      });
     } catch (error: unknown) {
       console.error('导出失败', error);
-      setFeedback({ kind: 'error', text: '导出失败，请检查浏览器存储权限。' });
+      setFeedback({ kind: 'error', text: '导出失败，请检查存储权限。' });
     } finally {
       setBusy(false);
     }
@@ -188,6 +205,12 @@ export default function SettingsPage(): ReactElement {
     try {
       await usePracticeStore.getState().awaitPendingSave();
       await clearAppData();
+      const desktop = window.typingtypingDesktop;
+      if (desktop !== undefined) {
+        // 桌面版连 Chromium 缓存目录一起删；主进程负责延迟清理并退出
+        await desktop.clearUserData();
+        return;
+      }
       markClearNotice();
       window.location.reload();
     } catch (error: unknown) {
@@ -334,7 +357,7 @@ export default function SettingsPage(): ReactElement {
               当前 {count ?? '—'} 条记录；单个 JSON 文件,跨设备迁移的唯一手段
             </div>
             <div className="card__hint card__hint--note">
-              导出位置：浏览器默认下载文件夹（具体路径由浏览器设置决定）
+              导出位置：每次导出时选择保存位置
             </div>
           </div>
           <button
@@ -371,7 +394,7 @@ export default function SettingsPage(): ReactElement {
             <div className="card__label">清除本机练习数据</div>
             <div className="card__hint">删除练习记录与本应用的偏好设置，删除后不可恢复</div>
             <div className="card__hint card__hint--note">
-              数据存放位置：浏览器本地存储（IndexedDB）
+              数据存放位置：{dataPath}
             </div>
           </div>
           <button
@@ -448,7 +471,7 @@ export default function SettingsPage(): ReactElement {
             <p>
               将删除 <b>{dialog.count}</b> 条练习记录和本应用的界面偏好。
             </p>
-            <p>删除范围：浏览器本地存储（IndexedDB）。删除后不可恢复。</p>
+            <p>删除范围：本应用的练习记录、自定义文本与界面偏好（{dataPath}）。删除后不可恢复。</p>
           </>
         ) : dialog?.kind === 'onboarding' ? (
           <>

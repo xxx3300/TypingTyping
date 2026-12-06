@@ -11,10 +11,11 @@
 #   默认不跑依赖的 install 脚本。本机沙箱下 pnpm 执行生命周期脚本时
 #   无法 spawn 子进程(EPERM),因此显式关闭:
 #     - esbuild:平台二进制在 @esbuild/win32-x64 包里,不跑脚本也能用
-#     - electron:打包阶段单独处理(见 docs/PLAN.md M6)
+#     - electron:需要执行 postinstall 下载 Electron 运行时,因此放行
 #   显式写 false 而不是省略,否则 pnpm 会以 ERR_PNPM_IGNORED_BUILDS 中止安装。
+#   electron 必须为 true,安装时才能下载运行所需的二进制。
 nodeLinker: hoisted
 
 allowBuilds:
   esbuild: false
-  electron: false
+  electron: true
