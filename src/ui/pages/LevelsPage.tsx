@@ -8,7 +8,13 @@ import {
   isLevelUnlocked,
   LEVEL_CONTENT_ID,
 } from '../../core/levels';
-import { readNewbieDone, readUnlockedLevels, writeUnlockedLevels } from '../../storage/prefs';
+import {
+  readLatestUnlockedLevel,
+  readNewbieDone,
+  readUnlockedLevels,
+  writeLatestUnlockedLevel,
+  writeUnlockedLevels,
+} from '../../storage/prefs';
 import { listSessions } from '../../storage/sessions';
 import BackButton from '../components/BackButton';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -34,6 +40,9 @@ export default function LevelsPage(): ReactElement {
   const [lockedLevelId, setLockedLevelId] = useState<number | null>(null);
   const [unlockedLevelIds, setUnlockedLevelIds] = useState<ReadonlySet<number>>(
     () => readUnlockedLevels(language),
+  );
+  const [latestUnlockedId, setLatestUnlockedId] = useState<number | null>(() =>
+    readLatestUnlockedLevel(language),
   );
   const hydrateLevelStars = usePracticeStore((state) => state.hydrateLevelStars);
   const startKeyTransition = useKeyTransitionStore((state) => state.start);
@@ -86,6 +95,7 @@ export default function LevelsPage(): ReactElement {
   // 切换语言后重新读取手动解锁的关卡
   useEffect(() => {
     setUnlockedLevelIds(readUnlockedLevels(language));
+    setLatestUnlockedId(readLatestUnlockedLevel(language));
   }, [language]);
 
   // 切换语言后回到第一章（页面通常会重新挂载，这里兜底）
@@ -157,6 +167,8 @@ export default function LevelsPage(): ReactElement {
     next.add(lockedLevel.id);
     setUnlockedLevelIds(next);
     writeUnlockedLevels(language, next);
+    setLatestUnlockedId(lockedLevel.id);
+    writeLatestUnlockedLevel(language, lockedLevel.id);
     setLockedLevelId(null);
   };
 
@@ -266,13 +278,22 @@ export default function LevelsPage(): ReactElement {
                 const stars = starsForLanguage[level.id] ?? 0;
                 const unlocked =
                   isLevelUnlocked(level.id, completed) || unlockedLevelIds.has(level.id);
+                const newlyUnlocked = unlocked && latestUnlockedId === level.id;
                 return (
                   <button
                     type="button"
-                    className={unlocked ? 'level-card' : 'level-card level-card--locked'}
+                    className={[
+                      'level-card',
+                      unlocked ? '' : 'level-card--locked',
+                      newlyUnlocked ? 'level-card--newly-unlocked' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
                     key={level.id}
                     aria-disabled={!unlocked}
-                    aria-label={`${level.title}，${stars} 星${unlocked ? '' : '，未解锁'}`}
+                    aria-label={`${level.title}，${stars} 星${
+                      unlocked ? '' : '，未解锁'
+                    }${newlyUnlocked ? '，刚解锁' : ''}`}
                     onClick={(event) => {
                       if (!unlocked) {
                         setLockedLevelId(level.id);

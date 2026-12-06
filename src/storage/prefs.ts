@@ -47,6 +47,7 @@ const ONBOARDING_CHOICE_KEY = 'typingtyping.onboardingChoice';
 const ONBOARDING_SEEN_KEY = 'typingtyping.onboardingSeen';
 const NEWBIE_PROGRESS_KEY = 'typingtyping.newbieProgress';
 const UNLOCKED_LEVELS_KEY = 'typingtyping.unlockedLevels';
+const LATEST_UNLOCKED_KEY = 'typingtyping.latestUnlockedLevel';
 
 /** 一次性提示:清理完成 / 导入完成。只放在 sessionStorage,刷新一次即消费 */
 const CLEAR_NOTICE_KEY = 'typingtyping.notice.cleared';
@@ -267,6 +268,30 @@ export function writeUnlockedLevels(
   }
 }
 
+/** 最近一次手动解锁的关卡 id（按语言分开） */
+function latestUnlockedKey(language: Language): string {
+  return `${LATEST_UNLOCKED_KEY}.${language}`;
+}
+
+export function readLatestUnlockedLevel(language: Language): number | null {
+  try {
+    const raw = window.localStorage.getItem(latestUnlockedKey(language));
+    if (raw === null) return null;
+    const parsed = Number.parseInt(raw, 10);
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeLatestUnlockedLevel(language: Language, levelId: number): void {
+  try {
+    window.localStorage.setItem(latestUnlockedKey(language), String(levelId));
+  } catch {
+    // 忽略写入失败
+  }
+}
+
 /** 读取首次引导选择；未选过或值非法返回 null */
 export function readOnboardingChoice(): OnboardingChoice | null {
   try {
@@ -387,6 +412,8 @@ export function clearPreferences(): void {
     window.localStorage.removeItem(NEWBIE_PROGRESS_KEY);
     window.localStorage.removeItem(unlockedLevelsKey('en'));
     window.localStorage.removeItem(unlockedLevelsKey('zh'));
+    window.localStorage.removeItem(latestUnlockedKey('en'));
+    window.localStorage.removeItem(latestUnlockedKey('zh'));
   } catch {
     // 忽略失败
   }

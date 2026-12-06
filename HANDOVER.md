@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -163,8 +163,9 @@
 - **关卡手动解锁**：未解锁关卡弹窗改为「解锁关卡」，只有一个「解锁」按钮，去掉「先完成上一关」说明；点击立即写入按语言分开的 `typingtyping.unlockedLevels.<lang>`，卡片马上解锁，刷新后仍保留。正常完成上一关自动解锁下一关的逻辑不变。
 - **拖尾碎屑**：滑动掉落由每 60ms 6–9 个改为 **9–12 个**，尺寸由 2.5–5px 改为 **4.5–8.5px**；长按碎屑约 **34%** 初速度向上（140–280px/s），先弹起再被重力拉下，其余仍向下。
 - **生气符号素材替换**：把 `xiaoyunyun_images/生气符号.png` 裁掉透明边、补成方形并缩到 192×192，输出 `src/assets/anger-symbol.webp`；`AngerMark` 改为引用该 WebP，保留脉冲动效和锁定位置；锚点从人物左上角外 10px 收紧到 **6px**。
-- **未解锁锁图标**：关卡卡片右上角的「未解锁」文字改为自绘 `LockIcon`（24px 圆框、13px 锁形），卡片 `aria-label` 仍保留「未解锁」；点击锁定卡片仍弹「解锁关卡」。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/level-lock-icon.png`、`anger-user-drawn.png`、`result-delete-hidden.png`、`result-delete-half2.png`、`unlock-dialog.png` 等。
+- **未解锁锁图标**：关卡卡片右上角的「未解锁」文字改为自绘 `LockIcon`（28px 圆框、17px 实心锁、主题色描边 / 锁体），锁定卡片透明度 0.48 → **0.55**；卡片 `aria-label` 仍保留「未解锁」。
+- **最近解锁高亮**：新增 `typingtyping.latestUnlockedLevel.<lang>`，手动解锁后记录本次关卡；该关卡用**主题色边框 + 主题色底 + 主题色编号 + 外发光**标出，`aria-label` 追加「刚解锁」。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/level-unlock-highlight2.png`、`anger-closer.png`、`anger-user-drawn.png` 等。
 
 ## 8. 下一步
 
