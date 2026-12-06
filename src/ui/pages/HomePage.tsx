@@ -12,6 +12,7 @@ import {
   type FullCharacter,
 } from '../characters';
 import { navigate } from '../router';
+import { useOnboardingStore } from '../state/onboarding-store';
 import { usePracticeStore } from '../state/practice-store';
 
 /**
@@ -39,6 +40,8 @@ export default function HomePage(): ReactElement {
   const language = usePracticeStore((state) => state.language);
   const setLanguage = usePracticeStore((state) => state.setLanguage);
   const engine = usePracticeStore((state) => state.engine);
+  const onboardingChoice = useOnboardingStore((state) => state.choice);
+  const showLanguageChoice = useOnboardingStore((state) => state.showLanguageChoice);
   const [pendingLanguage, setPendingLanguage] = useState<Language | null>(null);
   const [bubblePhase, setBubblePhase] = useState<BubblePhase>('in');
   const [bubbleIndex, setBubbleIndex] = useState(() => pickIndex(MASCOT_LINES.length));
@@ -77,26 +80,31 @@ export default function HomePage(): ReactElement {
   const characterSide = character.bubbleSide === 'left' ? 'right' : 'left';
   const bubbleText = MASCOT_LINES[bubbleIndex] ?? MASCOT_LINES[0];
 
-  /** 练习还没结束就切语言会丢掉这一局,先确认(§9.4) */
-  const requestLanguage = (next: Language): void => {
-    if (next === language) {
-      navigate('/levels');
+  /** 真正进入所选语言；没选过新手 / 老手时先弹选择卡 */
+  const enterLanguage = (next: Language): void => {
+    if (onboardingChoice === null) {
+      showLanguageChoice(next);
       return;
     }
+    if (next !== language) setLanguage(next);
+    navigate('/levels');
+  };
+
+  /** 练习还没结束就切语言会丢掉这一局,先确认(§9.4) */
+  const requestLanguage = (next: Language): void => {
     const inProgress = engine.startedAt !== null && engine.endedAt === null;
-    if (inProgress) {
+    if (next !== language && inProgress) {
       setPendingLanguage(next);
       return;
     }
-    setLanguage(next);
-    navigate('/levels');
+    enterLanguage(next);
   };
 
   const confirmLanguage = (): void => {
     if (pendingLanguage === null) return;
-    setLanguage(pendingLanguage);
+    const next = pendingLanguage;
     setPendingLanguage(null);
-    navigate('/levels');
+    enterLanguage(next);
   };
 
   return (

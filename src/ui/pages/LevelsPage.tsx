@@ -26,7 +26,6 @@ import { usePracticeStore } from '../state/practice-store';
 export default function LevelsPage(): ReactElement {
   const language = usePracticeStore((state) => state.language);
   const startLevel = usePracticeStore((state) => state.startLevel);
-  const startNewbie = usePracticeStore((state) => state.startNewbie);
   const levelStars = usePracticeStore((state) => state.levelStars);
   const run = usePracticeStore((state) => state.run);
   const [newbieDone] = useState(readNewbieDone);
@@ -97,8 +96,7 @@ export default function LevelsPage(): ReactElement {
   };
 
   const openNewbie = (): void => {
-    startNewbie();
-    navigate('/practice');
+    navigate('/newbie');
   };
 
   const activeDone =

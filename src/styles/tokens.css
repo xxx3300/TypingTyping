@@ -35,6 +35,12 @@
   --color-star: #b87900;
   --color-on-accent: #ffffff;
 
+  /* 指法配色：键盘与手部示意图共用，颜色只表示手指，不表示对错 */
+  --finger-pinky: #e879b9;
+  --finger-ring: #9b7df0;
+  --finger-middle: #4d9bea;
+  --finger-index: #35b58a;
+
   /* 统计页图表:英文 / 中文各一根线,单位不同但各自成图 */
   --color-series-en: #6c4cff;
   --color-series-zh: #d94c86;

@@ -14,6 +14,7 @@ import {
   type PracticeConfig,
   type ZhFont,
 } from '../core/types';
+import { NEWBIE_LESSON_COUNT } from '../core/newbie';
 
 /** 界面主题偏好 */
 export type ThemeMode = 'light' | 'dark' | 'system';
@@ -21,11 +22,24 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 /** 主题全集 */
 export const THEME_MODES = ['light', 'dark', 'system'] as const satisfies readonly ThemeMode[];
 
+/** 首次引导选择：新手 / 老手。未选择时悄悄跳过，不写值 */
+export type OnboardingChoice = 'newbie' | 'veteran';
+
+/** 新手村进度。只存进度与最佳准确率，不是练习成绩 */
+export interface NewbieProgress {
+  readonly completed: readonly number[];
+  /** lessonId（字符串键）→ 最佳准确率 */
+  readonly bestAccuracy: Readonly<Record<string, number>>;
+}
+
 const THEME_KEY = 'typingtyping.theme';
 const PRACTICE_KEY = 'typingtyping.practice';
 const LANGUAGE_KEY = 'typingtyping.language';
 const ZH_FONT_KEY = 'typingtyping.zhFont';
 const NEWBIE_DONE_KEY = 'typingtyping.newbieDone';
+const ONBOARDING_CHOICE_KEY = 'typingtyping.onboardingChoice';
+const ONBOARDING_SEEN_KEY = 'typingtyping.onboardingSeen';
+const NEWBIE_PROGRESS_KEY = 'typingtyping.newbieProgress';
 
 /** 一次性提示:清理完成 / 导入完成。只放在 sessionStorage,刷新一次即消费 */
 const CLEAR_NOTICE_KEY = 'typingtyping.notice.cleared';
@@ -157,6 +171,109 @@ export function writeNewbieDone(): void {
   }
 }
 
+/** 读取首次引导选择；未选过或值非法返回 null */
+export function readOnboardingChoice(): OnboardingChoice | null {
+  try {
+    const raw = window.localStorage.getItem(ONBOARDING_CHOICE_KEY);
+    return raw === 'newbie' || raw === 'veteran' ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 写入首次引导选择 */
+export function writeOnboardingChoice(choice: OnboardingChoice): void {
+  try {
+    window.localStorage.setItem(ONBOARDING_CHOICE_KEY, choice);
+  } catch {
+    // 忽略失败
+  }
+}
+
+/** 是否已经看过启动动画；用于判断首次打开 */
+export function readOnboardingSeen(): boolean {
+  try {
+    return window.localStorage.getItem(ONBOARDING_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** 标记已经看过启动动画（跳过选择也算） */
+export function writeOnboardingSeen(): void {
+  try {
+    window.localStorage.setItem(ONBOARDING_SEEN_KEY, '1');
+  } catch {
+    // 忽略失败
+  }
+}
+
+/** 读取新手村进度；坏数据回退为空进度，不让村庄打不开 */
+export function readNewbieProgress(): NewbieProgress {
+  try {
+    const raw = window.localStorage.getItem(NEWBIE_PROGRESS_KEY);
+    if (raw === null) return { completed: [], bestAccuracy: {} };
+
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) {
+      return { completed: [], bestAccuracy: {} };
+    }
+
+    const record = parsed as Record<string, unknown>;
+    const rawCompleted = record['completed'];
+    const rawBest = record['bestAccuracy'];
+    const completed = Array.isArray(rawCompleted)
+      ? Array.from(
+          new Set(
+            rawCompleted.filter(
+              (value): value is number =>
+                Number.isInteger(value) &&
+                value >= 1 &&
+                value <= NEWBIE_LESSON_COUNT,
+            ),
+          ),
+        ).sort((a, b) => a - b)
+      : [];
+
+    const bestAccuracy: Record<string, number> = {};
+    if (typeof rawBest === 'object' && rawBest !== null) {
+      for (const [key, value] of Object.entries(rawBest as Record<string, unknown>)) {
+        if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100) {
+          bestAccuracy[key] = value;
+        }
+      }
+    }
+
+    return { completed, bestAccuracy };
+  } catch {
+    return { completed: [], bestAccuracy: {} };
+  }
+}
+
+/** 写入新手村进度 */
+export function writeNewbieProgress(progress: NewbieProgress): void {
+  try {
+    window.localStorage.setItem(NEWBIE_PROGRESS_KEY, JSON.stringify(progress));
+  } catch {
+    // 忽略失败
+  }
+}
+
+/**
+ * 清空新手引导相关状态。
+ * 设置页「重新开始」与清除全部数据都会用到；只删自己的键。
+ */
+export function resetNewbiePrefs(): void {
+  try {
+    window.localStorage.removeItem(NEWBIE_DONE_KEY);
+    window.localStorage.removeItem(ONBOARDING_CHOICE_KEY);
+    window.localStorage.removeItem(ONBOARDING_SEEN_KEY);
+    window.localStorage.removeItem(NEWBIE_PROGRESS_KEY);
+  } catch {
+    // 忽略失败
+  }
+}
+
 /**
  * 清除本应用写入 localStorage 的偏好。
  * 只删自己的键,不动同源下别人的数据。
@@ -168,6 +285,9 @@ export function clearPreferences(): void {
     window.localStorage.removeItem(LANGUAGE_KEY);
     window.localStorage.removeItem(ZH_FONT_KEY);
     window.localStorage.removeItem(NEWBIE_DONE_KEY);
+    window.localStorage.removeItem(ONBOARDING_CHOICE_KEY);
+    window.localStorage.removeItem(ONBOARDING_SEEN_KEY);
+    window.localStorage.removeItem(NEWBIE_PROGRESS_KEY);
   } catch {
     // 忽略失败
   }

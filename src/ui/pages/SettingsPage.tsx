@@ -10,6 +10,7 @@ import {
   consumeImportNotice,
   markClearNotice,
   markImportNotice,
+  resetNewbiePrefs,
 } from '../../storage/prefs';
 import {
   clearAppData,
@@ -23,7 +24,8 @@ import FontSwitcher from '../components/FontSwitcher';
 import PageCompanion from '../components/PageCompanion';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import { formatBackupStamp } from '../format';
-import { goBack } from '../router';
+import { goBack, navigate } from '../router';
+import { useOnboardingStore } from '../state/onboarding-store';
 import { usePracticeStore } from '../state/practice-store';
 
 /**
@@ -46,11 +48,13 @@ type DialogState =
       readonly currentCount: number;
       readonly notes: readonly string[];
     }
+  | { readonly kind: 'onboarding' }
   | null;
 
 export default function SettingsPage(): ReactElement {
   const detectReversal = usePracticeStore((state) => state.config.detectReversal);
   const setDetectReversal = usePracticeStore((state) => state.setDetectReversal);
+  const replayOnboarding = useOnboardingStore((state) => state.replay);
   const [count, setCount] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback>(null);
@@ -212,6 +216,18 @@ export default function SettingsPage(): ReactElement {
     if (!busy) setDialog(null);
   };
 
+  const handleOpenOnboarding = (): void => {
+    if (busy) return;
+    setDialog({ kind: 'onboarding' });
+  };
+
+  const handleConfirmOnboarding = (): void => {
+    resetNewbiePrefs();
+    replayOnboarding();
+    setDialog(null);
+    navigate('/');
+  };
+
   return (
     <section className="page page--companion settings-page">
       <div className="page__nav">
@@ -270,6 +286,16 @@ export default function SettingsPage(): ReactElement {
               <span className="switch__thumb" aria-hidden="true" />
             </button>
           </div>
+        </div>
+
+        <div className="card__row">
+          <div>
+            <div className="card__label">新手引导</div>
+            <div className="card__hint">从 F / J 的凸点重新走一遍新手村，进度会清空</div>
+          </div>
+          <button type="button" className="button" disabled={busy} onClick={handleOpenOnboarding}>
+            重新开始
+          </button>
         </div>
       </div>
 
@@ -361,8 +387,20 @@ export default function SettingsPage(): ReactElement {
 
       <ConfirmDialog
         open={dialog !== null}
-        title={dialog?.kind === 'clear' ? '清除本机练习数据？' : '用备份替换当前数据？'}
-        confirmLabel={dialog?.kind === 'clear' ? '确认清除' : '替换并导入'}
+        title={
+          dialog?.kind === 'clear'
+            ? '清除本机练习数据？'
+            : dialog?.kind === 'onboarding'
+              ? '重新开始新手引导？'
+              : '用备份替换当前数据？'
+        }
+        confirmLabel={
+          dialog?.kind === 'clear'
+            ? '确认清除'
+            : dialog?.kind === 'onboarding'
+              ? '重新开始'
+              : '替换并导入'
+        }
         danger={dialog?.kind === 'clear'}
         busy={busy}
         onCancel={closeDialog}
@@ -371,6 +409,8 @@ export default function SettingsPage(): ReactElement {
             void handleConfirmClear();
           } else if (dialog?.kind === 'import') {
             void handleConfirmImport();
+          } else if (dialog?.kind === 'onboarding') {
+            handleConfirmOnboarding();
           }
         }}
       >
@@ -380,6 +420,11 @@ export default function SettingsPage(): ReactElement {
               将删除 <b>{dialog.count}</b> 条练习记录和本应用的界面偏好。
             </p>
             <p>删除范围：浏览器本地存储（IndexedDB）。删除后不可恢复。</p>
+          </>
+        ) : dialog?.kind === 'onboarding' ? (
+          <>
+            <p>新手村进度与「新手 / 老手」选择会被重置。</p>
+            <p>确认后会回到启动动画，重新选择起点；正式练习记录不受影响。</p>
           </>
         ) : dialog?.kind === 'import' ? (
           <>

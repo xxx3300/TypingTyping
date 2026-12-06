@@ -1,10 +1,12 @@
 import type { ReactElement } from 'react';
 
 import KeyTransitionHost from './components/KeyTransitionHost';
+import OnboardingHost from './components/OnboardingHost';
 import CustomTextPage from './pages/CustomTextPage';
 import DrillsPage from './pages/DrillsPage';
 import HomePage from './pages/HomePage';
 import LevelsPage from './pages/LevelsPage';
+import NewbieVillagePage from './pages/NewbieVillagePage';
 import PracticePage from './pages/PracticePage';
 import ResultPage from './pages/ResultPage';
 import SettingsPage from './pages/SettingsPage';
@@ -18,6 +20,8 @@ function renderPage(route: RoutePath): ReactElement {
       return <HomePage />;
     case '/levels':
       return <LevelsPage />;
+    case '/newbie':
+      return <NewbieVillagePage />;
     case '/custom':
       return <CustomTextPage />;
     case '/drills':
@@ -46,6 +50,7 @@ export default function App(): ReactElement {
     <div className="app">
       <main className="app__main">{renderPage(route)}</main>
       <KeyTransitionHost />
+      <OnboardingHost />
     </div>
   );
 }
