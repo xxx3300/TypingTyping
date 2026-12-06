@@ -56,10 +56,10 @@ function buildGeometry(source: KeyTransitionSource): Geometry {
   const height = Math.max(1, source.height);
   const dx = window.innerWidth / 2 - (source.left + width / 2);
   const dy = window.innerHeight / 2 - (source.top + height / 2);
-  // 卡片只稍微缩小；到中心后再变成 112×112 的键帽
+  // 卡片只稍微缩小；保持卡片比例，不再变成正方形
   const moveScale = 0.82;
   const coverScale =
-    Math.max(window.innerWidth / 112, window.innerHeight / 112) + 0.08;
+    Math.max(window.innerWidth / width, window.innerHeight / height) + 0.08;
 
   return {
     left: source.left,
@@ -175,12 +175,7 @@ export default function KeyTransitionHost(): ReactElement | null {
   if (phase === 'keycap' || phase === 'expand' || phase === 'fade') {
     cardClasses.push('is-keycap');
   }
-
-  const keyClasses = ['level-launch__key'];
-  if (phase === 'keycap' || phase === 'expand' || phase === 'fade') {
-    keyClasses.push('is-visible');
-  }
-  if (phase === 'expand' || phase === 'fade') keyClasses.push('is-expanding');
+  if (phase === 'expand' || phase === 'fade') cardClasses.push('is-expanding');
 
   return (
     <div
@@ -230,9 +225,6 @@ export default function KeyTransitionHost(): ReactElement | null {
             ))}
           </span>
         </div>
-      </div>
-
-      <div className={keyClasses.join(' ')}>
         <span className="level-launch__key-label">{geometry.label}</span>
       </div>
     </div>
