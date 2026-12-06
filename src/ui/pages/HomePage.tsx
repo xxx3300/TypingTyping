@@ -91,7 +91,7 @@ export default function HomePage(): ReactElement {
         characterNode.offsetTop + characterNode.offsetHeight * character.mouthY;
       const characterLeft = characterNode.offsetLeft - characterNode.offsetWidth / 2;
       const characterRight = characterLeft + characterNode.offsetWidth;
-      const gap = 18;
+      const gap = 56;
 
       let left =
         character.bubbleSide === 'right'

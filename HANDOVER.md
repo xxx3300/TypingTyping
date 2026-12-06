@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -150,7 +150,9 @@
 - **首页气泡贴脸**：气泡改为贴在角色脸侧（与角色边缘约 18px、垂直与嘴巴同高），按舞台宽度夹紧防裁切；尾巴用独立 SVG 从气泡内缘弯到嘴巴，不再靠气泡外移对嘴；去掉气泡浮动，避免尾巴与气泡脱节。`FullCharacter` 增加 `mouthX`。
 - **打字页人物层级**：`.practice-companion` 从 `z-index: 0` 提到 **1**，`.typing` 取消 stacking context、其 `::before` 底色降到 0，`typing__viewport` 与 `.chart` 提到 2；人物从打字区底色上方透出，但正文和折线仍压在人物上面；人物改为 `pointer-events: none`，不抢输入焦点。
 - **拖尾长按**：`SkinCanvas` 增加 `pressed` 状态；pointerdown 后即使不移动也每 90ms 生成 8–12 个碎屑，pointerup / pointercancel / window blur 停止；点击仍保留 40 个初始爆发。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`。
+- **第 1 关评级**：保送 5 星增加 `accuracy ≥ 80 && speed > 0` 条件；全错不再 5 星，按正常封顶为 1 星；`rating.test.ts` 增加全错用例。
+- **首页气泡距离**：气泡与角色边缘间距从 18 加到 **56 CSS px**，仍保持尾巴圆环在嘴巴、气泡在舞台内不裁切；实测角色右边与气泡左边约 48 物理 px（zoom 0.85），无重叠。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap56.png`。
 
 ## 8. 下一步
 

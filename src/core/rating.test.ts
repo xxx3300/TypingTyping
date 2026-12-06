@@ -48,6 +48,17 @@ describe('§8.3.1 闯关难度曲线', () => {
     expect(result.score).toBe(100);
   });
 
+  it('第 1 关全错不能拿 5 星', () => {
+    const result = computeRating({
+      speed: 0,
+      accuracy: 0,
+      durationMs: RATED_DURATION,
+      levelIndex: 1,
+    });
+    expect(result.stars).toBe(1);
+    expect(result.score).toBe(0);
+  });
+
   it('30 WPM / 92% 在第 2 / 10 / 20 关分别是 4 / 3 / 3 星', () => {
     const stars = [2, 10, 20].map(
       (levelIndex) =>
