@@ -9,7 +9,7 @@
 
 ## 0. 快照
 
-- 最后提交：`a4409b7 修复: 数据目录内置并改液态玻璃顶栏`。
+- 最后提交：`e9f7da8 文档: 更新交接提交号`。
 - 本轮改动：
   - **2026-12-07 图标 / 清理重试 / 路径**：圆形 logo 去白底生成 `build/icon.ico`、`build/icon.png`、`electron/assets/icon.png`、`public/favicon.png`；窗口 / exe / favicon 全部换标。清除数据在 `data/` 同级写 `TypingTyping.cleanup-pending`，启动时在创建窗口前重试删除并在设置页提示成功 / 仍被占用。设置页显示真实数据目录（桌面加「物理目录」）；导出后把完整文件路径记到 `typingtyping.lastExportPath`，显示为「上次导出：…」。
   - **2026-12-07 打包 / 导出 / 角色**：新增 `electron/main.cjs` + `preload.cjs` + `launcher/Launcher.cs`、`src/desktop.d.ts`、`src/ui/save-backup.ts`；`package.json` 增加 `main` / `build` / `pack:win`，只输出 `release/TypingTyping/`（启动器 `TypingTyping.exe` + 主程序 `TypingTypingApp.exe`）；SettingsPage 导出改「另存为」、动态显示真实数据目录、桌面清除整个 userData；每局开始重置底部角色显示。
