@@ -5,8 +5,8 @@
 
 ## 0. 快照
 
-- 最后提交：`6df6f97 M7 修复: 精简选择卡与说明注释，关卡卡片变形转场`。
-- 上一阶段：`8da60d4 M7 功能: 新手村 16 关与首次选择、启动动画`；`af64bcb M6 完成版`。
+- 最后提交：`c7fc04d M7 修复: 卡片转场后回到页面顶部`。
+- 上一阶段：`6df6f97 M7 修复: 精简选择卡与说明注释，关卡卡片变形转场`；`8da60d4 M7 功能: 新手村 16 关与首次选择、启动动画`；`af64bcb M6 完成版`。
 - 本轮改动：
   - `src/core/newbie.ts` / `newbie.test.ts`（新增）：16 关课程（15 个左右手对称键位 + 毕业挑战）、键盘三排、指法映射、顺序解锁、95% 达标判断。
   - `src/storage/prefs.ts`：新增 `onboardingChoice` / `onboardingSeen` / `newbieProgress` 的读写与 `resetNewbiePrefs`；清除数据时一并删除。
