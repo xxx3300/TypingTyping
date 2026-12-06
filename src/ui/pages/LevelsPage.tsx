@@ -175,7 +175,9 @@ export default function LevelsPage(): ReactElement {
                 aria-selected={active}
                 className={active ? 'chapter-tab chapter-tab--active' : 'chapter-tab'}
                 key={chapter.id}
-                title={`${chapter.title} · ${chapter.author}`}
+                title={`${chapter.title}${
+                  chapter.titleZh === undefined ? '' : `（${chapter.titleZh}）`
+                } · ${chapter.author}`}
                 onClick={() => {
                   setActiveChapterId(chapter.id);
                 }}
@@ -195,7 +197,14 @@ export default function LevelsPage(): ReactElement {
         {activeChapter === undefined ? null : (
           <>
             <div className="levels__chapter-head">
-              <h3 className="levels__chapter-title">{activeChapter.title}</h3>
+              <h3 className="levels__chapter-title">
+                {activeChapter.title}
+                {activeChapter.titleZh === undefined ? null : (
+                  <span className="levels__chapter-title-zh">
+                    （{activeChapter.titleZh}）
+                  </span>
+                )}
+              </h3>
               <span className="levels__chapter-meta">
                 {activeChapter.author} · 本章 {activeDone}/{activeChapter.levels.length}
               </span>

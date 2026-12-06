@@ -22,7 +22,7 @@
   - `src/content/content.test.ts` / `src/core/session.test.ts` / `src/core/stats.test.ts` 适配
   - `AGENTS.md`（M6 已实现口径与验收清单）
   - `HANDOVER.md`（本文件）
-- 验证：`pnpm test` **19 文件 / 260 用例通过**；`pnpm build` 通过。
+- 验证：`pnpm test` **19 文件 / 261 用例通过**；`pnpm build` 通过。
 - 浏览器验收地址：`http://127.0.0.1:5199/`（`pnpm dev --port 5199 --host 127.0.0.1`）。
 - 下一步：用户按 M6 验收清单逐条确认；确认后才写 `M6 完成版` 并进入 M7。
 
@@ -44,14 +44,14 @@
 - **M3 ✅** 中文语料 498 字 + 160 词 + 8 段注音短文；注音管线；汉字 / 拼音双模式；模式不符提示；中文 20 关；四轮 UI 反馈；211 用例。
 - **M4 ✅** 7 / 30 / 90 天趋势 + 7 日均、年度热力图、连续天数、中英 PB；229 用例。
 - **M5 待验收**：自定义文本替代无尽、多篇管理、当前文本 PB、专项练习（18 组 × 10 篇）、打反检测；266 用例。
-- **M6 待验收**：中英各 300 关正式语料、30 章 × 10 关、章节标签、顺序解锁、旧 20 关成绩隔离；260 用例。
+- **M6 待验收**：中英各 300 关正式语料、30 章 × 10 关、章节标签、顺序解锁、旧 20 关成绩隔离；261 用例。
 
 ## 3. M6 已实现口径
 
 ### 3.1 语料
 
 - `src/content/level-texts.json`：`{ zh: LevelDefinition[300], en: LevelDefinition[300] }`，内联 import，无运行时 fetch。
-- 中文：朱自清《春》、鲁迅《从百草园到三味书屋》《雪》《藤野先生》+ 26 篇《古文观止》公版散文。
+- 中文：全部为近现代散文 / 议论文，无古文。朱自清《春》；鲁迅 13 篇（从百草园到三味书屋、雪、藤野先生、秋夜、风筝、一件小事、孔乙己、药、故乡、祝福、记念刘和珍君、论雷峰塔的倒掉、狂人日记）；毛泽东 16 篇（反对自由主义、纪念白求恩、为人民服务、愚公移山、五四运动、青年运动的方向、关心群众生活注意工作方法、改造我们的学习、整顿党的作风、反对党八股、关于领导方法的若干问题、党委会的工作方法、反对本本主义、中国社会各阶级的分析、星星之火可以燎原、抗日战争胜利后的时局和我们的方针）。
 - 英文：30 部 Project Gutenberg 公版书（Pride and Prejudice / Gatsby / Sherlock Holmes / A Christmas Carol / Great Expectations / Jane Eyre / Frankenstein / Dracula / Dorian Gray / The Time Machine / The War of the Worlds / The Invisible Man / Treasure Island / Jekyll and Hyde / Alice / Through the Looking-Glass / The Secret Garden / The Wizard of Oz / Little Women / The Call of the Wild / White Fang / Moby Dick / The Scarlet Letter / The Awakening / Heart of Darkness / The Hound of the Baskervilles / The Railway Children / Anne of Green Gables / A Little Princess / The Wind in the Willows）。
 - 每语言 30 章 × 10 关；中文每关 50–100 个汉字、带逐字预注音；英文每关 54–92 词、纯 ASCII、无对话引号。
 - 中文标题「春（一）」…「春（十）」；英文短关键词「Pride 1」…，卡片单行省略。
@@ -82,12 +82,12 @@ title / workTitle? / author / source / text / pinyin?
 
 ### 4.1 测试 / 构建
 
-- `pnpm test`：**19 文件 / 260 用例通过**。
+- `pnpm test`：**19 文件 / 261 用例通过**。
   - `core/levels.test.ts` 5 例：300 关常量、第 1 关开放、上一关完成才解锁、章节完成数。
   - `content/content.test.ts` 35 例：各 300 关、30 章 × 10、首关「春（一）/ Pride 1」、中文 50–100 字且注音对齐、英文 54–92 词纯 ASCII 无引号、章节连续。
   - `core/session.test.ts`：关卡 `contentId = levels-m6-2026-12`。
   - `core/stats.test.ts`：旧关卡记录不进入新 PB。
-- `pnpm build`：typecheck + Vite build 通过；JS 887 kB（语料内联），Vite 仅提示 chunk > 500 kB。
+- `pnpm build`：typecheck + Vite build 通过；JS 906 kB（语料内联），Vite 仅提示 chunk > 500 kB。
 
 ### 4.2 浏览器验收（2026-12-06，`127.0.0.1:5199`）
 
@@ -96,14 +96,16 @@ title / workTitle? / author / source / text / pinyin?
 - 中文第 1 关拼音模式实测：`春（一）` 53 个汉字、176 字母，输入后 290 字/分、100% 准确；因为自动输入 11 秒完成，结算显示「局太短」且没有「下一关」。
 - 注入一条 `levelId: 1, contentId: levels-m6-2026-12, stars: 5` 的 Session 后刷新：关卡页显示 `1/300`、春 1/10、春（一）5 星、春（二）解锁；证明进度回填与解锁正确。
 - 英文第 1 关打字页标题实测「Pride 1」，正文从“It is a truth universally acknowledged…”开始。
-- 截图：`.tmp-shots/m6-levels-en.png`、`.tmp-shots/m6-levels-zh.png`、`.tmp-shots/m6-practice-zh.png`、`.tmp-shots/m6-practice-en.png`（临时目录，未提交）。
+- 截图：`.tmp-shots/m6b-levels-en.png`、`.tmp-shots/m6b-levels-zh.png`、`.tmp-shots/m6-practice-zh.png`、`.tmp-shots/m6-practice-en.png`（临时目录，未提交）。
+- 英文章节标题实测「Pride（傲慢与偏见）」；关卡卡片与打字页只保留「Pride 1」，正文无中文翻译。
 
 ### 4.3 已知差异 / 未覆盖
 
 - 自动输入太快导致「局太短」，所以浏览器验收用注入 Session 验证星级 / 解锁；真实用户正常速度完成 >15 秒会正常出星。
-- 中文拼音由 pypinyin 开发期生成；现代散文的「地」已按状语助词校正为 `de`，古文多音字仍需人工抽查。
-- 长古文（>900 汉字）只取开头窗口，不是全文；这是为了固定每章 10 关、每关 50–100 字。
-- 语料内联让 JS 约 887 kB；后续如继续扩语料，需要评估拆包 / 动态 import 与 `file://` 的兼容（当前遵守内联硬约束）。
+- 中文拼音由 pypinyin 开发期生成；现代散文的「地」已按状语助词校正为 `de`，毛泽东文章中的多音字仍需人工抽查。
+- 超过 10 关容量的长文只取开头约 900 字的完整句窗口，不是全文；这是为了固定每章 10 关、每关 50–100 字。
+- 语料内联让 JS 约 906 kB；后续如继续扩语料，需要评估拆包 / 动态 import 与 `file://` 的兼容（当前遵守内联硬约束）。
+- 中文语料按用户要求加入了毛泽东文章；这部分不是公版语料，仅按用户明确要求本地使用。
 - M5 仍未在 AGENTS 勾选验收；用户直接要求进入 M6，本轮不擅自把 M5 标成完成。
 
 ## 5. 文件地图（本轮）
@@ -138,9 +140,9 @@ title / workTitle? / author / source / text / pinyin?
 
 ## 7. 已知限制 / 技术债
 
-- 语料体积 553 KB，打包后 JS 887 kB；扩语料前需评估拆包。
-- 古文长文是节选，不是全文。
-- 拼音为开发期自动生成，古文多音字 / 生僻字仍需逐批人工抽查。
+- 语料体积 553 KB，打包后 JS 906 kB；扩语料前需评估拆包。
+- 超长篇章只取开头窗口，不是全文。
+- 拼音为开发期自动生成，毛泽东文章的多音字仍需逐批人工抽查。
 - M5 验收项在 AGENTS 仍未勾选。
 - 章节标签无搜索 / 跳转，30 章靠横向滚动。
 - 导出位置自选仍是 M2 后续增强，未排期。

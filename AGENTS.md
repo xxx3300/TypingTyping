@@ -391,7 +391,7 @@ target = base × (0.5 + 0.5 × s)         （s = 严格度滑块，见 §8.3）
 | M1 | 英文高频词 **约 600**（常用 200 / 次常用 400 / 功能词）+ 英文短文 **5 段**（100–200 词/段，自写） |
 | M3 | 中文常用字、常用词、带注音短文 |
 | M5 | 专项题库：每组合 ≥ 10 篇；自定义文本由用户提供，不预置语料 |
-| M6 | 闯关第一期：中英各 **300 关**（30 章 × 10 关），中文 50–100 字 / 英文 50–100 词，全部公版名篇选段、中文带注音 |
+| M6 | 闯关第一期：中英各 **300 关**（30 章 × 10 关），中文 50–100 字 / 英文 50–100 词，近现代名篇选段（含用户指定篇目）、中文带注音 |
 
 > 项目不联网，词表人工整理，不是严格语料库统计；需要更权威词频排序时离线导入再换。
 
@@ -606,13 +606,13 @@ Vite/TS/React/Zustand/Dexie 骨架、CSS 变量主题、hash 路由、core 类�
 > **已实现口径（2026-12-06，待用户验收）**
 >
 > - **300 关 × 2**：中英各 30 章 × 10 关，全部是成品文本，第 1 关不再是单词堆。中文每关 **50–100 个汉字**（本批实际 50–100），英文每关 **54–92 词**；文本过长时按标点 / 句界拆成连续的 10 关。
-> - **中文语料**：朱自清《春》、鲁迅《从百草园到三味书屋》《雪》《藤野先生》+ 26 篇《古文观止》公版散文（郑伯克段于鄢、冯谖客孟尝君、谏逐客书、伯夷列传、管晏列传、过秦论上、论贵粟疏、尚德缓刑书、报孙会宗书、进学解、柳子厚墓志铭、梓人传、张益州画像记、潮州韩文公庙碑、亲政篇、尊经阁记、瘗旅文、信陵君救赵论、徐文长传、五人墓碑记、治安策一、祭十二郎文、泷冈阡表、屈原列传、太史公自序、报任安书）。每关带逐字预注音。
-> - **英文语料**：30 部公版书（Pride and Prejudice / Gatsby / Sherlock Holmes / A Christmas Carol / Great Expectations / Jane Eyre / Frankenstein / Dracula / Dorian Gray / The Time Machine / The War of the Worlds / The Invisible Man / Treasure Island / Jekyll and Hyde / Alice / Through the Looking-Glass / The Secret Garden / The Wizard of Oz / Little Women / The Call of the Wild / White Fang / Moby Dick / The Scarlet Letter / The Awakening / Heart of Darkness / The Hound of the Baskervilles / The Railway Children / Anne of Green Gables / A Little Princess / The Wind in the Willows）。取原著前段叙述文字，整段跳过对话段、再剔除引号句；纯 ASCII。
-> - **卡片标题**：中文「春（一）」…「春（十）」；英文用短关键词「Pride 1」…，卡片单行省略，悬停可看完整标题。章节选择器显示 30 个短标题。
+> - **中文语料（2026-12-06 用户要求：不要古文）**：全部改为近现代散文 / 议论文。朱自清《春》；鲁迅 13 篇（从百草园到三味书屋、雪、藤野先生、秋夜、风筝、一件小事、孔乙己、药、故乡、祝福、记念刘和珍君、论雷峰塔的倒掉、狂人日记）；毛泽东 16 篇（反对自由主义、纪念白求恩、为人民服务、愚公移山、五四运动、青年运动的方向、关心群众生活注意工作方法、改造我们的学习、整顿党的作风、反对党八股、关于领导方法的若干问题、党委会的工作方法、反对本本主义、中国社会各阶级的分析、星星之火可以燎原、抗日战争胜利后的时局和我们的方针）。每关带逐字预注音；古文与生僻字语料已全部移除。
+> - **英文语料**：30 部耳熟能详的公版书（Pride and Prejudice / Gatsby / Sherlock Holmes / A Christmas Carol / Great Expectations / Jane Eyre / Frankenstein / Dracula / Dorian Gray / The Time Machine / The War of the Worlds / The Invisible Man / Treasure Island / Jekyll and Hyde / Alice / Through the Looking-Glass / The Secret Garden / The Wizard of Oz / Little Women / The Call of the Wild / White Fang / Moby Dick / The Scarlet Letter / The Awakening / Heart of Darkness / The Hound of the Baskervilles / The Railway Children / Anne of Green Gables / A Little Princess / The Wind in the Willows）。取原著前段叙述文字，整段跳过对话段、再剔除引号句；纯 ASCII。
+> - **标题与翻译**：中文「春（一）」…「春（十）」；英文短关键词「Pride 1」…，卡片单行省略。英文篇名的中文翻译**只显示在章节标题处**（如「Pride（傲慢与偏见）」），不进入关卡卡片、打字正文或练习页标题。
 > - **入口同排**：新手村、自定义文本、专项练习三个卡放在关卡页上方同一行；新手村不再占关卡整行，完成 / 跳过仍盖章。
 > - **章节与解锁**：每章 10 关，章节标签可横向滚动；只完成上一关（≥1 星）才解锁下一关，章节门与关卡门是同一套顺序。旧版 20 关成绩用 `Session.contentId = 'levels-m6-2026-12'` 隔离，不套到新 300 关，也不进新关卡 PB；历史记录仍保留。
 > - **结算**：局太短 / 无星时不显示「下一关」，避免绕过解锁；有星才显示下一关。
-> - **测试 / 构建**：`pnpm test` **19 文件 / 260 用例**通过；`pnpm build` 通过（语料内联后 JS 约 887 kB，Vite 仅提示 chunk > 500 kB）。
+> - **测试 / 构建**：`pnpm test` **19 文件 / 261 用例**通过；`pnpm build` 通过（语料内联后 JS 约 906 kB，Vite 仅提示 chunk > 500 kB）。
 
 **验收**
 

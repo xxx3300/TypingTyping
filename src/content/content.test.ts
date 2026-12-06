@@ -310,8 +310,17 @@ describe('正式闯关语料（M6）', () => {
   it('英文标题短，卡片用短关键词；full title 只作记录', () => {
     expect(new Set(EN_LEVELS.map((level) => level.title)).size).toBe(300);
     expect(EN_LEVELS[0]?.chapterTitle).toBe('Pride');
+    expect(EN_LEVELS[0]?.chapterTitleZh).toBe('傲慢与偏见');
     expect(EN_LEVELS[0]?.workTitle).toBe('Pride and Prejudice');
     expect(EN_LEVELS.every((level) => !level.title.includes('and'))).toBe(true);
+  });
+
+  it('英文篇名的中文翻译只在章节层，不进入关卡标题与正文', () => {
+    const chapters = chaptersFor('en');
+    expect(chapters[0]?.titleZh).toBe('傲慢与偏见');
+    expect(chapters.every((chapter) => chapter.titleZh !== undefined)).toBe(true);
+    expect(EN_LEVELS.every((level) => !level.title.includes('傲慢'))).toBe(true);
+    expect(EN_LEVELS.every((level) => !level.text.includes('傲慢'))).toBe(true);
   });
 
   it('全部关卡都能从内容层按语言取到', () => {

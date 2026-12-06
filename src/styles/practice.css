@@ -736,6 +736,14 @@
   letter-spacing: -0.01em;
 }
 
+.levels__chapter-title-zh {
+  margin-left: 4px;
+  color: var(--color-text-muted);
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: 0;
+}
+
 .levels__chapter-meta {
   color: var(--color-text-muted);
   font-size: 13px;

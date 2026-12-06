@@ -444,6 +444,8 @@ export interface LevelDefinition {
   readonly chapterId: string;
   /** 章节标题（中文是篇名，英文是短关键词） */
   readonly chapterTitle: string;
+  /** 英文篇名的中文翻译；只在章节标题处展示，不进正文与关卡卡片 */
+  readonly chapterTitleZh?: string;
   readonly chapterAuthor: string;
   readonly chapterSource: string;
   /** 卡片与打字页标题，例如「春（一）」/「Pride 1」 */
@@ -465,6 +467,8 @@ export interface LevelChapter {
   readonly author: string;
   readonly source: string;
   readonly levels: readonly LevelDefinition[];
+  /** 英文篇名的中文翻译 */
+  readonly titleZh?: string;
 }
 
 /** 当前这一局从哪来。旧无尽记录只在 Session 历史里保留，不再生成新局 */

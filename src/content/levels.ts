@@ -68,6 +68,7 @@ export function chaptersFor(language: Language): readonly LevelChapter[] {
       id,
       language: first.language,
       title: first.chapterTitle,
+      ...(first.chapterTitleZh === undefined ? {} : { titleZh: first.chapterTitleZh }),
       author: first.chapterAuthor,
       source: first.chapterSource,
       levels,
