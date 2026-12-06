@@ -48,6 +48,7 @@ const ONBOARDING_SEEN_KEY = 'typingtyping.onboardingSeen';
 const NEWBIE_PROGRESS_KEY = 'typingtyping.newbieProgress';
 const UNLOCKED_LEVELS_KEY = 'typingtyping.unlockedLevels';
 const CURRENT_LEVEL_KEY = 'typingtyping.currentLevel';
+const LAST_EXPORT_PATH_KEY = 'typingtyping.lastExportPath';
 
 /** 一次性提示:清理完成 / 导入完成。只放在 sessionStorage,刷新一次即消费 */
 const CLEAR_NOTICE_KEY = 'typingtyping.notice.cleared';
@@ -293,6 +294,23 @@ export function writeCurrentLevel(language: Language, levelId: number): void {
   }
 }
 
+/** 上次导出文件落盘的完整路径；网页版拿不到路径时返回 null */
+export function readLastExportPath(): string | null {
+  try {
+    return window.localStorage.getItem(LAST_EXPORT_PATH_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function writeLastExportPath(filePath: string): void {
+  try {
+    window.localStorage.setItem(LAST_EXPORT_PATH_KEY, filePath);
+  } catch {
+    // 忽略写入失败
+  }
+}
+
 /** 读取首次引导选择；未选过或值非法返回 null */
 export function readOnboardingChoice(): OnboardingChoice | null {
   try {
@@ -415,6 +433,7 @@ export function clearPreferences(): void {
     window.localStorage.removeItem(unlockedLevelsKey('zh'));
     window.localStorage.removeItem(currentLevelKey('en'));
     window.localStorage.removeItem(currentLevelKey('zh'));
+    window.localStorage.removeItem(LAST_EXPORT_PATH_KEY);
   } catch {
     // 忽略失败
   }

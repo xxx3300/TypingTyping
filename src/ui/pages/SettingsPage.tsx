@@ -10,7 +10,9 @@ import {
   consumeImportNotice,
   markClearNotice,
   markImportNotice,
+  readLastExportPath,
   resetNewbiePrefs,
+  writeLastExportPath,
 } from '../../storage/prefs';
 import {
   clearAppData,
@@ -63,6 +65,9 @@ export default function SettingsPage(): ReactElement {
   const [feedback, setFeedback] = useState<Feedback>(null);
   const [dialog, setDialog] = useState<DialogState>(null);
   const [dataPath, setDataPath] = useState('浏览器本地存储（IndexedDB）');
+  const [lastExportPath, setLastExportPath] = useState<string | null>(() =>
+    readLastExportPath(),
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // 桌面版显示真实用户数据目录；网页版保留 IndexedDB 文案
@@ -137,6 +142,10 @@ export default function SettingsPage(): ReactElement {
       }
 
       setCount(payload.sessions.length);
+      if (result.path !== undefined) {
+        setLastExportPath(result.path);
+        writeLastExportPath(result.path);
+      }
       setFeedback({
         kind: 'ok',
         text:
@@ -365,7 +374,9 @@ export default function SettingsPage(): ReactElement {
               当前 {count ?? '—'} 条记录；单个 JSON 文件,跨设备迁移的唯一手段
             </div>
             <div className="card__hint card__hint--note">
-              导出位置：每次导出时选择保存位置
+              {lastExportPath === null
+            ? '导出位置：每次导出时选择保存位置'
+            : `上次导出：${lastExportPath}`}
             </div>
           </div>
           <button
@@ -402,7 +413,8 @@ export default function SettingsPage(): ReactElement {
             <div className="card__label">清除本机练习数据</div>
             <div className="card__hint">删除练习记录与本应用的偏好设置，删除后不可恢复</div>
             <div className="card__hint card__hint--note">
-              数据存放位置：{dataPath}
+              数据存放位置
+          {dataPath === '浏览器本地存储（IndexedDB）' ? '' : '（物理目录）'}：{dataPath}
             </div>
           </div>
           <button
