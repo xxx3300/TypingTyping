@@ -1,0 +1,176 @@
+/*
+ * 皮肤与配色（M8）。
+ *
+ * .skin-canvas 是唯一的背景装饰层，固定铺满视口、不接指针事件；
+ * 内容整体压在它上面。打字区另加实底，保证正文对比度（§9.2）。
+ * 设置页的强度 / 颜色控件也放在这里。
+ */
+
+.skin-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  /* body 有 zoom 0.85，这里反向抵消，画布才是真正的全视口 */
+  zoom: 1.176470588;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+/* 内容压在画布上方；页面自身不铺满整屏背景，皮肤才看得见 */
+.app__main {
+  position: relative;
+  z-index: 1;
+}
+
+/* 打字区必须有 ≥ 90% 实底（§9.2），有皮肤时再加一层 */
+html[data-skin]:not([data-skin='none']) .typing::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--color-bg) 94%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+/* ---------- 设置页控件 ---------- */
+
+.appearance-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.skin-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.skin-settings .card__hint {
+  margin: 0;
+  text-align: right;
+}
+
+.range-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.range-field input[type='range'] {
+  width: 220px;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.range-field__value {
+  min-width: 3.2em;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.color-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.color-field input[type='color'] {
+  width: 42px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.color-field input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 2px;
+}
+
+.color-field input[type='color']::-webkit-color-swatch {
+  border: 0;
+  border-radius: 5px;
+}
+
+.palette-settings {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.palette-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.palette-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.palette-swatch__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--swatch-color, var(--color-text));
+}
+
+.palette-warning {
+  max-width: 320px;
+  color: var(--color-danger);
+  font-size: 13px;
+  text-align: right;
+}
+
+.palette-ok {
+  color: var(--color-text-faint);
+  font-size: 13px;
+  text-align: right;
+}
+
+@media (width <= 640px) {
+  .appearance-block,
+  .skin-settings,
+  .palette-settings {
+    align-items: flex-start;
+  }
+
+  .skin-settings .card__hint,
+  .palette-warning,
+  .palette-ok {
+    text-align: left;
+  }
+
+  .range-field input[type='range'] {
+    width: 160px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skin-canvas {
+    transition: none;
+  }
+}

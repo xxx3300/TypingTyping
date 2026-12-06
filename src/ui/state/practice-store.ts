@@ -199,6 +199,8 @@ interface PracticeStore {
   readonly tick: (now: number) => void;
   readonly pause: (now: number, reason: PauseReason) => void;
   readonly setStrict: (strict: boolean) => void;
+  /** 评级严格度 0-1;只影响之后结算的星级(§8.3) */
+  readonly setStrictness: (strictness: number) => void;
   /** 打反检测开关;写入偏好,下一局起生效 */
   readonly setDetectReversal: (enabled: boolean) => void;
   /** 模式与输入环境不符:显示提示;拼音模式还会暂停计时 */
@@ -268,6 +270,7 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
       accuracy: metrics.accuracy,
       durationMs: metrics.durationMs,
       levelIndex,
+      strictness: state.config.strictness,
     });
 
     const endedAt = Date.now();
@@ -498,6 +501,16 @@ export const usePracticeStore = create<PracticeStore>((set, get) => {
         config,
         engine: withStrict(state.engine, strict),
       });
+    },
+
+    setStrictness: (strictness) => {
+      const state = get();
+      const next = Math.min(1, Math.max(0, strictness));
+      if (state.config.strictness === next) return;
+
+      const config: PracticeConfig = { ...state.config, strictness: next };
+      writePracticeConfig(config);
+      set({ config });
     },
 
     setDetectReversal: (detectReversal) => {

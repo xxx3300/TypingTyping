@@ -22,6 +22,9 @@ import BackButton from '../components/BackButton';
 import ConfirmDialog from '../components/ConfirmDialog';
 import FontSwitcher from '../components/FontSwitcher';
 import PageCompanion from '../components/PageCompanion';
+import PalettePicker from '../components/PalettePicker';
+import SkinPicker from '../components/SkinPicker';
+import StrictnessSlider from '../components/StrictnessSlider';
 import ThemeSwitcher from '../components/ThemeSwitcher';
 import { formatBackupStamp } from '../format';
 import { goBack, navigate } from '../router';
@@ -259,10 +262,34 @@ export default function SettingsPage(): ReactElement {
           </div>
           <FontSwitcher />
         </div>
+
+        <div className="card__row">
+          <div>
+            <div className="card__label">皮肤</div>
+            <div className="card__hint">练习进行中自动减弱，结束恢复</div>
+          </div>
+          <SkinPicker />
+        </div>
+
+        <div className="card__row">
+          <div>
+            <div className="card__label">配色</div>
+            <div className="card__hint">错误字符同时带波浪下划线，不只靠颜色区分</div>
+          </div>
+          <PalettePicker />
+        </div>
       </div>
 
       <div className="card">
         <h2 className="card__title">练习</h2>
+
+        <div className="card__row">
+          <div>
+            <div className="card__label">评级严格度</div>
+            <div className="card__hint">只调整速度满分线，准确率标准不变</div>
+          </div>
+          <StrictnessSlider />
+        </div>
 
         <div className="card__row">
           <div>

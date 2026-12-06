@@ -107,8 +107,9 @@ export default function PracticePage(): ReactElement {
         accuracy: metrics.accuracy,
         durationMs: metrics.durationMs,
         levelIndex,
+        strictness: config.strictness,
       }),
-    [metrics.netWpm, metrics.accuracy, metrics.durationMs, levelIndex],
+    [metrics.netWpm, metrics.accuracy, metrics.durationMs, levelIndex, config.strictness],
   );
 
   /**

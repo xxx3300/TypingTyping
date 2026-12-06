@@ -11,10 +11,12 @@ import { clearCustomTextSelection } from './custom-text';
 import { db } from './db';
 import {
   clearPreferences,
+  readAppearance,
   readLanguage,
   readPracticeConfig,
   readTheme,
   readZhFont,
+  writeAppearance,
   writeLanguage,
   writePracticeConfig,
   writeTheme,
@@ -58,6 +60,8 @@ export function readBackupPrefs(): BackupPrefs {
     theme: readTheme(),
     strict: practice.strict,
     detectReversal: practice.detectReversal,
+    strictness: practice.strictness,
+    appearance: readAppearance(),
     language: readLanguage(),
     zhFont: readZhFont(),
   };
@@ -89,7 +93,9 @@ export async function importAll(payload: ExportPayload): Promise<void> {
   writePracticeConfig({
     strict: payload.prefs.strict,
     detectReversal: payload.prefs.detectReversal,
+    strictness: payload.prefs.strictness,
   });
+  writeAppearance(payload.prefs.appearance);
   writeLanguage(payload.prefs.language);
   writeZhFont(payload.prefs.zhFont);
 }

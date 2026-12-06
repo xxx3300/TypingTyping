@@ -8,20 +8,25 @@
  * 备份里只有 sessions 与界面偏好,不包含任何设备信息。
  */
 
+import { clampIntensity, DEFAULT_APPEARANCE, isHexColor } from '../core/colors';
 import {
+  isColorPresetId,
   isDrillGroupId,
   isLanguage,
   isRunKind,
+  isSkinId,
   isStarRating,
   isZhFont,
   isZhMode,
 } from '../core/types';
 import type {
+  AppearanceConfig,
   DrillGroupId,
   Language,
   SamplePoint,
   Session,
   StarRating,
+  TypingPalette,
   ZhFont,
   ZhMode,
 } from '../core/types';
@@ -40,6 +45,10 @@ export interface BackupPrefs {
   readonly strict: boolean;
   /** 打反检测开关;旧备份没有这个字段时回退开启 */
   readonly detectReversal: boolean;
+  /** 评级严格度 0-1;旧备份没有这个字段时回退最右端 */
+  readonly strictness: number;
+  /** 皮肤与打字配色;旧备份没有这个字段时回退无皮肤 + 默认配色 */
+  readonly appearance: AppearanceConfig;
   /** 上次选择的练习语言;旧备份没有这个字段时回退英文 */
   readonly language: Language;
   /** 中文汉字字体;旧备份没有这个字段时回退楷体 */
@@ -71,6 +80,8 @@ const DEFAULT_PREFS: BackupPrefs = {
   theme: 'system',
   strict: false,
   detectReversal: true,
+  strictness: 1,
+  appearance: DEFAULT_APPEARANCE,
   language: 'en',
   zhFont: 'kai',
 };
@@ -91,6 +102,8 @@ export function buildExport(
       theme: prefs.theme,
       strict: prefs.strict,
       detectReversal: prefs.detectReversal,
+      strictness: prefs.strictness,
+      appearance: prefs.appearance,
       language: prefs.language,
       zhFont: prefs.zhFont,
     },
@@ -340,12 +353,45 @@ function parseLegacySession(value: unknown, label: string): LegacySessionV1 {
   };
 }
 
+function parsePalette(value: unknown): TypingPalette {
+  const fallback = DEFAULT_APPEARANCE.customColors;
+  if (typeof value !== 'object' || value === null) return fallback;
+
+  const record = value as Record<string, unknown>;
+  return {
+    correct: isHexColor(record['correct']) ? record['correct'] : fallback.correct,
+    wrong: isHexColor(record['wrong']) ? record['wrong'] : fallback.wrong,
+    cursor: isHexColor(record['cursor']) ? record['cursor'] : fallback.cursor,
+  };
+}
+
+/** 皮肤 / 配色偏好;旧备份没有这些字段时逐项回退默认值 */
+function parseAppearance(value: unknown): AppearanceConfig {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return DEFAULT_APPEARANCE;
+  }
+
+  const record = value as Record<string, unknown>;
+  return {
+    skin: isSkinId(record['skin']) ? record['skin'] : DEFAULT_APPEARANCE.skin,
+    intensity: clampIntensity(record['intensity']),
+    effectColor: isHexColor(record['effectColor'])
+      ? record['effectColor']
+      : DEFAULT_APPEARANCE.effectColor,
+    colorPreset: isColorPresetId(record['colorPreset'])
+      ? record['colorPreset']
+      : DEFAULT_APPEARANCE.colorPreset,
+    customColors: parsePalette(record['customColors']),
+  };
+}
+
 function parsePrefs(value: unknown): BackupPrefs {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return DEFAULT_PREFS;
   }
 
   const record = value as Record<string, unknown>;
+  const rawStrictness = record['strictness'];
   return {
     theme: isThemeMode(record['theme']) ? record['theme'] : DEFAULT_PREFS.theme,
     strict: typeof record['strict'] === 'boolean' ? record['strict'] : DEFAULT_PREFS.strict,
@@ -353,6 +399,11 @@ function parsePrefs(value: unknown): BackupPrefs {
       typeof record['detectReversal'] === 'boolean'
         ? record['detectReversal']
         : DEFAULT_PREFS.detectReversal,
+    strictness:
+      typeof rawStrictness === 'number' && Number.isFinite(rawStrictness)
+        ? Math.min(1, Math.max(0, rawStrictness))
+        : DEFAULT_PREFS.strictness,
+    appearance: parseAppearance(record['appearance']),
     language: isLanguage(record['language']) ? record['language'] : DEFAULT_PREFS.language,
     zhFont: isZhFont(record['zhFont']) ? record['zhFont'] : DEFAULT_PREFS.zhFont,
   };

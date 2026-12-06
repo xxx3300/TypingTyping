@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import App from './ui/App';
+import { initAppearance } from './ui/state/appearance-store';
 import { initFont } from './ui/state/font-store';
 import { initTheme } from './ui/state/theme-store';
 import './styles/tokens.css';
@@ -13,10 +14,12 @@ import './styles/stats.css';
 import './styles/custom.css';
 import './styles/drills.css';
 import './styles/newbie.css';
+import './styles/skin.css';
 
-// 渲染前先套用主题与中文字体,避免首屏闪一下默认值
+// 渲染前先套用主题、中文字体与配色皮肤,避免首屏闪一下默认值
 initTheme();
 initFont();
+initAppearance();
 
 const container = document.getElementById('root');
 if (!container) {

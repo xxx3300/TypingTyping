@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import AppearanceHost from './components/AppearanceHost';
 import KeyTransitionHost from './components/KeyTransitionHost';
 import OnboardingHost from './components/OnboardingHost';
 import CustomTextPage from './pages/CustomTextPage';
@@ -48,6 +49,7 @@ export default function App(): ReactElement {
 
   return (
     <div className="app">
+      <AppearanceHost />
       <main className="app__main">{renderPage(route)}</main>
       <KeyTransitionHost />
       <OnboardingHost />

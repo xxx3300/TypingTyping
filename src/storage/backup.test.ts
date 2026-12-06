@@ -1,6 +1,7 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { Session } from '../core/types';
+import { DEFAULT_APPEARANCE } from '../core/colors';
 import {
   BACKUP_APP,
   BACKUP_KIND,
@@ -13,6 +14,8 @@ const prefs: BackupPrefs = {
   theme: 'dark',
   strict: true,
   detectReversal: true,
+  strictness: 1,
+  appearance: DEFAULT_APPEARANCE,
   language: 'en',
   zhFont: 'kai',
 };
@@ -166,6 +169,8 @@ describe('parseBackup', () => {
       theme: 'system',
       strict: false,
       detectReversal: true,
+      strictness: 1,
+      appearance: DEFAULT_APPEARANCE,
       language: 'en',
       zhFont: 'kai',
     });
@@ -229,6 +234,8 @@ describe('parseBackup · 中文记录(M3)', () => {
       theme: 'dark',
       strict: false,
       detectReversal: false,
+      strictness: 0.5,
+      appearance: DEFAULT_APPEARANCE,
       language: 'zh',
       zhFont: 'song',
     });
@@ -274,6 +281,80 @@ describe('parseBackup · 中文记录(M3)', () => {
     expect(result.ok).toBe(false);
     if (result.ok) return;
     expect(result.error).toMatch(/zhMode/);
+  });
+});
+
+describe('parseBackup · 皮肤 / 配色(M8)', () => {
+  it('皮肤、强度、效果色、自定义配色与严格度能原样往返', () => {
+    const appearance = {
+      skin: 'trail' as const,
+      intensity: 0.4,
+      effectColor: '#ff5fa2',
+      colorPreset: 'custom' as const,
+      customColors: {
+        correct: '#1558c9',
+        wrong: '#a8500a',
+        cursor: '#7b1fa2',
+      },
+    };
+    const payload = buildExport([makeSession()], {
+      ...prefs,
+      strictness: 0.35,
+      appearance,
+    });
+    const result = parseBackup(JSON.stringify(payload));
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.prefs.strictness).toBe(0.35);
+    expect(result.payload.prefs.appearance).toEqual(appearance);
+  });
+
+  it('旧备份没有皮肤字段时回退默认外观,严格度回退最右端', () => {
+    const result = parseBackup(
+      JSON.stringify({
+        app: BACKUP_APP,
+        schemaVersion: 2,
+        sessions: [],
+        prefs: { theme: 'light', strict: true },
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.prefs.appearance).toEqual(DEFAULT_APPEARANCE);
+    expect(result.payload.prefs.strictness).toBe(1);
+  });
+
+  it('皮肤 / 强度 / 颜色非法时逐项回退,不整份拒绝', () => {
+    const result = parseBackup(
+      JSON.stringify({
+        app: BACKUP_APP,
+        schemaVersion: 3,
+        sessions: [],
+        prefs: {
+          appearance: {
+            skin: 'neon',
+            intensity: 99,
+            effectColor: 'red',
+            colorPreset: 'neon',
+            customColors: { correct: 'red' },
+          },
+          strictness: -2,
+        },
+      }),
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.payload.prefs.appearance.skin).toBe('none');
+    expect(result.payload.prefs.appearance.intensity).toBe(1);
+    expect(result.payload.prefs.appearance.effectColor).toBe(DEFAULT_APPEARANCE.effectColor);
+    expect(result.payload.prefs.appearance.colorPreset).toBe('default');
+    expect(result.payload.prefs.appearance.customColors.correct).toBe(
+      DEFAULT_APPEARANCE.customColors.correct,
+    );
+    expect(result.payload.prefs.strictness).toBe(0);
   });
 });
 

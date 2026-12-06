@@ -32,6 +32,8 @@
   /* 打字字符状态。正文对比度都 ≥ 4.5:1(白底) */
   --color-correct: #157f3d;
   --color-wrong: #c02b2b;
+  /* 当前光标颜色;默认跟随强调色,配色设置会覆盖 */
+  --color-cursor: var(--color-accent);
   --color-star: #b87900;
   --color-on-accent: #ffffff;
 

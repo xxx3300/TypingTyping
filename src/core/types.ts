@@ -37,6 +37,52 @@ export type ZhFont = 'kai' | 'xing' | 'song';
 export const ZH_FONTS = ['kai', 'xing', 'song'] as const satisfies readonly ZhFont[];
 
 /**
+ * 背景皮肤(§9.1)。
+ *
+ * none: 不装饰；keyboard: 字母键帽网格；glow: 鼠标光晕（仅深色）；
+ * trail: 方格底纹 + 鼠标拖尾。
+ */
+export type SkinId = 'none' | 'keyboard' | 'glow' | 'trail';
+
+/** 皮肤全集。顺序即设置页展示顺序 */
+export const SKIN_IDS = ['none', 'keyboard', 'glow', 'trail'] as const satisfies readonly SkinId[];
+
+/**
+ * 打字字符配色预设(§9.3)。
+ *
+ * default: 默认绿 / 红；contrast: 高对比；colorblind: 红绿换蓝橙；
+ * custom: 用户自选三个颜色。
+ */
+export type ColorPresetId = 'default' | 'contrast' | 'colorblind' | 'custom';
+
+/** 配色预设全集。顺序即设置页展示顺序 */
+export const COLOR_PRESET_IDS = [
+  'default',
+  'contrast',
+  'colorblind',
+  'custom',
+] as const satisfies readonly ColorPresetId[];
+
+/** 三个可配色的打字状态:正确 / 错误 / 当前光标 */
+export interface TypingPalette {
+  readonly correct: string;
+  readonly wrong: string;
+  readonly cursor: string;
+}
+
+/** 皮肤与配色偏好。全部只影响外观，不影响成绩 */
+export interface AppearanceConfig {
+  readonly skin: SkinId;
+  /** 皮肤强度 0-1;实际不透明度上限为 0.18 × intensity(§9.2) */
+  readonly intensity: number;
+  /** 光晕 / 拖尾颜色 */
+  readonly effectColor: string;
+  readonly colorPreset: ColorPresetId;
+  /** 仅 colorPreset === 'custom' 时生效 */
+  readonly customColors: TypingPalette;
+}
+
+/**
  * 专项练习分组(§10.3)。
  *
  * 每组的成员是最小对立项:中文韵母 / 声母各两项(j/q/x 为三项),
@@ -367,6 +413,19 @@ export function isZhFont(value: unknown): value is ZhFont {
   return typeof value === 'string' && (ZH_FONTS as readonly string[]).includes(value);
 }
 
+/** 判断是否为支持的皮肤 */
+export function isSkinId(value: unknown): value is SkinId {
+  return typeof value === 'string' && (SKIN_IDS as readonly string[]).includes(value);
+}
+
+/** 判断是否为支持的配色预设 */
+export function isColorPresetId(value: unknown): value is ColorPresetId {
+  return (
+    typeof value === 'string' &&
+    (COLOR_PRESET_IDS as readonly string[]).includes(value)
+  );
+}
+
 /** 判断是否为支持的专项分组 */
 export function isDrillGroupId(value: unknown): value is DrillGroupId {
   return typeof value === 'string' && (DRILL_GROUP_IDS as readonly string[]).includes(value);
@@ -380,6 +439,8 @@ export interface PracticeConfig {
   readonly strict: boolean;
   /** 打反检测：开启后推断最小对立项的互换,达阈值时结算页提示专项(§10.3) */
   readonly detectReversal: boolean;
+  /** 评级严格度 0-1,最右端 1 = 标准;只缩放速度满分线(§8.3) */
+  readonly strictness: number;
 }
 
 /** 中文内容类型:常用字 / 常用词 / 带注音短文 */

@@ -8,12 +8,21 @@
  */
 
 import {
+  isColorPresetId,
   isLanguage,
+  isSkinId,
   isZhFont,
+  type AppearanceConfig,
   type Language,
   type PracticeConfig,
+  type TypingPalette,
   type ZhFont,
 } from '../core/types';
+import {
+  clampIntensity,
+  DEFAULT_APPEARANCE,
+  isHexColor,
+} from '../core/colors';
 import { NEWBIE_LESSON_COUNT } from '../core/newbie';
 
 /** 界面主题偏好 */
@@ -34,6 +43,7 @@ export interface NewbieProgress {
 
 const THEME_KEY = 'typingtyping.theme';
 const PRACTICE_KEY = 'typingtyping.practice';
+const APPEARANCE_KEY = 'typingtyping.appearance';
 const LANGUAGE_KEY = 'typingtyping.language';
 const ZH_FONT_KEY = 'typingtyping.zhFont';
 const NEWBIE_DONE_KEY = 'typingtyping.newbieDone';
@@ -52,7 +62,11 @@ const DEFAULT_THEME: ThemeMode = 'system';
 const DEFAULT_PRACTICE: PracticeConfig = {
   strict: false,
   detectReversal: true,
+  strictness: 1,
 };
+
+/** 未设置过时无皮肤、默认配色 */
+const DEFAULT_APPEARANCE_CONFIG: AppearanceConfig = DEFAULT_APPEARANCE;
 
 /** 未设置过时的默认语言 */
 const DEFAULT_LANGUAGE: Language = 'en';
@@ -96,10 +110,15 @@ export function readPracticeConfig(): PracticeConfig {
     const record = parsed as Record<string, unknown>;
     const rawStrict = record['strict'];
     const rawDetect = record['detectReversal'];
+    const rawStrictness = record['strictness'];
     return {
       strict: typeof rawStrict === 'boolean' ? rawStrict : DEFAULT_PRACTICE.strict,
       detectReversal:
         typeof rawDetect === 'boolean' ? rawDetect : DEFAULT_PRACTICE.detectReversal,
+      strictness:
+        typeof rawStrictness === 'number' && Number.isFinite(rawStrictness)
+          ? Math.min(1, Math.max(0, rawStrictness))
+          : DEFAULT_PRACTICE.strictness,
     };
   } catch {
     return DEFAULT_PRACTICE;
@@ -110,6 +129,54 @@ export function readPracticeConfig(): PracticeConfig {
 export function writePracticeConfig(config: PracticeConfig): void {
   try {
     window.localStorage.setItem(PRACTICE_KEY, JSON.stringify(config));
+  } catch {
+    // 忽略写入失败
+  }
+}
+
+/** 解析自定义三色;坏字段逐个回退默认色 */
+function parsePalette(value: unknown): TypingPalette {
+  const fallback = DEFAULT_APPEARANCE_CONFIG.customColors;
+  if (typeof value !== 'object' || value === null) return fallback;
+
+  const record = value as Record<string, unknown>;
+  return {
+    correct: isHexColor(record['correct']) ? record['correct'] : fallback.correct,
+    wrong: isHexColor(record['wrong']) ? record['wrong'] : fallback.wrong,
+    cursor: isHexColor(record['cursor']) ? record['cursor'] : fallback.cursor,
+  };
+}
+
+/** 读取皮肤 / 配色偏好;坏数据逐项回退,不让设置页打不开 */
+export function readAppearance(): AppearanceConfig {
+  try {
+    const raw = window.localStorage.getItem(APPEARANCE_KEY);
+    if (raw === null) return DEFAULT_APPEARANCE_CONFIG;
+
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null) return DEFAULT_APPEARANCE_CONFIG;
+
+    const record = parsed as Record<string, unknown>;
+    return {
+      skin: isSkinId(record['skin']) ? record['skin'] : DEFAULT_APPEARANCE_CONFIG.skin,
+      intensity: clampIntensity(record['intensity']),
+      effectColor: isHexColor(record['effectColor'])
+        ? record['effectColor']
+        : DEFAULT_APPEARANCE_CONFIG.effectColor,
+      colorPreset: isColorPresetId(record['colorPreset'])
+        ? record['colorPreset']
+        : DEFAULT_APPEARANCE_CONFIG.colorPreset,
+      customColors: parsePalette(record['customColors']),
+    };
+  } catch {
+    return DEFAULT_APPEARANCE_CONFIG;
+  }
+}
+
+/** 写入皮肤 / 配色偏好。失败时静默忽略 */
+export function writeAppearance(config: AppearanceConfig): void {
+  try {
+    window.localStorage.setItem(APPEARANCE_KEY, JSON.stringify(config));
   } catch {
     // 忽略写入失败
   }
@@ -282,6 +349,7 @@ export function clearPreferences(): void {
   try {
     window.localStorage.removeItem(THEME_KEY);
     window.localStorage.removeItem(PRACTICE_KEY);
+    window.localStorage.removeItem(APPEARANCE_KEY);
     window.localStorage.removeItem(LANGUAGE_KEY);
     window.localStorage.removeItem(ZH_FONT_KEY);
     window.localStorage.removeItem(NEWBIE_DONE_KEY);
