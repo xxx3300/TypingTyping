@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -128,7 +128,7 @@
 - 不新增宠物素材：现有全身 / 半身角色直接当宠物。首页 4 张全身；练习、设置、结果、统计、关卡、新手村、自定义、专项用普通半身三张（05/06/07）。**嫌弃（08）与惊喜（09/09b）只给结算页**。
 - 页面覆盖：`LevelsPage` / `NewbieVillagePage` / `CustomTextPage` / `DrillsPage` 补 `PageCompanion`；新手村 `speech={false}`，避免挡住右上角「跳过」。
 - 首页气泡：`FullCharacter` 增加 `mouthX` / `mouthY`；气泡贴在角色脸侧（与角色边缘约 18px），垂直与嘴巴同高，舞台内左右夹紧不裁切；尾巴改成舞台坐标里的独立 SVG，从气泡内缘弯到嘴巴，不再靠外移/超长尾巴对嘴。
-- 页面宠物气泡固定右上角（卡片上方空白），练习气泡固定右下角（折线下方），都不带尾巴；淡入/淡出 220ms。
+- 页面宠物气泡贴在**右下角半身角色头部左侧**（按角色 60vh 高度与 0.761 宽高比计算，不再固定右上角），练习气泡固定右下角（折线下方），都不带尾巴；淡入/淡出 220ms。
 - 反应：连击 10/25/50/100/200/400；连续错误 ≥3（10 秒冷却）；实时净速度超过当前 PB 桶历史最快（8 秒后，每局一次）；开局问候、75 秒空闲、页面 45 秒轮换、点击换图；结算按高低分。
 - 文字库 `src/ui/pet-lines.ts`：7 个场景各 51 条（首页 / 连击 / 破纪录 / 连续错误 / 页面问候 / 结算高分 / 结算低分），全部内置；**每条台词统一以颜文字收尾，不再使用句号 / 问号 / 叹号 / 省略号**；`pet-lines.test.ts` 9 例校验 ≥50、无空行、无重复、结尾格式。
 - 验证：`pnpm test` **22 文件 / 291 用例**；`pnpm build` 通过。浏览器实测：首页气泡环 y≈268.2 / 嘴巴 273.5（第一张）、另一张 274.9 / 276.6；练习页连击 100% 后出现「手指别停…」、连续 3 个错后出现「主人，别皱眉…」；注入一条 1 WPM 的历史记录后，5 个正确字符 + 9 秒出现「主人破纪录了…」（测试记录已删）；设置 / 关卡页气泡在右上角空白，未挡卡片。
@@ -153,7 +153,8 @@
 - **第 1 关评级**：保送 5 星增加 `accuracy ≥ 80 && speed > 0` 条件；全错不再 5 星，按正常封顶为 1 星；`rating.test.ts` 增加全错用例。
 - **未解锁关卡卡片**：点击锁定关卡不再只弹 1.6 秒 toast，改为 `ConfirmDialog` 卡片，写明目标关、需先完成的上一关，并提供「去打上一关」；`openLevel` 的转场元素参数改为可选，跨章节也能直接开上一关。
 - **新默认值**：主题 `dark`、皮肤 `trail`、严格度 `1.0`（100）；只影响未保存过偏好的用户，已有 localStorage 设置不被覆盖。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap14.png`、`locked-level-dialog.png`、`defaults-dark-trail.png`。
+- **页面气泡贴近角色**：`.pet-speech--page` 不再固定右上角，按半身角色 60vh 高度 × 0.761 宽高比计算，贴在角色头部左侧（右偏移 = 角色宽 + 18px，底偏移 = 角色高 − 130px），实测气泡与角色间距约 16px。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap14.png`、`locked-level-dialog.png`、`defaults-dark-trail.png`、`page-bubble-near3.png`。
 
 ## 8. 下一步
 

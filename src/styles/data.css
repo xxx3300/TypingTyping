@@ -944,8 +944,13 @@
 }
 
 .pet-speech--page {
-  top: 18px;
-  right: 24px;
+  /* 贴在右下角半身角色头部左侧：角色高 60vh、半身图宽高比约 0.761 */
+  top: auto;
+  right: calc(
+    max(0px, (100vw - var(--content-width)) / 2) +
+      clamp(420px, 60vh, 640px) * 0.761 + 18px
+  );
+  bottom: calc(clamp(420px, 60vh, 640px) - 130px);
 }
 
 .pet-speech--practice {
@@ -982,11 +987,6 @@
 @media (width <= 720px) {
   .pet-speech {
     width: min(210px, 46vw);
-  }
-
-  .pet-speech--page {
-    top: 12px;
-    right: 12px;
   }
 }
 

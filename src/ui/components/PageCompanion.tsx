@@ -10,7 +10,7 @@ import PetSpeech from './PetSpeech';
  *
  * 与打字页同款:低透明度、贴右下角、点击换图。
  * 星级情绪只用于打完一局后的 ResultOverlay,页面宠物只用普通三张。
- * 气泡固定右上角，避开页面卡片内容；页面停留时会偶尔说一句。
+ * 气泡贴在角色头部左侧,页面停留时会偶尔说一句。
  */
 export interface PageCompanionProps {
   /** 新手村等页面右上角有操作按钮时关掉气泡 */
