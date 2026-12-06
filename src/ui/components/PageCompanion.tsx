@@ -1,7 +1,16 @@
-import { useCallback, useEffect, useRef, useState, type ReactElement } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+} from 'react';
 
 import { HALF_CHARACTERS, pickRandom, type HalfCharacter } from '../characters';
 import { GREET_LINES, pickLine } from '../pet-lines';
+import { useAngerClicks } from '../useAngerClicks';
+import AngerMark from './AngerMark';
 import CrossfadeImage from './CrossfadeImage';
 import PetSpeech from './PetSpeech';
 
@@ -22,6 +31,7 @@ export default function PageCompanion({ speech = true }: PageCompanionProps): Re
   const [line, setLine] = useState<string>(() => pickLine(GREET_LINES));
   const [open, setOpen] = useState(false);
   const hideTimer = useRef<number | null>(null);
+  const { angry, registerClick } = useAngerClicks();
 
   const say = useCallback((): void => {
     setLine((previous) => pickLine(GREET_LINES, previous));
@@ -59,6 +69,7 @@ export default function PageCompanion({ speech = true }: PageCompanionProps): Re
         className="page-companion"
         style={{ aspectRatio: character.aspect }}
         onClick={() => {
+          registerClick();
           setCharacter((current) => pickRandom(HALF_CHARACTERS, current));
           if (speech) say();
         }}
@@ -67,6 +78,15 @@ export default function PageCompanion({ speech = true }: PageCompanionProps): Re
       >
         <CrossfadeImage src={character.src} alt="" />
       </button>
+      <AngerMark
+        visible={angry}
+        className="anger-mark--page"
+        style={
+          {
+            '--anger-character-aspect': character.aspect,
+          } as CSSProperties
+        }
+      />
       {speech ? <PetSpeech text={line} open={open} variant="page" /> : null}
     </>
   );

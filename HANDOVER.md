@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -158,7 +158,8 @@
 - **气泡透明度**：所有手绘气泡的填充由 100% 降到 **82%**（`bubble-fill` 与 reduced-motion 都改为 `fill-opacity: .82`）；首页小三角与内置尾巴同步 0.82，文字保持不透明。
 - **启动动画多停留 1s**：动画约 2.62s 结束，`INTRO_MS` 改为 `2620 + 1000 = 3620ms` 后再退场（退场 280ms）；实测从刷新到 `.intro` 消失约 3.8s。
 - **页面 / 练习气泡透明度**：`.pet-speech` 整体 opacity 改为 **0.5**（气泡底色与文字一起变淡），入场关键帧同步 0.5；关闭时用 `animation:none` 让 `.is-out` 的透明度过渡生效。首页气泡不受影响。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap14.png`、`locked-level-dialog.png`、`defaults-dark-trail.png`、`page-bubble-near3.png`、`settings-version-author2.png`、`bubble-transparent.png`、`page-bubble-faint.png`。
+- **连续点击生气符号**：新增 `useAngerClicks`（700ms 内 3 次）与 `AngerMark` 红色四瓣 SVG；首页 / 页面半身角色点击时触发，符号在人物左上角停留 1.4s，独立于文字气泡，气泡照常切换。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap14.png`、`locked-level-dialog.png`、`defaults-dark-trail.png`、`page-bubble-near3.png`、`settings-version-author2.png`、`bubble-transparent.png`、`page-bubble-faint.png`、`anger-home2.png`、`anger-page.png`。
 
 ## 8. 下一步
 

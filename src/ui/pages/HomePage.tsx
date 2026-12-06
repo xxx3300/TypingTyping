@@ -8,6 +8,7 @@ import {
 } from 'react';
 
 import type { Language } from '../../core/types';
+import AngerMark from '../components/AngerMark';
 import ConfirmDialog from '../components/ConfirmDialog';
 import CrossfadeImage from '../components/CrossfadeImage';
 import PlayfulBubble from '../components/PlayfulBubble';
@@ -22,6 +23,7 @@ import { HOME_LINES } from '../pet-lines';
 import { navigate } from '../router';
 import { useOnboardingStore } from '../state/onboarding-store';
 import { usePracticeStore } from '../state/practice-store';
+import { useAngerClicks } from '../useAngerClicks';
 
 /**
  * 首页:品牌 + 全身角色气泡 + 语言入口 + 小号结果/统计。
@@ -58,6 +60,7 @@ export default function HomePage(): ReactElement {
   const bubbleRef = useRef<HTMLDivElement | null>(null);
   const characterRef = useRef<HTMLButtonElement | null>(null);
   const [bubbleBox, setBubbleBox] = useState<BubbleGeometry | null>(null);
+  const { angry, registerClick } = useAngerClicks();
 
   /**
    * 气泡贴着角色嘴巴放：气泡在角色脸侧、略低于嘴巴，
@@ -243,9 +246,13 @@ export default function HomePage(): ReactElement {
             style={{ '--character-aspect': character.aspect } as CSSProperties}
             aria-label="换一句小玩偶的话"
             title="主人，讨厌~"
-            onClick={showNextBubble}
+            onClick={() => {
+              registerClick();
+              showNextBubble();
+            }}
           >
             <CrossfadeImage src={character.src} alt="" />
+            <AngerMark visible={angry} />
           </button>
         </div>
 
