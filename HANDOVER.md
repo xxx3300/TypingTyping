@@ -1,18 +1,18 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-07。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测；M9 打包与导出位置已实现并产出安装物。**
 >
-> **M9 产物（2026-12-07）**：`release/TypingTyping-绿色版/`（绿色文件夹，`TypingTyping.exe` 直接运行）与 `release/TypingTyping.exe`（portable 单文件）。`pnpm pack:win` 会同时产出并整理这两项。桌面 preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走系统保存对话框；设置页显示真实 `%APPDATA%\TypingTyping` 绝对路径；清除数据会关库后由主进程 detached 删除整个 userData 并退出；失败会留下 `TypingTyping.cleanup-pending` 标记，下次启动在窗口创建前重试，并在设置页提示结果。应用图标、窗口图标、网页 favicon 已换成 `TypingTyping-logo` 的圆形版本。
+> **M9 产物（2026-12-07）**：只保留 `release/TypingTyping/` 一个绿色文件夹。`TypingTyping.exe` 是轻薄启动器（负责 `--no-sandbox` 启动和文件夹图标），`TypingTypingApp.exe` 是 Electron 主程序；不再产出单文件 exe。桌面 preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走系统保存对话框；设置页用 `app.getPath('userData')` 动态显示**当前电脑**的绝对物理路径，导出后显示上次文件完整路径；清除数据会关库后由主进程 detached 删除整个 userData 并退出；失败会留下 `TypingTyping.cleanup-pending` 标记，下次启动在窗口创建前重试，并在设置页提示结果。应用图标、启动器、窗口图标、网页 favicon 已换成 `TypingTyping-logo` 的圆形版本。
 >
-> **已知**：网页版拿不到磁盘路径，只能显示「浏览器本地存储（IndexedDB）」；物理路径只在打包版可见。当前受限终端启动 Electron 需 `--no-sandbox`，普通桌面双击不受此限。
+> **已知**：网页版拿不到磁盘路径，只能显示「浏览器本地存储（IndexedDB）」；物理路径只在打包版可见，不代表某台固定电脑。
 
 ## 0. 快照
 
 - 最后提交：`124c97b M9 功能: 清理失败重试、应用图标与导出路径`。
 - 本轮改动：
   - **2026-12-07 图标 / 清理重试 / 路径**：圆形 logo 去白底生成 `build/icon.ico`、`build/icon.png`、`electron/assets/icon.png`、`public/favicon.png`；窗口 / exe / favicon 全部换标。清除数据写 `%APPDATA%\TypingTyping.cleanup-pending`，启动时在创建窗口前重试删除并在设置页提示成功 / 仍被占用。设置页显示真实数据目录（桌面加「物理目录」）；导出后把完整文件路径记到 `typingtyping.lastExportPath`，显示为「上次导出：…」。
-  - **2026-12-07 打包 / 导出 / 角色**：新增 `electron/main.cjs` + `preload.cjs`、`src/desktop.d.ts`、`src/ui/save-backup.ts`；`package.json` 增加 `main` / `build` / `pack:win`，输出 `release/TypingTyping-绿色版/` 与单文件 `release/TypingTyping.exe`；SettingsPage 导出改「另存为」、显示真实数据目录、桌面清除整个 userData；每局开始重置底部角色显示。
+  - **2026-12-07 打包 / 导出 / 角色**：新增 `electron/main.cjs` + `preload.cjs` + `launcher/Launcher.cs`、`src/desktop.d.ts`、`src/ui/save-backup.ts`；`package.json` 增加 `main` / `build` / `pack:win`，只输出 `release/TypingTyping/`（启动器 `TypingTyping.exe` + 主程序 `TypingTypingApp.exe`）；SettingsPage 导出改「另存为」、动态显示真实数据目录、桌面清除整个 userData；每局开始重置底部角色显示。
   - `src/core/colors.ts` / `colors.test.ts`：字符配色只剩默认 / 自定义；对比度计算与自定义回退；用例改为 282 全量。
   - `src/core/types.ts`：`AppearanceConfig` 去掉 `intensity / effectColor`；`ColorPresetId` 只剩 `default / custom`；保留 `SkinId` 与 `TypingPalette`。
   - `src/storage/prefs.ts`：读写 `typingtyping.appearance`（皮肤 + 字符配色）；旧备份里的强度 / 效果色字段忽略；清除数据时一并删除。

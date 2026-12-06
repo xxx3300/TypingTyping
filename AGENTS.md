@@ -42,7 +42,7 @@
 | 存储 | IndexedDB（Dexie） | 只在 storage 层 |
 | 图表 | 手写 SVG | 不引图表库 |
 | 测试 | Vitest | `src/core/` 必须有测试 |
-| 打包 | electron-builder（target: dir + portable） | 绿色版文件夹 + 单文件 exe |
+| 打包 | electron-builder（target: dir） | 绿色版文件夹 `TypingTyping`，内含启动器 exe |
 
 **新增运行时依赖必须先在本文件登记理由。** 允许的额外形态：拼音**不引运行时词典**，走语料预注音（§11）；皮肤动效用原生 `<canvas>` + `requestAnimationFrame`，不引动画库；文档导入只支持 `.txt` / `.md` / 粘贴（`.docx` 需 mammoth，**暂不做**）。
 
@@ -424,7 +424,7 @@ target = base × (0.5 + 0.5 × s)         （s = 严格度滑块，见 §8.3）
 | `pnpm dev` | 本地开发 |
 | `pnpm test` | 单元测试 |
 | `pnpm build` | 产出 `dist/` |
-| `pnpm pack:win` | 打包绿色版 exe |
+| `pnpm pack:win` | 打包 `release/TypingTyping/` 绿色文件夹 |
 
 ### 13.1 本机环境备忘（不是产品规则，但每次踩浪费半天）
 
@@ -706,17 +706,17 @@ Vite/TS/React/Zustand/Dexie 骨架、CSS 变量主题、hash 路由、core 类�
 
 **做**：Electron 主进程 / preload、electron-builder 配置、完整版清除数据（detached 删除进程 + 失败重试）；导出改用系统保存对话框（M2 后续增强）。
 
-> **已实现（2026-12-07）**：`release/TypingTyping-绿色版/`（绿色文件夹）与 `release/TypingTyping.exe`（portable 单文件）；preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走 `dialog.showSaveDialog`；设置页显示真实 userData 绝对路径；清除数据确认后关闭 IndexedDB、写 `TypingTyping.cleanup-pending` 标记，由主进程延迟删除整个 userData 并退出；下次启动在创建窗口前检测标记并重试，结果在设置页提示。应用图标用 `TypingTyping-logo` 的圆形图生成 `build/icon.ico` / `build/icon.png`，窗口与网页 favicon 同步。
+> **已实现（2026-12-07）**：只产出 `release/TypingTyping/` 绿色文件夹；`TypingTyping.exe` 是 C# 启动器（带 `--no-sandbox` 启动、负责 exe 图标），`TypingTypingApp.exe` 是 Electron 主程序。preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走 `dialog.showSaveDialog`；设置页用 `app.getPath('userData')` 动态显示当前电脑的绝对物理路径，导出后显示上次文件完整路径；清除数据写 `TypingTyping.cleanup-pending` 标记，启动时在创建窗口前重试，结果在设置页提示。应用图标用圆形 logo 生成 `build/icon.ico` / `build/icon.png`，启动器、主程序、窗口与 favicon 同步。
 
 **验收**
 
-- [x] `pnpm pack:win` 产出绿色版文件夹 + 单文件 exe，双击可运行（受限终端需 `--no-sandbox`，普通桌面双击不受此限）
-- [x] 用户数据落在 `%APPDATA%\TypingTyping`
+- [x] `pnpm pack:win` 产出 `release/TypingTyping/`，双击 `TypingTyping.exe` 可运行，不要求命令行参数
+- [x] 用户数据落在 `%APPDATA%\TypingTyping`；设置页路径由 `app.getPath('userData')` 动态读取，不写死
 - [x] 清除数据：确认框写完整路径 → detached 进程延迟删除整个目录 → 重启后干净
 - [x] 删除失败下次启动前重试并在设置页显示结果
 - [x] 断网可正常使用
 - [x] 拷给他人不带任何个人记录
-- [x] 应用图标 / 窗口图标 / favicon 使用圆形 TypingTyping logo
+- [x] 启动器 / 主程序 / 窗口 / favicon 使用圆形 TypingTyping logo
 - [x] `pnpm test` / `pnpm build` 通过
 
 ### M10 · AI 生成语料 ❌（2026-12-05 用户决定取消）

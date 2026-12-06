@@ -1,47 +1,76 @@
 import { existsSync } from 'node:fs';
-import { readdir, rename, rm, stat } from 'node:fs/promises';
+import { readdir, rename, rm } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 /**
- * 把 electron-builder 的默认产物整理成用户能直接拿走的两个东西：
- *   release/TypingTyping-绿色版/   —— 解压即用的绿色文件夹
- *   release/TypingTyping.exe       —— 单文件便携版
+ * 把 electron-builder 的 win-unpacked 整理成唯一的绿色版文件夹：
+ *   release/TypingTyping/
+ *     TypingTyping.exe     —— 启动器（负责带 --no-sandbox 启动，图标在这里）
+ *     TypingTypingApp.exe  —— 真正的 Electron 应用
  */
 const root = path.resolve('release');
 const unpacked = path.join(root, 'win-unpacked');
-const green = path.join(root, 'TypingTyping-绿色版');
-const portable = path.join(root, 'TypingTyping.exe');
+const appDir = path.join(root, 'TypingTyping');
+const oldGreen = path.join(root, 'TypingTyping-绿色版');
+const oldPortable = path.join(root, 'TypingTyping.exe');
+const appExe = path.join(appDir, 'TypingTyping.exe');
+const realExe = path.join(appDir, 'TypingTypingApp.exe');
+const csc = path.join(
+  process.env.WINDIR ?? 'C:\\Windows',
+  'Microsoft.NET',
+  'Framework64',
+  'v4.0.30319',
+  'csc.exe',
+);
 
-if (!existsSync(unpacked)) {
-  throw new Error(`找不到 ${unpacked}，请先运行 electron-builder --win`);
+async function removeOldOutputs() {
+  await rm(oldGreen, { recursive: true, force: true });
+  await rm(oldPortable, { force: true });
+  await rm(appDir, { recursive: true, force: true });
+  for (const entry of await readdir(root)) {
+    if (/^TypingTyping[ .].*\.exe$/i.test(entry)) {
+      await rm(path.join(root, entry), { force: true });
+    }
+  }
 }
 
-await rm(green, { recursive: true, force: true });
-await rename(unpacked, green);
+if (!existsSync(unpacked)) {
+  throw new Error(`找不到 ${unpacked}，请先运行 electron-builder --win dir`);
+}
+if (!existsSync(csc)) {
+  throw new Error(`找不到 C# 编译器：${csc}`);
+}
 
-const candidates = (await readdir(root, { withFileTypes: true }))
-  .filter((entry) => entry.isFile() && /^TypingTyping[ .].*\.exe$/i.test(entry.name))
-  .map((entry) => path.join(root, entry.name))
-  .filter((file) => path.basename(file) !== path.basename(portable));
+await removeOldOutputs();
+await rename(unpacked, appDir);
 
-if (candidates.length > 0) {
-  // 取体积最大的那个，避免误把其他小 exe 当便携版
-  let best = candidates[0];
-  for (const candidate of candidates.slice(1)) {
-    const [bestSize, size] = await Promise.all([
-      stat(best).then((value) => value.size),
-      stat(candidate).then((value) => value.size),
-    ]);
-    if (size > bestSize) best = candidate;
-  }
-  await rm(portable, { force: true });
-  await rename(best, portable);
-} else if (!existsSync(portable)) {
-  console.warn('没有找到便携版 exe，只整理了绿色文件夹');
+// Electron 主程序改名，启动器占用 TypingTyping.exe
+await rename(appExe, realExe);
+
+const compile = spawnSync(
+  csc,
+  [
+    '/nologo',
+    '/target:winexe',
+    `/win32icon:${path.join('build', 'icon.ico')}`,
+    `/out:${appExe}`,
+    path.join('electron', 'launcher', 'Launcher.cs'),
+    '/r:System.Windows.Forms.dll',
+    '/r:System.Drawing.dll',
+  ],
+  {
+    cwd: process.cwd(),
+    encoding: 'utf8',
+    windowsHide: true,
+  },
+);
+
+if (compile.status !== 0) {
+  throw new Error(`启动器编译失败：${compile.stderr || compile.stdout}`);
 }
 
 await rm(path.join(root, 'builder-debug.yml'), { force: true });
 await rm(path.join(root, 'builder-effective-config.yaml'), { force: true });
 
-console.log(`绿色版：${green}`);
-console.log(`单文件：${portable}`);
+console.log(`绿色版：${appDir}`);
