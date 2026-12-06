@@ -34,7 +34,7 @@ export const PRESET_PALETTES: Readonly<
 
 /** 默认外观:无皮肤、默认字符配色 */
 export const DEFAULT_APPEARANCE: AppearanceConfig = {
-  skin: 'none',
+  skin: 'trail',
   colorPreset: 'default',
   customColors: PRESET_PALETTES.default.light,
 };

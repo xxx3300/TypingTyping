@@ -52,7 +52,7 @@ const CLEAR_NOTICE_KEY = 'typingtyping.notice.cleared';
 const IMPORT_NOTICE_KEY = 'typingtyping.notice.imported';
 
 /** 未设置过时的默认值:跟随系统 */
-const DEFAULT_THEME: ThemeMode = 'system';
+const DEFAULT_THEME: ThemeMode = 'dark';
 
 /** 未设置过时的默认练习偏好。打反检测默认开启(§16) */
 const DEFAULT_PRACTICE: PracticeConfig = {

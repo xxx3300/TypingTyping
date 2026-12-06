@@ -345,7 +345,7 @@ describe('parseBackup · 皮肤 / 字符配色(M8)', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.payload.prefs.appearance.skin).toBe('none');
+    expect(result.payload.prefs.appearance.skin).toBe(DEFAULT_APPEARANCE.skin);
     expect(result.payload.prefs.appearance.colorPreset).toBe('default');
     expect(result.payload.prefs.appearance.customColors.correct).toBe(
       DEFAULT_APPEARANCE.customColors.correct,
