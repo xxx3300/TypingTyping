@@ -206,6 +206,9 @@ export default function SwipeToDeleteRow({
     .filter(Boolean)
     .join(' ');
 
+  // 删除按钮透明度直接跟左滑距离走：按住拖动多少，红色就露多少
+  const deleteOpacity = Math.max(0, Math.min(1, -offset / ACTION_WIDTH));
+
   return (
     <li className={deleting ? 'history__row history__row--deleting' : 'history__row'}>
       <button
@@ -215,7 +218,7 @@ export default function SwipeToDeleteRow({
         tabIndex={open ? 0 : -1}
         disabled={deleting}
         aria-label={deleteLabel}
-        style={{ opacity: offset < -0.5 || open ? 1 : 0 }}
+        style={{ opacity: deleteOpacity }}
         onClick={onDelete}
       >
         <TrashIcon />
