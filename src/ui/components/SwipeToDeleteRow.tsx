@@ -215,6 +215,7 @@ export default function SwipeToDeleteRow({
         tabIndex={open ? 0 : -1}
         disabled={deleting}
         aria-label={deleteLabel}
+        style={{ opacity: offset < -0.5 || open ? 1 : 0 }}
         onClick={onDelete}
       >
         <TrashIcon />
@@ -234,7 +235,6 @@ export default function SwipeToDeleteRow({
         onPointerUp={finishDrag}
         onPointerCancel={handlePointerCancel}
       >
-        <span className="history__backing" aria-hidden="true" />
         {children}
       </button>
     </li>

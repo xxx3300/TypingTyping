@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -159,8 +159,8 @@
 - **启动动画多停留 1s**：动画约 2.62s 结束，`INTRO_MS` 改为 `2620 + 1000 = 3620ms` 后再退场（退场 280ms）；实测从刷新到 `.intro` 消失约 3.8s。
 - **页面 / 练习气泡透明度**：`.pet-speech` 整体 opacity 改为 **0.5**（气泡底色与文字一起变淡），入场关键帧同步 0.5；关闭时用 `animation:none` 让 `.is-out` 的透明度过渡生效。首页气泡不受影响。
 - **连续点击生气符号**：新增 `useAngerClicks`（700ms 内 3 次）；触发后使用标准 💢 符号，位置按触发时人物实际位置固定（除以 body zoom 校准），生气 1.4s 内不换角色，符号不再跟着点击跳动；首页 / 页面半身角色可用，文字气泡照常。
-- **透明卡片删除底衬**：`SwipeToDeleteRow` 内增加 `.history__backing`，在卡片右侧 76px 铺不透明渐变衬层，随卡片一起滑动；结果页与自定义练习页未左滑时不再透出红色删除按钮。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/result-backing3.png`、`anger-emoji2.png` 等。
+- **透明卡片删除按钮**：不再加任何衬层；`SwipeToDeleteRow` 在 `offset > -0.5` 且未展开时把 `.history__delete` 的 opacity 设为 0，只有真正左滑后才淡入。结果页与自定义练习页未左滑时完全看不到红色，也没有额外色块。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/result-delete-hidden.png`、`result-delete-swipe.png`、`anger-final2.png` 等。
 
 ## 8. 下一步
 
