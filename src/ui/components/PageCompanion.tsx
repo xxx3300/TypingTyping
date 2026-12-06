@@ -1,9 +1,9 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type ReactElement,
 } from 'react';
 
@@ -31,7 +31,18 @@ export default function PageCompanion({ speech = true }: PageCompanionProps): Re
   const [line, setLine] = useState<string>(() => pickLine(GREET_LINES));
   const [open, setOpen] = useState(false);
   const hideTimer = useRef<number | null>(null);
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
   const { angry, registerClick } = useAngerClicks();
+  const [angerPoint, setAngerPoint] = useState<{ left: number; top: number } | null>(null);
+
+  // 生气符号在触发后按当前人物的实际位置钉住，之后不再随点击换位置
+  useLayoutEffect(() => {
+    if (!angry) return;
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (rect === undefined) return;
+    const zoom = Number.parseFloat(window.getComputedStyle(document.body).zoom) || 1;
+    setAngerPoint({ left: (rect.left - 10) / zoom, top: (rect.top - 10) / zoom });
+  }, [angry]);
 
   const say = useCallback((): void => {
     setLine((previous) => pickLine(GREET_LINES, previous));
@@ -67,10 +78,14 @@ export default function PageCompanion({ speech = true }: PageCompanionProps): Re
       <button
         type="button"
         className="page-companion"
+        ref={buttonRef}
         style={{ aspectRatio: character.aspect }}
         onClick={() => {
-          registerClick();
-          setCharacter((current) => pickRandom(HALF_CHARACTERS, current));
+          const triggered = registerClick();
+          // 生气期间不换角色，符号始终贴当前人物左上角；气泡照常更新
+          if (!triggered && !angry) {
+            setCharacter((current) => pickRandom(HALF_CHARACTERS, current));
+          }
           if (speech) say();
         }}
         aria-label="换一个角色形象"
@@ -78,15 +93,13 @@ export default function PageCompanion({ speech = true }: PageCompanionProps): Re
       >
         <CrossfadeImage src={character.src} alt="" />
       </button>
-      <AngerMark
-        visible={angry}
-        className="anger-mark--page"
-        style={
-          {
-            '--anger-character-aspect': character.aspect,
-          } as CSSProperties
-        }
-      />
+      {angerPoint === null ? null : (
+        <AngerMark
+          visible={angry}
+          className="anger-mark--pinned"
+          style={{ left: `${angerPoint.left}px`, top: `${angerPoint.top}px` }}
+        />
+      )}
       {speech ? <PetSpeech text={line} open={open} variant="page" /> : null}
     </>
   );

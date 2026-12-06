@@ -311,6 +311,28 @@
     border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
+/* 透明历史卡片右侧的不透明衬层：盖住未左滑时透出来的红色删除按钮 */
+.history__backing {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  bottom: -1px;
+  z-index: 0;
+  width: 76px;
+  border-radius: 0 12px 12px 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0,
+    color-mix(in srgb, var(--color-surface) 66%, var(--color-bg)) 20px
+  );
+  pointer-events: none;
+}
+
+.history__item > :not(.history__backing) {
+  position: relative;
+  z-index: 1;
+}
+
 .history__item:hover {
   border-color: var(--color-accent);
   background: var(--color-surface-2);

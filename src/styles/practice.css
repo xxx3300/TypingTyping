@@ -591,62 +591,37 @@
   top: -10px;
   left: -10px;
   z-index: 6;
-  display: block;
-  width: 34px;
-  height: 34px;
-  color: #ff6b8a;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 32px;
+  line-height: 1;
   opacity: 0;
   pointer-events: none;
-  transform: scale(0.55) rotate(-10deg);
+  transform: scale(0.7);
   transition: opacity 100ms ease, transform 160ms var(--ease-out);
   filter: drop-shadow(0 2px 4px rgb(0 0 0 / 35%));
 }
 
-.anger-mark svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 .anger-mark.is-visible {
   opacity: 1;
-  transform: scale(1) rotate(0deg);
+  transform: scale(1);
 }
 
-.anger-mark.is-visible svg {
-  animation: anger-wiggle 260ms ease-in-out 2;
-}
-
-.anger-mark--page {
+/* 位置在触发的那一次点击时锁定，后续换角色不再跟着跑 */
+.anger-mark--pinned {
   position: fixed;
-  top: auto;
-  left: auto;
-  z-index: 61;
-  right: calc(
-    max(0px, (100vw - var(--content-width)) / 2) +
-      clamp(420px, 60vh, 640px) * var(--anger-character-aspect, 0.761) - 18px
-  );
-  bottom: calc(clamp(420px, 60vh, 640px) - 18px);
-}
-
-@keyframes anger-wiggle {
-  0%,
-  100% {
-    transform: rotate(0deg);
-  }
-
-  25% {
-    transform: rotate(-12deg);
-  }
-
-  75% {
-    transform: rotate(10deg);
-  }
+  top: 0;
+  left: 0;
+  z-index: 70;
 }
 
 .home__character--left {
   left: 42%;
-}.home__character--right {
+}
+
+.home__character--right {
   left: 58%;
 }
 
@@ -2246,10 +2221,6 @@
 /* ---------- 减少动效:去掉位移与缩放,保留透明度 ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .anger-mark.is-visible svg {
-    animation: none !important;
-  }
-
   .home,
   .levels,
   .practice-screen,

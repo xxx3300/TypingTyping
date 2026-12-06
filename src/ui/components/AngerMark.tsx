@@ -22,23 +22,7 @@ export default function AngerMark({
       style={style}
       aria-hidden="true"
     >
-      <svg viewBox="0 0 32 32" focusable="false">
-        <g fill="currentColor">
-          <path d="M16 3 C20 7 21 11 19 14 C16 17 13 14 13 11 C13 8 14 5 16 3Z" />
-          <path
-            transform="rotate(90 16 16)"
-            d="M16 3 C20 7 21 11 19 14 C16 17 13 14 13 11 C13 8 14 5 16 3Z"
-          />
-          <path
-            transform="rotate(180 16 16)"
-            d="M16 3 C20 7 21 11 19 14 C16 17 13 14 13 11 C13 8 14 5 16 3Z"
-          />
-          <path
-            transform="rotate(270 16 16)"
-            d="M16 3 C20 7 21 11 19 14 C16 17 13 14 13 11 C13 8 14 5 16 3Z"
-          />
-        </g>
-      </svg>
+      💢
     </span>
   );
 }

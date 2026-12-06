@@ -9,17 +9,20 @@ export function useAngerClicks(
   threshold = 3,
   windowMs = 700,
   visibleMs = 1_400,
-): { readonly angry: boolean; readonly registerClick: () => void } {
+): {
+  readonly angry: boolean;
+  readonly registerClick: () => boolean;
+} {
   const [angry, setAngry] = useState(false);
   const clicks = useRef<number[]>([]);
   const timer = useRef<number | null>(null);
 
-  const registerClick = useCallback((): void => {
+  const registerClick = useCallback((): boolean => {
     const now = performance.now();
     const recent = clicks.current.filter((time) => now - time <= windowMs);
     recent.push(now);
     clicks.current = recent;
-    if (recent.length < threshold) return;
+    if (recent.length < threshold) return false;
 
     clicks.current = [];
     setAngry(true);
@@ -28,6 +31,7 @@ export function useAngerClicks(
       setAngry(false);
       timer.current = null;
     }, visibleMs);
+    return true;
   }, [threshold, windowMs, visibleMs]);
 
   useEffect(

@@ -234,6 +234,7 @@ export default function SwipeToDeleteRow({
         onPointerUp={finishDrag}
         onPointerCancel={handlePointerCancel}
       >
+        <span className="history__backing" aria-hidden="true" />
         {children}
       </button>
     </li>

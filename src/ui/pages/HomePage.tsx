@@ -61,6 +61,16 @@ export default function HomePage(): ReactElement {
   const characterRef = useRef<HTMLButtonElement | null>(null);
   const [bubbleBox, setBubbleBox] = useState<BubbleGeometry | null>(null);
   const { angry, registerClick } = useAngerClicks();
+  const [angerPoint, setAngerPoint] = useState<{ left: number; top: number } | null>(null);
+
+  // 生气符号在触发后按当前人物的实际位置钉住，之后不再随点击换位置
+  useLayoutEffect(() => {
+    if (!angry) return;
+    const rect = characterRef.current?.getBoundingClientRect();
+    if (rect === undefined) return;
+    const zoom = Number.parseFloat(window.getComputedStyle(document.body).zoom) || 1;
+    setAngerPoint({ left: (rect.left - 10) / zoom, top: (rect.top - 10) / zoom });
+  }, [angry]);
 
   /**
    * 气泡贴着角色嘴巴放：气泡在角色脸侧、略低于嘴巴，
@@ -247,13 +257,21 @@ export default function HomePage(): ReactElement {
             aria-label="换一句小玩偶的话"
             title="主人，讨厌~"
             onClick={() => {
-              registerClick();
+              const triggered = registerClick();
+              // 生气期间不换角色，避免符号离开当前人物的左上角
+              if (triggered || angry) return;
               showNextBubble();
             }}
           >
             <CrossfadeImage src={character.src} alt="" />
-            <AngerMark visible={angry} />
           </button>
+          {angerPoint === null ? null : (
+            <AngerMark
+              visible={angry}
+              className="anger-mark--pinned"
+              style={{ left: `${angerPoint.left}px`, top: `${angerPoint.top}px` }}
+            />
+          )}
         </div>
 
         <div className="language-grid">
