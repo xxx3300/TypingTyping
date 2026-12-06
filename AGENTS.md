@@ -606,13 +606,13 @@ Vite/TS/React/Zustand/Dexie 骨架、CSS 变量主题、hash 路由、core 类�
 > **已实现口径（2026-12-06，待用户验收）**
 >
 > - **300 关 × 2**：中英各 30 章 × 10 关，全部是成品文本，第 1 关不再是单词堆。中文每关 **50–100 个汉字**（本批实际 50–100），英文每关 **54–92 词**；文本过长时按标点 / 句界拆成连续的 10 关。
-> - **中文语料（2026-12-06 用户要求：不要古文）**：全部改为近现代散文 / 议论文。朱自清《春》；鲁迅 13 篇（从百草园到三味书屋、雪、藤野先生、秋夜、风筝、一件小事、孔乙己、药、故乡、祝福、记念刘和珍君、论雷峰塔的倒掉、狂人日记）；毛泽东 16 篇（反对自由主义、纪念白求恩、为人民服务、愚公移山、五四运动、青年运动的方向、关心群众生活注意工作方法、改造我们的学习、整顿党的作风、反对党八股、关于领导方法的若干问题、党委会的工作方法、反对本本主义、中国社会各阶级的分析、星星之火可以燎原、抗日战争胜利后的时局和我们的方针）。每关带逐字预注音；古文与生僻字语料已全部移除。
+> - **中文语料（2026-12-06 用户要求：不要古文、作者最多 2 篇）**：30 章全部是近现代散文 / 议论文，**同一作者或同一本书最多 2 篇**。朱自清《春》；鲁迅《从百草园到三味书屋》《藤野先生》；毛泽东《为人民服务》《反对自由主义》；其余 25 位作者各 1 篇：叶圣陶、老舍、冯骥才、萧红、冰心、季羡林、琦君、梁晓声、吴冠中、贾平凹、宗璞、史铁生、沈从文、铁凝、丰子恺、茅盾、陈醉云、刘章、吴然、梁衡、王愿坚、杨旭、管桦、王安忆、曹文轩。每关带逐字预注音；古文与生僻字语料已全部移除。
 > - **英文语料**：30 部耳熟能详的公版书（Pride and Prejudice / Gatsby / Sherlock Holmes / A Christmas Carol / Great Expectations / Jane Eyre / Frankenstein / Dracula / Dorian Gray / The Time Machine / The War of the Worlds / The Invisible Man / Treasure Island / Jekyll and Hyde / Alice / Through the Looking-Glass / The Secret Garden / The Wizard of Oz / Little Women / The Call of the Wild / White Fang / Moby Dick / The Scarlet Letter / The Awakening / Heart of Darkness / The Hound of the Baskervilles / The Railway Children / Anne of Green Gables / A Little Princess / The Wind in the Willows）。取原著前段叙述文字，整段跳过对话段、再剔除引号句；纯 ASCII。
 > - **标题与翻译**：中文「春（一）」…「春（十）」；英文短关键词「Pride 1」…，卡片单行省略。英文篇名的中文翻译**只显示在章节标题处**（如「Pride（傲慢与偏见）」），不进入关卡卡片、打字正文或练习页标题。
 > - **入口同排**：新手村、自定义文本、专项练习三个卡放在关卡页上方同一行；新手村不再占关卡整行，完成 / 跳过仍盖章。
 > - **章节与解锁**：每章 10 关，章节标签可横向滚动；只完成上一关（≥1 星）才解锁下一关，章节门与关卡门是同一套顺序。旧版 20 关成绩用 `Session.contentId = 'levels-m6-2026-12'` 隔离，不套到新 300 关，也不进新关卡 PB；历史记录仍保留。
 > - **结算**：局太短 / 无星时不显示「下一关」，避免绕过解锁；有星才显示下一关。
-> - **测试 / 构建**：`pnpm test` **19 文件 / 261 用例**通过；`pnpm build` 通过（语料内联后 JS 约 906 kB，Vite 仅提示 chunk > 500 kB）。
+> - **测试 / 构建**：`pnpm test` **19 文件 / 261 用例**通过；`pnpm build` 通过（语料内联后 JS 约 886 kB，Vite 仅提示 chunk > 500 kB）。
 
 **验收**
 

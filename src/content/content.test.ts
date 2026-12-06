@@ -285,7 +285,13 @@ describe('正式闯关语料（M6）', () => {
     const chapters = chaptersFor('zh');
     expect(chapters.map((chapter) => chapter.title)).toContain('春');
     expect(chapters.map((chapter) => chapter.title)).toContain('从百草园到三味书屋');
-    expect(chapters.map((chapter) => chapter.title)).toContain('雪');
+    expect(chapters.map((chapter) => chapter.title)).toContain('草原');
+    expect(chapters.map((chapter) => chapter.title)).toContain('小英雄雨来');
+    const authorCounts = new Map<string, number>();
+    for (const chapter of chapters) {
+      authorCounts.set(chapter.author, (authorCounts.get(chapter.author) ?? 0) + 1);
+    }
+    expect(Math.max(...authorCounts.values())).toBeLessThanOrEqual(2);
     for (const chapter of chapters) {
       expect(chapter.levels.map((level) => level.chapterId)).toEqual(
         Array.from({ length: chapter.levels.length }, () => chapter.id),

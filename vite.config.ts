@@ -8,7 +8,7 @@ export default defineConfig({
   server: {
     watch: {
       // 编辑器的原子写会在源文件旁生成 .tmpdir,Windows 下监听它容易 EBUSY
-      ignored: ['**/*.tmpdir/**'],
+      ignored: ['**/*.tmpdir/**', '**/.tmp-*/**', '**/.tmp-corpus/**'],
     },
   },
   build: {
