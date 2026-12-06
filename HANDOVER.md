@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -151,8 +151,8 @@
 - **打字页人物层级**：`.practice-companion` 从 `z-index: 0` 提到 **1**，`.typing` 取消 stacking context、其 `::before` 底色降到 0，`typing__viewport` 与 `.chart` 提到 2；人物从打字区底色上方透出，但正文和折线仍压在人物上面；人物改为 `pointer-events: none`，不抢输入焦点。
 - **拖尾长按**：`SkinCanvas` 增加 `pressed` 状态；pointerdown 后即使不移动也每 90ms 生成 8–12 个碎屑，pointerup / pointercancel / window blur 停止；点击仍保留 40 个初始爆发。
 - **第 1 关评级**：保送 5 星增加 `accuracy ≥ 80 && speed > 0` 条件；全错不再 5 星，按正常封顶为 1 星；`rating.test.ts` 增加全错用例。
-- **首页气泡终版**：间距 14px，气泡下缘小三角朝人物，左右夹紧不裁切；实测无重叠、无裁切，截图 `.tmp-shots/bubble-triangle-tail.png`。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap56.png`。
+- **未解锁关卡卡片**：点击锁定关卡不再只弹 1.6 秒 toast，改为 `ConfirmDialog` 卡片，写明目标关、需先完成的上一关，并提供「去打上一关」；`openLevel` 的转场元素参数改为可选，跨章节也能直接开上一关。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap14.png`、`locked-level-dialog.png`。
 
 ## 8. 下一步
 

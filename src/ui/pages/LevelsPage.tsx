@@ -11,6 +11,7 @@ import {
 import { readNewbieDone } from '../../storage/prefs';
 import { listSessions } from '../../storage/sessions';
 import BackButton from '../components/BackButton';
+import ConfirmDialog from '../components/ConfirmDialog';
 import NewbieStamp from '../components/NewbieStamp';
 import PageCompanion from '../components/PageCompanion';
 import { StarIcon } from '../components/PracticeIcons';
@@ -30,7 +31,7 @@ export default function LevelsPage(): ReactElement {
   const levelStars = usePracticeStore((state) => state.levelStars);
   const run = usePracticeStore((state) => state.run);
   const [newbieDone] = useState(readNewbieDone);
-  const [lockedNotice, setLockedNotice] = useState(0);
+  const [lockedLevelId, setLockedLevelId] = useState<number | null>(null);
   const hydrateLevelStars = usePracticeStore((state) => state.hydrateLevelStars);
   const startKeyTransition = useKeyTransitionStore((state) => state.start);
 
@@ -84,21 +85,18 @@ export default function LevelsPage(): ReactElement {
     setActiveChapterId(initialChapterId);
   }, [initialChapterId]);
 
-  useEffect(() => {
-    if (lockedNotice === 0) return undefined;
-    const timer = window.setTimeout(() => setLockedNotice(0), 1600);
-    return () => window.clearTimeout(timer);
-  }, [lockedNotice]);
-
   const openLevel = (
     levelId: number,
     title: string,
     stars: number,
-    element: HTMLElement,
+    element?: HTMLElement,
   ): void => {
     startLevel(levelId);
 
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      element !== undefined &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       const rect = element.getBoundingClientRect();
       element.style.opacity = '0';
       startKeyTransition('/practice', {
@@ -135,6 +133,27 @@ export default function LevelsPage(): ReactElement {
           activeChapter.levels.map((level) => level.id),
           completed,
         );
+
+  const lockedLevel =
+    lockedLevelId === null
+      ? undefined
+      : levels.find((level) => level.id === lockedLevelId);
+  const previousLevel =
+    lockedLevel === undefined
+      ? undefined
+      : levels.find((level) => level.id === lockedLevel.id - 1);
+
+  const closeLockedDialog = (): void => {
+    setLockedLevelId(null);
+  };
+
+  const goPreviousLevel = (): void => {
+    if (lockedLevel === undefined) return;
+    const target = previousLevel;
+    setLockedLevelId(null);
+    if (target === undefined) return;
+    openLevel(target.id, target.title, starsForLanguage[target.id] ?? 0);
+  };
 
   return (
     <section className="levels">
@@ -250,7 +269,7 @@ export default function LevelsPage(): ReactElement {
                     aria-label={`${level.title}，${stars} 星${unlocked ? '' : '，未解锁'}`}
                     onClick={(event) => {
                       if (!unlocked) {
-                        setLockedNotice(Date.now());
+                        setLockedLevelId(level.id);
                         return;
                       }
                       openLevel(level.id, level.title, stars, event.currentTarget);
@@ -287,11 +306,28 @@ export default function LevelsPage(): ReactElement {
         )}
       </section>
 
-      {lockedNotice === 0 ? null : (
-        <div className="levels__toast" role="status">
-          未解锁
-        </div>
-      )}
+      <ConfirmDialog
+        open={lockedLevel !== undefined}
+        title="关卡尚未解锁"
+        confirmLabel="去打上一关"
+        cancelLabel="知道了"
+        onConfirm={goPreviousLevel}
+        onCancel={closeLockedDialog}
+      >
+        {lockedLevel === undefined ? null : (
+          <>
+            <p>
+              第 {String(lockedLevel.id).padStart(2, '0')} 关「
+              {lockedLevel.title}」还没有解锁。
+            </p>
+            <p>
+              {previousLevel === undefined
+                ? '先完成上一关即可解锁。'
+                : `先完成第 ${String(previousLevel.id).padStart(2, '0')} 关「${previousLevel.title}」，这一关就会自动解锁。`}
+            </p>
+          </>
+        )}
+      </ConfirmDialog>
 
       <PageCompanion />
     </section>
