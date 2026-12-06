@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -138,7 +138,8 @@
 
 - **液态玻璃覆盖**：`src/styles/data.css` 末尾新增全站选择器，覆盖 `.card` / `.language-card` / `.level-card` / `.newbie-card` / `.custom-card` / `.drill-card` / `.stats-card` / `.chapter-tab` / `.home__link` / `.button` / `.back-button` / `.icon-button` / `.toolbar__button` / `.segmented` / `.switch` / `.result__panel` / `.dialog__panel` / `.history__item` / `.onboard-option` / `.onboard__skip` / `.intro__skip` / `.result__close`。主按钮保留强调色玻璃，选中态保留 accent 边框；分段控件内部 item 透明，只让容器磨砂。
 - **中文语料重排**：`src/content/level-texts.json` 由 100 章 / 29 个作者改为 **100 章 / 86 位作者，同一作者最多 3 篇**。教材 42 章补真实作者（卖火柴的小女孩→安徒生、昆虫备忘录→汪曾祺等）；鲁迅保留 3 篇、毛泽东保留 3 篇，其余 26 章替换为故宫博物院、我的伯父鲁迅先生、北京的春节、汤姆·索亚历险记、海的女儿等 26 位作者的作品；每关 50–100 汉字、逐字注音重新生成。`content.test.ts` 新增作者上限与“教材不是作者”断言。
-- **验证**：`pnpm test` **22 文件 / 292 用例**通过；`pnpm build` 通过。浏览器截图：`.tmp-shots/glass-home.png`、`glass-settings.png`、`glass-levels.png`、`glass-result-empty.png`；中文关卡页显示新章节（故宫博物院 / 黄传惕、我的伯父鲁迅先生 / 周晔等）。
+- **设置页顶栏**：`settings-hero::before` 改为全宽、透明磨砂：去掉 98% 深色渐变，只保留 `backdrop-filter` + 向下渐隐 mask；伪元素用 `left:50% / width:100vw / translateX(-50%)` 延伸到视口左右边缘，不再只覆盖内容宽度。
+- **验证**：`pnpm test` **22 文件 / 292 用例**通过；`pnpm build` 通过。浏览器截图：`.tmp-shots/glass-home.png`、`glass-settings.png`、`glass-levels.png`、`glass-result-empty.png`、`settings-hero-transparent.png`；中文关卡页显示新章节（故宫博物院 / 黄传惕、我的伯父鲁迅先生 / 周晔等）。
 - **遗留**：英文 100 章仍是 30 部公版书分章，部分作者（H. G. Wells 等）超过 3 章；本次按用户此前“中文作者最多 2/3 篇”的语境只重排了中文。若英文也要 ≤3 篇，需要再补 12 位以上公版作者并重建英文关卡。
 
 ## 7. 2026-12-06 反馈：严格度居中 + 键盘连续 + 碎屑变多
