@@ -38,9 +38,9 @@
 
 ### 2.1 皮肤
 
-- `none / keyboard / glow / trail`，默认 `none`。
-- `keyboard`：整页圆角字母键帽网格；鼠标靠近（130px 内）亮起、字母下移 2px 模拟下压；无精细指针设备保持静态网格。
-- `glow`：仅深色主题渲染；鼠标位置径向光晕，颜色由设置页 color input 控制；浅色主题选择时画布不渲染并显示「光晕只在深色主题下显示」。
+- `none / keyboard / glow / trail`，默认 `none`。设置页标签是「背景皮肤」，排在「主题」之后，避免被理解成文字配色。
+- `keyboard`：整页圆角字母键帽网格；鼠标靠近（130px 内）亮起、字母下移 2px 模拟下压；无精细指针设备保持静态网格。字母 alpha 已调高，在 0.18 总透明度下仍能看出「键帽上有字」。
+- `glow`：仅深色主题渲染；鼠标位置径向光晕，颜色由设置页 color input 控制。在浅色主题下选中「光晕」会自动切到深色主题，避免点了没反应；若随后手动切回浅色，光晕隐藏并提示。
 - `trail`：小方格静态底纹 + 彩色方格拖尾；拖尾点只由 `pointermove` 产生，不监听按键。
 - 画布元素不透明度 = `0.18 × intensity × (练习中 ? 0.3 : 1)`；实测 intensity 100% 时 `0.18`，练习中 `0.054`。
 - `prefers-reduced-motion`：只画一次静态底纹，不启动 rAF、不绑定 pointermove；已用 CDP 模拟并在同一会话内比对 `canvas.toDataURL()`，前后完全一致。
@@ -70,13 +70,14 @@
 ### 3.2 浏览器（生产预览 5201，2026-12-06）
 
 - 设置页四档皮肤可切换；默认 `none`；键盘皮肤画布 `getBoundingClientRect()` 与视口一致（1256×808）。
+- 浅色主题点「光晕」会自动切到深色并立即出现画布；键盘皮肤在浅色 / 深色下都能看到字母网格（截图 `m8-home-keyboard-light-2.png` / `m8-home-keyboard-dark.png`）。
 - 强度 100% 时画布 `opacity = 0.18`；练习中（第 1 关输入一个错误字符后）`opacity = 0.054`。
-- 深色主题选光晕出现画布，浅色主题画布卸载并出现提示；拖尾在模拟 pointermove 后出现彩色方格。
+- 拖尾在模拟 pointermove 后出现彩色方格（`m8-trail-live.png`；截图需和移动同一脚本内完成，否则 900ms 后拖尾已消失）。
 - 配色切高对比后 `--color-correct / --color-wrong / --color-cursor` 变为 `#9dffbd / #ffb1ae / #d9c9ff`；自定义低对比色 `#333333` 显示 `1.4:1 ✕` 与红色警告。
 - 错误字符 computed style 为 `underline / wavy`，颜色随配色。
 - 严格度滑块从 100 调到 30，localStorage 写 `strictness: 0.3`；再调回 100。
 - reduced-motion（CDP 模拟，同一次 ego_script 内）画布在 pointermove 前后 `toDataURL()` 相同，且静态底纹非空。
-- 截图：`.tmp-shots/m8-keyboard-settings.png`、`m8-glow-dark.png`、`m8-trail-dark.png`、`m8-practice-keyboard-2.png`（本地临时目录，已被 gitignore）。
+- 截图：`.tmp-shots/m8-home-keyboard-light-2.png`、`m8-home-keyboard-dark.png`、`m8-home-glow-dark.png`、`m8-trail-live.png`、`m8-practice-keyboard-2.png`（本地临时目录，已被 gitignore）。
 
 ### 3.3 已知差异
 

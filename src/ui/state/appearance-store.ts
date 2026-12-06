@@ -13,6 +13,7 @@ import type {
   TypingPalette,
 } from '../../core/types';
 import { readAppearance, writeAppearance } from '../../storage/prefs';
+import { useThemeStore } from './theme-store';
 
 /**
  * 皮肤与配色状态。
@@ -73,6 +74,13 @@ export const useAppearanceStore = create<AppearanceStore>((set, get) => {
 
     setSkin: (skin) => {
       if (get().config.skin === skin) return;
+
+      // 光晕本身就是深色皮肤:浅色主题下选中它时一并切到深色,
+      // 避免用户点了「光晕」却什么都看不到。
+      if (skin === 'glow' && useThemeStore.getState().resolved === 'light') {
+        useThemeStore.getState().setMode('dark');
+      }
+
       update({ skin });
     },
 

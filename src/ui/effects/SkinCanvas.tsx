@@ -143,14 +143,15 @@ export default function SkinCanvas({
           const strength = Math.min(1, hover + pressing * 0.6);
 
           roundRect(ctx, x, y, cell, cell, 10);
-          ctx.fillStyle = rgba(accent, 0.035 + 0.16 * strength);
+          ctx.fillStyle = rgba(accent, 0.02 + 0.14 * strength);
           ctx.fill();
           ctx.lineWidth = 1;
-          ctx.strokeStyle = rgba(textColor, 0.05 + 0.12 * strength);
+          ctx.strokeStyle = rgba(textColor, 0.04 + 0.12 * strength);
           ctx.stroke();
 
           const letter = LETTERS[(row * cols + col) % LETTERS.length] ?? 'A';
-          ctx.fillStyle = rgba(textColor, 0.07 + 0.38 * strength);
+          // 字母是这档皮肤的识别点:在 0.18 总透明度下仍要能看出「键帽上有字」
+          ctx.fillStyle = rgba(textColor, 0.2 + 0.55 * strength);
           // 下压:抬起时字母略向上,按下去时下移 2px
           ctx.fillText(letter, cx, cy + 2 * strength);
         }
@@ -172,7 +173,7 @@ export default function SkinCanvas({
     const drawTrail = (now: number): void => {
       const size = 18;
       // 静态方格底纹:颜色很淡,只提供质感
-      ctx.fillStyle = rgba(textColor, 0.045);
+      ctx.fillStyle = rgba(textColor, 0.07);
       for (let y = 0; y < state.height; y += size) {
         for (let x = 0; x < state.width; x += size) {
           if ((Math.floor(x / size) + Math.floor(y / size)) % 2 === 0) {

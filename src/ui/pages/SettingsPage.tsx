@@ -256,19 +256,19 @@ export default function SettingsPage(): ReactElement {
           <ThemeSwitcher />
         </div>
 
+        <div className="card__row">
+          <div>
+            <div className="card__label">背景皮肤</div>
+            <div className="card__hint">练习进行中自动减弱，结束恢复</div>
+          </div>
+          <SkinPicker />
+        </div>
+
         <div className="card__row card__row--font">
           <div>
             <div className="card__label">中文字体</div>
           </div>
           <FontSwitcher />
-        </div>
-
-        <div className="card__row">
-          <div>
-            <div className="card__label">皮肤</div>
-            <div className="card__hint">练习进行中自动减弱，结束恢复</div>
-          </div>
-          <SkinPicker />
         </div>
 
         <div className="card__row">
