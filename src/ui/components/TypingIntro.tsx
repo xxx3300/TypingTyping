@@ -30,8 +30,10 @@ const FLOATERS = [
   { key: 'p', x: 94, y: 38, size: 30, delay: 2.1, rotate: -4 },
 ] as const;
 
-/** 正式字幕出现 / 自动结束的时间 */
-const INTRO_MS = 2_450;
+/** 字幕 / 键帽 / 品牌动画全部结束约在 2.62s；再额外停留 1s，然后开始退场 */
+const INTRO_ANIMATION_MS = 2_620;
+const INTRO_HOLD_MS = 1_000;
+const INTRO_MS = INTRO_ANIMATION_MS + INTRO_HOLD_MS;
 const LEAVE_MS = 280;
 
 export interface TypingIntroProps {

@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -156,6 +156,7 @@
 - **页面气泡贴近角色**：`.pet-speech--page` 不再固定右上角，按半身角色 60vh 高度 × 0.761 宽高比计算，贴在角色头部左侧（右偏移 = 角色宽 + 18px，底偏移 = 角色高 − 130px），实测气泡与角色间距约 16px。
 - **设置页页脚**：版本改为 `TypingTyping 1.0.0`，下一行 `作者：昀勰`，两行居中（`text-align:center`，行高 1.8）；`package.json` 版本同步 1.0.0。
 - **气泡透明度**：所有手绘气泡的填充由 100% 降到 **82%**（`bubble-fill` 与 reduced-motion 都改为 `fill-opacity: .82`）；首页小三角与内置尾巴同步 0.82，文字保持不透明。
+- **启动动画多停留 1s**：动画约 2.62s 结束，`INTRO_MS` 改为 `2620 + 1000 = 3620ms` 后再退场（退场 280ms）；实测从刷新到 `.intro` 消失约 3.8s。
 - **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap14.png`、`locked-level-dialog.png`、`defaults-dark-trail.png`、`page-bubble-near3.png`、`settings-version-author2.png`、`bubble-transparent.png`。
 
 ## 8. 下一步
