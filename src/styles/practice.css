@@ -593,15 +593,68 @@
   z-index: 6;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  font-size: 32px;
+  width: 46px;
+  height: 46px;
+  color: #ff3b5c;
   line-height: 1;
   opacity: 0;
   pointer-events: none;
   transform: scale(0.7);
   transition: opacity 100ms ease, transform 160ms var(--ease-out);
   filter: drop-shadow(0 2px 4px rgb(0 0 0 / 35%));
+}
+
+.anger-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.anger-mark__vein {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.anger-mark__sparks {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+
+.anger-mark.is-visible .anger-mark__vein {
+  animation: anger-throb 420ms ease-in-out infinite alternate;
+}
+
+.anger-mark.is-visible .anger-mark__sparks {
+  animation: anger-sparks 700ms ease-in-out infinite;
+}
+
+@keyframes anger-throb {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes anger-sparks {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 1;
+  }
 }
 
 .anger-mark.is-visible {
@@ -2221,6 +2274,11 @@
 /* ---------- 减少动效:去掉位移与缩放,保留透明度 ---------- */
 
 @media (prefers-reduced-motion: reduce) {
+  .anger-mark.is-visible .anger-mark__vein,
+  .anger-mark.is-visible .anger-mark__sparks {
+    animation: none !important;
+  }
+
   .home,
   .levels,
   .practice-screen,
