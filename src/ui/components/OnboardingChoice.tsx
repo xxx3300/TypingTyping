@@ -49,7 +49,7 @@ export default function OnboardingChoice({
       <div className="onboard__backdrop" aria-hidden="true" onClick={onSkip} />
 
       <section
-        className="onboard__card"
+        className="onboard__content"
         role="dialog"
         aria-modal="true"
         aria-label="选择新手或老手"
