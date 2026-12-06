@@ -1,7 +1,13 @@
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 
+import { chaptersFor, levelsFor } from '../../content/levels';
 import { bestStarsByLevel } from '../../core/history';
-import { levelsFor } from '../../core/levels';
+import {
+  completedInChapter,
+  completedLevelSet,
+  isLevelUnlocked,
+  LEVEL_CONTENT_ID,
+} from '../../core/levels';
 import { readNewbieDone } from '../../storage/prefs';
 import { listSessions } from '../../storage/sessions';
 import BackButton from '../components/BackButton';
@@ -12,29 +18,56 @@ import { useKeyTransitionStore } from '../state/key-transition-store';
 import { usePracticeStore } from '../state/practice-store';
 
 /**
- * 关卡页:中英各一条 20 关 + 自定义文本。
+ * 关卡页（M6）：新手村 / 自定义文本 / 专项练习同排入口，下面是章节化闯关。
  *
- * 只保留关数、目标速度与星级;不显示「20 关」计数或操作说明。
- * 星级从 IndexedDB 的历史记录回填,按语言分开,刷新后不再丢。
+ * 中英各 30 章 × 10 关。卡片显示文本标题（如「春（一）」），
+ * 英语标题过长由 CSS 省略。解锁只看上一关是否完成，不看星数。
  */
 export default function LevelsPage(): ReactElement {
   const language = usePracticeStore((state) => state.language);
   const startLevel = usePracticeStore((state) => state.startLevel);
   const startNewbie = usePracticeStore((state) => state.startNewbie);
   const levelStars = usePracticeStore((state) => state.levelStars);
+  const run = usePracticeStore((state) => state.run);
   const [newbieDone] = useState(readNewbieDone);
   const hydrateLevelStars = usePracticeStore((state) => state.hydrateLevelStars);
   const startKeyTransition = useKeyTransitionStore((state) => state.start);
 
   const levels = levelsFor(language);
+  const chapters = useMemo(() => chaptersFor(language), [language]);
   const starsForLanguage = levelStars[language];
+  const completed = useMemo(
+    () => completedLevelSet(starsForLanguage),
+    [starsForLanguage],
+  );
+  const completedTotal = completed.size;
 
-  // 读历史里的关卡最高星;读失败不阻塞关卡页,本次会话的星仍然有效
+  const initialChapterId = useMemo(() => {
+    if (run.kind !== 'level') return chapters[0]?.id ?? '';
+    return (
+      chapters.find((chapter) =>
+        chapter.levels.some((level) => level.id === run.level.id),
+      )?.id ??
+      chapters[0]?.id ??
+      ''
+    );
+  }, [chapters, run]);
+
+  const [activeChapterId, setActiveChapterId] = useState(initialChapterId);
+  const activeChapter =
+    chapters.find((chapter) => chapter.id === activeChapterId) ?? chapters[0];
+
+  // 读历史里的关卡最高星；读失败不阻塞关卡页，本次会话的星仍然有效
   useEffect(() => {
     let cancelled = false;
     void listSessions()
       .then((sessions) => {
-        if (!cancelled) hydrateLevelStars(language, bestStarsByLevel(sessions, language));
+        if (!cancelled) {
+          hydrateLevelStars(
+            language,
+            bestStarsByLevel(sessions, language, LEVEL_CONTENT_ID),
+          );
+        }
       })
       .catch((error: unknown) => {
         console.error('读取关卡星级失败', error);
@@ -44,6 +77,11 @@ export default function LevelsPage(): ReactElement {
       cancelled = true;
     };
   }, [hydrateLevelStars, language]);
+
+  // 切换语言后回到第一章（页面通常会重新挂载，这里兜底）
+  useEffect(() => {
+    setActiveChapterId(initialChapterId);
+  }, [initialChapterId]);
 
   const openLevel = (levelId: number): void => {
     startLevel(levelId);
@@ -63,6 +101,14 @@ export default function LevelsPage(): ReactElement {
     navigate('/practice');
   };
 
+  const activeDone =
+    activeChapter === undefined
+      ? 0
+      : completedInChapter(
+          activeChapter.levels.map((level) => level.id),
+          completed,
+        );
+
   return (
     <section className="levels">
       <header className="levels__head">
@@ -76,6 +122,20 @@ export default function LevelsPage(): ReactElement {
       </header>
 
       <div className="entry-grid">
+        <button
+          type="button"
+          className={newbieDone ? 'newbie-card newbie-card--done' : 'newbie-card'}
+          data-testid="newbie-card"
+          onClick={openNewbie}
+        >
+          <span className="newbie-card__symbol" aria-hidden="true">
+            新手
+          </span>
+          <span className="newbie-card__title">新手村</span>
+          {newbieDone ? null : <span className="newbie-card__action">开始</span>}
+          {newbieDone ? <NewbieStamp /> : null}
+        </button>
+
         <button type="button" className="custom-card" onClick={openCustom}>
           <span className="custom-card__symbol" aria-hidden="true">
             TXT
@@ -96,50 +156,95 @@ export default function LevelsPage(): ReactElement {
       <section className="levels__section">
         <div className="levels__section-head">
           <h2 className="levels__section-title">闯关模式</h2>
+          <span className="levels__progress">
+            {completedTotal} / {levels.length}
+          </span>
         </div>
 
-        <div className="level-grid">
-          <button
-            type="button"
-            className={newbieDone ? 'newbie-card newbie-card--done' : 'newbie-card'}
-            data-testid="newbie-card"
-            onClick={openNewbie}
-          >
-            <span className="newbie-card__symbol" aria-hidden="true">
-              新手
-            </span>
-            <span className="newbie-card__title">新手村</span>
-            {newbieDone ? null : <span className="newbie-card__action">开始</span>}
-            {newbieDone ? <NewbieStamp /> : null}
-          </button>
-
-          {levels.map((level) => {
-            const stars = starsForLanguage[level.id] ?? 0;
+        <div className="chapter-tabs" role="tablist" aria-label="闯关章节">
+          {chapters.map((chapter, index) => {
+            const done = completedInChapter(
+              chapter.levels.map((level) => level.id),
+              completed,
+            );
+            const active = chapter.id === activeChapter?.id;
             return (
               <button
                 type="button"
-                className="level-card"
-                key={level.id}
+                role="tab"
+                aria-selected={active}
+                className={active ? 'chapter-tab chapter-tab--active' : 'chapter-tab'}
+                key={chapter.id}
+                title={`${chapter.title} · ${chapter.author}`}
                 onClick={() => {
-                  openLevel(level.id);
+                  setActiveChapterId(chapter.id);
                 }}
               >
-                <span className="level-card__num">{String(level.id).padStart(2, '0')}</span>
-
-                <span className="level-card__stars" aria-label={`${stars} 星`}>
-                  {[1, 2, 3, 4, 5].map((index) => (
-                    <span
-                      className={index <= stars ? 'level-star level-star--on' : 'level-star'}
-                      key={index}
-                    >
-                      <StarIcon filled={index <= stars} />
-                    </span>
-                  ))}
+                <span className="chapter-tab__index">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span className="chapter-tab__title">{chapter.title}</span>
+                <span className="chapter-tab__done">
+                  {done}/{chapter.levels.length}
                 </span>
               </button>
             );
           })}
         </div>
+
+        {activeChapter === undefined ? null : (
+          <>
+            <div className="levels__chapter-head">
+              <h3 className="levels__chapter-title">{activeChapter.title}</h3>
+              <span className="levels__chapter-meta">
+                {activeChapter.author} · 本章 {activeDone}/{activeChapter.levels.length}
+              </span>
+            </div>
+
+            <div className="level-grid">
+              {activeChapter.levels.map((level) => {
+                const stars = starsForLanguage[level.id] ?? 0;
+                const unlocked = isLevelUnlocked(level.id, completed);
+                return (
+                  <button
+                    type="button"
+                    className={unlocked ? 'level-card' : 'level-card level-card--locked'}
+                    key={level.id}
+                    disabled={!unlocked}
+                    aria-label={`${level.title}，${stars} 星${unlocked ? '' : '，完成上一关后解锁'}`}
+                    onClick={() => {
+                      openLevel(level.id);
+                    }}
+                  >
+                    <span className="level-card__top">
+                      <span className="level-card__num">
+                        {String(level.id).padStart(2, '0')}
+                      </span>
+                      {unlocked ? null : (
+                        <span className="level-card__lock">未解锁</span>
+                      )}
+                    </span>
+
+                    <span className="level-card__title" title={level.title}>
+                      {level.title}
+                    </span>
+
+                    <span className="level-card__stars" aria-label={`${stars} 星`}>
+                      {[1, 2, 3, 4, 5].map((index) => (
+                        <span
+                          className={index <= stars ? 'level-star level-star--on' : 'level-star'}
+                          key={index}
+                        >
+                          <StarIcon filled={index <= stars} />
+                        </span>
+                      ))}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
       </section>
     </section>
   );

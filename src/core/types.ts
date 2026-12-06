@@ -384,7 +384,6 @@ export interface PracticeConfig {
 
 /** 中文内容类型:常用字 / 常用词 / 带注音短文 */
 export type ChineseLevelKind = 'chars' | 'words' | 'text';
-
 /** 一篇内置中文短文(带预注音) */
 export interface ChineseText {
   readonly id: string;
@@ -431,19 +430,41 @@ export interface ZhRunTarget {
   readonly units: readonly ZhUnit[];
 }
 
-/** 一关的静态定义。M1.1 用固定 seed 生成目标;正式关卡内容在 M6 */
+/**
+ * 一关的静态定义（M6 正式语料）。
+ *
+ * 每一关都是一段成品文本，不再运行时抽词 / 抽字。
+ * 中文带预注音；英文是纯 ASCII 文本。
+ */
 export interface LevelDefinition {
-  /** 关卡序号,从 1 开始 */
+  /** 关卡序号，从 1 开始，中英各自独立编号 */
   readonly id: number;
   readonly language: Language;
-  /** 这一关抽多少个单位:英文是词数,中文是字数或词数 */
-  readonly unitCount: number;
-  /** 固定随机种子,保证同一关每次打开是同一段文本 */
-  readonly seed: number;
-  /** 中文关卡的内容类型;英文不填 */
-  readonly zhKind?: ChineseLevelKind;
-  /** 中文短文关卡用到的文本 id,按顺序拼接;长文关可以有多篇 */
-  readonly textIds?: readonly string[];
+  /** 章节 id，例如 zh-01 / en-03 */
+  readonly chapterId: string;
+  /** 章节标题（中文是篇名，英文是短关键词） */
+  readonly chapterTitle: string;
+  readonly chapterAuthor: string;
+  readonly chapterSource: string;
+  /** 卡片与打字页标题，例如「春（一）」/「Pride 1」 */
+  readonly title: string;
+  /** 英文原书名；中文不填 */
+  readonly workTitle?: string;
+  readonly author: string;
+  readonly source: string;
+  readonly text: string;
+  /** 中文逐字预注音；英文不填 */
+  readonly pinyin?: string;
+}
+
+/** 一个章节：同一篇作品连续拆出的若干关 */
+export interface LevelChapter {
+  readonly id: string;
+  readonly language: Language;
+  readonly title: string;
+  readonly author: string;
+  readonly source: string;
+  readonly levels: readonly LevelDefinition[];
 }
 
 /** 当前这一局从哪来。旧无尽记录只在 Session 历史里保留，不再生成新局 */

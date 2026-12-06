@@ -443,8 +443,8 @@ export default function PracticePage(): ReactElement {
           <div className="practice-top__heading">
             {isNewbie ? null : (
               <span className="practice-top__eyebrow">
-                {isLevel
-                  ? '闯关模式'
+                {run.kind === 'level'
+                  ? `闯关模式 · 第 ${run.level.id} 关`
                   : run.kind === 'custom'
                     ? '自定义'
                     : run.kind === 'drill'
@@ -595,6 +595,7 @@ export default function PracticePage(): ReactElement {
         onRestart={handleRestart}
         onNext={handleSecondary}
         onClose={handleCloseResult}
+        showSecondary={run.kind !== 'level' || rating.stars !== null}
       />
     </section>
   );

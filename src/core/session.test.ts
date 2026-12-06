@@ -27,7 +27,21 @@ describe('buildSession', () => {
       engine,
       metrics,
       rating,
-      run: { kind: 'level', level: { id: 3, language: 'en', unitCount: 30, seed: 1 } },
+      run: {
+        kind: 'level',
+        level: {
+          id: 3,
+          language: 'en',
+          chapterId: 'en-01',
+          chapterTitle: 'Pride',
+          chapterAuthor: 'Jane Austen',
+          chapterSource: 'Project Gutenberg #1342',
+          title: 'Pride 3',
+          author: 'Jane Austen',
+          source: 'Project Gutenberg #1342',
+          text: 'abc',
+        },
+      },
       language: 'en',
       startedAt: 1_000,
       endedAt: 21_000,
@@ -36,6 +50,7 @@ describe('buildSession', () => {
     expect(session.id).toBe('s-1');
     expect(session.runKind).toBe('level');
     expect(session.levelId).toBe(3);
+    expect(session.contentId).toBe('levels-m6-2026-12');
     expect(session.startedAt).toBe(1_000);
     expect(session.endedAt).toBe(21_000);
     expect(session.durationMs).toBe(metrics.durationMs);

@@ -1,10 +1,9 @@
 import { splitPinyin } from '../core/pinyin';
-import { createSeededRng } from '../core/rng';
-import { pickWords } from '../core/sampling';
 import { splitChars } from '../core/text';
-import type { ChineseText, Language, LevelDefinition } from '../core/types';
+import type { ChineseText, Language } from '../core/types';
 import { isHanChar } from '../core/zh';
 import { DRILL_TEXTS } from './drills';
+import { ZH_LEVELS } from './levels';
 import enTextData from './en-texts.json';
 import enWordData from './en-words.json';
 import zhCharsData from './zh-chars.json';
@@ -108,16 +107,6 @@ export const ZH_TEXTS: readonly ChineseText[] = zhTexts;
 /** 专项题库与查询(数据在 content/drills.ts) */
 export { DRILL_TEXTS, drillTextsFor, getDrillText } from './drills';
 
-/** 中文单字池:字符 → 带声调拼音 */
-const ZH_CHAR_PINYIN = new Map<string, string>((() => {
-  const chars = splitChars(zhChars.text);
-  const pinyins = zhChars.pinyin.trim().split(/\s+/);
-  return chars.map((char, index) => [char, pinyins[index] ?? ''] as const);
-})());
-
-/** 中文词语池:词 → 带注音拼音串 */
-const ZH_WORD_PINYIN = new Map<string, string>(zhWords.map((word) => [word.word, word.pinyin]));
-
 /** 已接入的语料索引 */
 export const CORPORA: readonly CorpusMeta[] = [
   {
@@ -155,6 +144,20 @@ export const CORPORA: readonly CorpusMeta[] = [
     description: '8 段自写短文,带拼音注音',
     kind: 'texts',
   },
+  {
+    id: 'en-levels',
+    language: 'en',
+    label: '英文闯关',
+    description: '30 章 × 10 关，公版名篇选段',
+    kind: 'texts',
+  },
+  {
+    id: 'zh-levels',
+    language: 'zh',
+    label: '中文闯关',
+    description: '30 章 × 10 关，公版名篇选段',
+    kind: 'texts',
+  },
 ];
 
 /** 按 id 取一篇英文短文 */
@@ -173,124 +176,6 @@ export function joinChineseTexts(items: readonly ChineseText[]): ChineseSource {
     text: items.map((item) => item.text).join('\n'),
     pinyin: items.map((item) => item.pinyin).join(' '),
   };
-}
-
-/** 中文关卡 13–20 各用一篇短文,再按目标字数截取一段 */
-function textsForLevel(levelId: number): readonly ChineseText[] {
-  const index = Math.max(0, Math.min(ZH_TEXTS.length - 1, levelId - 13));
-  const text = ZH_TEXTS[index];
-  return text === undefined ? [] : [text];
-}
-
-/**
- * 把一段中文截到目标汉字数附近,尽量在标点处收尾。
- * 用于把 120–200 字的短文变成关卡需要的 50–100 字片段。
- */
-function sliceChineseSource(source: ChineseSource, targetHan: number): ChineseSource {
-  const chars = splitChars(source.text);
-  const tokens = splitPinyin(source.pinyin);
-  const pinyinByChar: (string | null)[] = [];
-  let tokenIndex = 0;
-
-  for (const char of chars) {
-    if (isHanChar(char)) {
-      pinyinByChar.push(tokens[tokenIndex] ?? null);
-      tokenIndex += 1;
-    } else {
-      pinyinByChar.push(null);
-    }
-  }
-
-  const totalHan = pinyinByChar.filter((token) => token !== null).length;
-  const minHan = Math.max(50, targetHan - 15);
-  const maxHan = Math.min(100, targetHan + 15);
-
-  if (totalHan <= maxHan) {
-    return source;
-  }
-
-  let hanCount = 0;
-  let bestCut = -1;
-  let bestDistance = Number.POSITIVE_INFINITY;
-  const punctuation = /[。！？，；：、\n]/;
-
-  for (let index = 0; index < chars.length; index += 1) {
-    if (isHanChar(chars[index] ?? '')) hanCount += 1;
-    const char = chars[index] ?? '';
-    if (!punctuation.test(char)) continue;
-    if (hanCount < minHan) continue;
-    if (hanCount > maxHan) break;
-
-    const distance = Math.abs(hanCount - targetHan);
-    if (distance < bestDistance) {
-      bestDistance = distance;
-      bestCut = index + 1;
-    }
-  }
-
-  if (bestCut < 0) {
-    // 没有合适标点时按目标字数硬切,仍保证落在 50–100 字内
-    let count = 0;
-    for (let index = 0; index < chars.length; index += 1) {
-      if (isHanChar(chars[index] ?? '')) count += 1;
-      if (count >= targetHan) {
-        bestCut = index + 1;
-        break;
-      }
-    }
-  }
-
-  if (bestCut <= 0) return source;
-
-  return {
-    text: chars.slice(0, bestCut).join('').trim(),
-    pinyin: pinyinByChar
-      .slice(0, bestCut)
-      .filter((token): token is string => token !== null)
-      .join(' '),
-  };
-}
-
-/** 生成中文某一关的原文与注音 */
-export function buildChineseLevelSource(level: LevelDefinition): ChineseSource {
-  if (level.zhKind === 'chars') {
-    const rng = createSeededRng(level.seed);
-    const chars = pickWords(Array.from(ZH_CHAR_PINYIN.keys()), level.unitCount, rng);
-    return {
-      text: chars.join(''),
-      pinyin: chars.map((char) => ZH_CHAR_PINYIN.get(char) ?? '').join(' '),
-    };
-  }
-
-  if (level.zhKind === 'words') {
-    const rng = createSeededRng(level.seed);
-    const words = pickWords(
-      ZH_WORDS.map((word) => word.word),
-      level.unitCount,
-      rng,
-    );
-    return {
-      text: words.join(' '),
-      pinyin: words.map((word) => ZH_WORD_PINYIN.get(word) ?? '').join(' '),
-    };
-  }
-
-  return sliceChineseSource(joinChineseTexts(textsForLevel(level.id)), level.unitCount);
-}
-
-/** 生成中文无尽模式的一段:随机 3 篇短文拼成整段 */
-export function buildChineseEndlessSource(rng: () => number = Math.random): ChineseSource {
-  const pool = ZH_TEXTS.slice();
-  const picked: ChineseText[] = [];
-  const count = Math.min(3, pool.length);
-
-  for (let index = 0; index < count; index += 1) {
-    const position = Math.min(pool.length - 1, Math.max(0, Math.floor(rng() * pool.length)));
-    const [item] = pool.splice(position, 1);
-    if (item !== undefined) picked.push(item);
-  }
-
-  return joinChineseTexts(picked);
 }
 
 /** 把「文本 + 注音」逐字塞进查找表;已存在的字不覆盖 */
@@ -323,6 +208,9 @@ export function buildChinesePinyinLookup(): ReadonlyMap<string, string> {
 
   for (const entry of ZH_WORDS) addPinyinTable(table, entry.word, entry.pinyin);
   for (const text of ZH_TEXTS) addPinyinTable(table, text.text, text.pinyin);
+  for (const level of ZH_LEVELS) {
+    if (level.pinyin !== undefined) addPinyinTable(table, level.text, level.pinyin);
+  }
   for (const drill of DRILL_TEXTS) {
     if (drill.language === 'zh' && drill.pinyin !== undefined) {
       addPinyinTable(table, drill.text, drill.pinyin);

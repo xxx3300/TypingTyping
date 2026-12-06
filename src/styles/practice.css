@@ -604,6 +604,7 @@
   display: flex;
   align-items: center;
   gap: 18px;
+  min-height: 100px;
   padding: 20px 24px;
   border: 1px solid var(--color-border);
   border-radius: 20px;
@@ -658,21 +659,102 @@
   font-weight: 700;
 }
 
+.levels__progress {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.chapter-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 2px 2px 10px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.chapter-tab {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 178px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.chapter-tab:hover {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.chapter-tab--active {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}
+
+.chapter-tab__index {
+  color: var(--color-accent-strong);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.chapter-tab__title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chapter-tab__done {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.levels__chapter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.levels__chapter-title {
+  font-size: 24px;
+  font-weight: 720;
+  letter-spacing: -0.01em;
+}
+
+.levels__chapter-meta {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
 .level-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 18px;
 }
 
-/* 新手村：占满一整行，长度等于下面 5 张关卡卡片的宽度 */
+/* 新手村：与自定义文本、专项练习同排，不再独占关卡上方整行 */
 .newbie-card {
   position: relative;
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 16px;
   min-height: 100px;
-  padding: 18px 28px;
+  padding: 18px 24px;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-border));
   border-radius: 20px;
@@ -735,10 +817,10 @@
 .level-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  min-height: 132px;
-  gap: 20px;
-  padding: 24px;
+  justify-content: flex-start;
+  min-height: 150px;
+  gap: 10px;
+  padding: 20px 22px;
   border: 1px solid var(--color-border);
   border-radius: 20px;
   background: var(--color-surface);
@@ -755,17 +837,62 @@
   transform: translateY(-2px);
 }
 
+.level-card:disabled {
+  cursor: not-allowed;
+}
+
+.level-card--locked {
+  opacity: 0.48;
+  background: var(--color-surface-2);
+}
+
+.level-card--locked:hover {
+  border-color: var(--color-border);
+  box-shadow: none;
+  transform: none;
+}
+
+.level-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
 .level-card__num {
   font-family: var(--font-mono);
-  font-size: 34px;
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1;
 }
 
+.level-card__lock {
+  padding: 2px 7px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.level-card__title {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 680;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .level-card__stars {
   display: flex;
   gap: 3px;
+  margin-top: auto;
 }
 
 .level-star {

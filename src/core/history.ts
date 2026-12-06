@@ -136,6 +136,7 @@ export function isPersonalBest(session: Session, sessions: readonly Session[]): 
 export function bestStarsByLevel(
   sessions: readonly Session[],
   language?: Session['language'],
+  contentId?: string,
 ): Readonly<Record<number, StarRating>> {
   const result: Record<number, StarRating> = {};
 
@@ -144,6 +145,7 @@ export function bestStarsByLevel(
     if (session.levelId === undefined) continue;
     if (session.stars === null) continue;
     if (language !== undefined && session.language !== language) continue;
+    if (contentId !== undefined && session.contentId !== contentId) continue;
 
     const previous = result[session.levelId] ?? 0;
     if (session.stars > previous) {

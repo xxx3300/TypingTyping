@@ -1,6 +1,7 @@
-﻿import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import type { Session } from './types';
+import { LEVEL_CONTENT_ID } from './levels';
 import {
   buildDailyStats,
   buildPersonalBestBoards,
@@ -43,6 +44,7 @@ function makeSession(overrides: Partial<Session> = {}): Session {
     stars: 5,
     score: 100,
     samples: [],
+    contentId: LEVEL_CONTENT_ID,
     ...overrides,
   };
 }

@@ -1,10 +1,7 @@
 import { create } from 'zustand';
 
-import {
-  buildChineseLevelSource,
-  EN_ALL_WORDS,
-  getDrillText,
-} from '../../content';
+import { getDrillText } from '../../content';
+import { getLevel } from '../../content/levels';
 import { getDrillGroup } from '../../core/drills';
 import {
   activeElapsedMs,
@@ -13,7 +10,7 @@ import {
   isRunning,
   setStrict as withStrict,
 } from '../../core/engine';
-import { buildLevelTarget, getLevel, NEWBIE_TEXT } from '../../core/levels';
+import { NEWBIE_TEXT } from '../../core/levels';
 import { computeMetrics } from '../../core/metrics';
 import { computeRating } from '../../core/rating';
 import { buildSession } from '../../core/session';
@@ -95,17 +92,22 @@ function createRun(run: PracticeRun, config: PracticeConfig, zhMode: ZhMode): Bu
   let built: ZhRunTarget | null = null;
 
   if (run.kind === 'level') {
-    title = `第 ${run.level.id} 关`;
+    title = run.level.title;
     if (run.level.language === 'zh') {
-      const source = buildChineseLevelSource(run.level);
-      zh = annotateChinese(source.text, source.pinyin);
-      built = buildZhTarget(zh, zhMode);
-      target = built.target;
-      displayTarget = zh.text;
-      units = built.units;
+      if (run.level.pinyin !== undefined) {
+        zh = annotateChinese(run.level.text, run.level.pinyin);
+        built = buildZhTarget(zh, zhMode);
+        target = built.target;
+        displayTarget = zh.text;
+        units = built.units;
+      } else {
+        target = run.level.text;
+        displayTarget = run.level.text;
+        units = buildHanziUnits(run.level.text);
+      }
     } else {
-      target = buildLevelTarget(run.level, EN_ALL_WORDS);
-      displayTarget = target;
+      target = run.level.text;
+      displayTarget = run.level.text;
     }
   } else if (run.kind === 'custom') {
     // 自定义文本没有预注音：中文只按汉字计字，标点 / 空格不计

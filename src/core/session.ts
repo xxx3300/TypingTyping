@@ -16,6 +16,7 @@ import type {
   ZhMode,
   ZhUnit,
 } from './types';
+import { LEVEL_CONTENT_ID } from './levels';
 
 export interface BuildSessionInput {
   readonly id: string;
@@ -68,6 +69,7 @@ export function buildSession(input: BuildSessionInput): Session {
       ...base,
       runKind: 'level',
       levelId: run.level.id,
+      contentId: LEVEL_CONTENT_ID,
     };
   }
 

@@ -1,15 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { DRILL_GROUPS, getDrillGroup } from '../core/drills';
-import { getLevel, ZH_LEVELS } from '../core/levels';
 import { isValidPinyinSyllable, splitPinyin, tonelessSyllable } from '../core/pinyin';
 import { annotateChinese, buildZhTarget, isHanChar } from '../core/zh';
 import zhCharsSource from './zh-sources/zh-chars.source.json';
 import zhTextsSource from './zh-sources/zh-texts.source.json';
 import zhWordsSource from './zh-sources/zh-words.source.json';
 import {
-  buildChineseEndlessSource,
-  buildChineseLevelSource,
   buildChinesePinyinLookup,
   CORPORA,
   DRILL_TEXTS,
@@ -27,6 +24,7 @@ import {
   ZH_TEXTS,
   ZH_WORDS,
 } from './index';
+import { chaptersFor, EN_LEVELS, getLevel, ZH_LEVELS } from './levels';
 
 function hanChars(text: string): string[] {
   return Array.from(text).filter(isHanChar);
@@ -109,15 +107,17 @@ describe('英文短文(§11.1 M1)', () => {
 });
 
 describe('语料索引', () => {
-  it('已登记中英词表与短文', () => {
+  it('已登记中英词表、短文与闯关语料', () => {
     expect(CORPORA.map((corpus) => corpus.id)).toEqual([
       'en-words',
       'en-texts',
       'zh-chars',
       'zh-words',
       'zh-texts',
+      'en-levels',
+      'zh-levels',
     ]);
-    expect(CORPORA.filter((corpus) => corpus.language === 'zh')).toHaveLength(3);
+    expect(CORPORA.filter((corpus) => corpus.language === 'zh')).toHaveLength(4);
   });
 });
 
@@ -239,78 +239,94 @@ describe('注音管线:生成物与源文本一致', () => {
   });
 });
 
-describe('中文关卡与无尽模式抽题', () => {
-  it('字关卡抽 70 个字,注音与字一一对应', () => {
-    const level = getLevel('zh', 1);
-    expect(level).toBeDefined();
-    if (!level) return;
+describe('正式闯关语料（M6）', () => {
+  it('中英各 300 关，各 30 章，每章 10 关', () => {
+    expect(ZH_LEVELS).toHaveLength(300);
+    expect(EN_LEVELS).toHaveLength(300);
+    expect(new Set(ZH_LEVELS.map((level) => level.id)).size).toBe(300);
+    expect(new Set(EN_LEVELS.map((level) => level.id)).size).toBe(300);
 
-    const source = buildChineseLevelSource(level);
-    expect(Array.from(source.text)).toHaveLength(level.unitCount);
-    expect(splitPinyin(source.pinyin)).toHaveLength(level.unitCount);
-    expect(source.text).toBe(buildChineseLevelSource(level).text);
+    const zhChapters = chaptersFor('zh');
+    const enChapters = chaptersFor('en');
+    expect(zhChapters).toHaveLength(30);
+    expect(enChapters).toHaveLength(30);
+    expect(zhChapters.every((chapter) => chapter.levels.length === 10)).toBe(true);
+    expect(enChapters.every((chapter) => chapter.levels.length === 10)).toBe(true);
   });
 
-  it('词关卡用空格分词,词数与注音组数对得上', () => {
-    const level = getLevel('zh', 8);
-    expect(level).toBeDefined();
-    if (!level) return;
-
-    const source = buildChineseLevelSource(level);
-    const words = source.text.split(' ');
-    expect(words).toHaveLength(level.unitCount);
-    expect(splitPinyin(source.pinyin)).toHaveLength(hanChars(source.text).length);
+  it('从第一关就是成品文本，卡片标题带篇名与序号', () => {
+    expect(getLevel('zh', 1)?.title).toBe('春（一）');
+    expect(getLevel('zh', 10)?.title).toBe('春（十）');
+    expect(getLevel('en', 1)?.title).toBe('Pride 1');
+    expect(getLevel('zh', 300)?.language).toBe('zh');
+    expect(getLevel('en', 300)?.language).toBe('en');
+    expect(getLevel('zh', 301)).toBeUndefined();
+    expect(getLevel('en', 0)).toBeUndefined();
   });
 
-  it('每关都在 50–100 字之间,不再出现超长关', () => {
-    for (const levelId of [1, 6, 13, 20]) {
-      const level = getLevel('zh', levelId);
-      expect(level).toBeDefined();
-      if (!level) continue;
-
-      const source = buildChineseLevelSource(level);
-      const count = hanChars(source.text).length;
+  it('中文每关 50–100 字，注音逐字对齐且能构建两种模式', () => {
+    for (const level of ZH_LEVELS) {
+      const count = hanChars(level.text).length;
       expect(count).toBeGreaterThanOrEqual(50);
       expect(count).toBeLessThanOrEqual(100);
-      expect(() => annotateChinese(source.text, source.pinyin)).not.toThrow();
+      expect(level.pinyin).toBeDefined();
+      const tokens = splitPinyin(level.pinyin ?? '');
+      expect(tokens).toHaveLength(count);
+      expect(tokens.every(isValidPinyinSyllable)).toBe(true);
+
+      const annotated = annotateChinese(level.text, level.pinyin ?? '');
+      expect(buildZhTarget(annotated, 'hanzi').units).toHaveLength(count);
+      expect(buildZhTarget(annotated, 'pinyin').units).toHaveLength(count);
     }
   });
 
-  it('无尽模式拼 3 篇短文,注音能对齐', () => {
-    const source = buildChineseEndlessSource(() => 0.3);
-    const annotated = annotateChinese(source.text, source.pinyin);
-    expect(annotated.pinyin.length).toBe(Array.from(source.text).length);
-    expect(source.text.split('\n')).toHaveLength(3);
+  it('中文标题不重复，章节按作品连续排列', () => {
+    expect(new Set(ZH_LEVELS.map((level) => level.title)).size).toBe(300);
+    const chapters = chaptersFor('zh');
+    expect(chapters.map((chapter) => chapter.title)).toContain('春');
+    expect(chapters.map((chapter) => chapter.title)).toContain('从百草园到三味书屋');
+    expect(chapters.map((chapter) => chapter.title)).toContain('雪');
+    for (const chapter of chapters) {
+      expect(chapter.levels.map((level) => level.chapterId)).toEqual(
+        Array.from({ length: chapter.levels.length }, () => chapter.id),
+      );
+    }
+  });
+
+  it('英文每关 50–100 词、纯 ASCII、无对话引号', () => {
+    for (const level of EN_LEVELS) {
+      const words = level.text.split(' ').filter((word) => word.length > 0);
+      expect(words.length).toBeGreaterThanOrEqual(50);
+      expect(words.length).toBeLessThanOrEqual(100);
+      expect(level.text).not.toMatch(/[^\x20-\x7e]/);
+      expect(level.text).not.toContain('"');
+      expect(level.text).not.toContain('\n');
+      expect(level.text).not.toContain('  ');
+      expect(level.text).toBe(level.text.trim());
+      expect(level.title.length).toBeLessThanOrEqual(20);
+    }
+  });
+
+  it('英文标题短，卡片用短关键词；full title 只作记录', () => {
+    expect(new Set(EN_LEVELS.map((level) => level.title)).size).toBe(300);
+    expect(EN_LEVELS[0]?.chapterTitle).toBe('Pride');
+    expect(EN_LEVELS[0]?.workTitle).toBe('Pride and Prejudice');
+    expect(EN_LEVELS.every((level) => !level.title.includes('and'))).toBe(true);
+  });
+
+  it('全部关卡都能从内容层按语言取到', () => {
+    for (const level of ZH_LEVELS) {
+      expect(getLevel('zh', level.id)?.title).toBe(level.title);
+    }
+    for (const level of EN_LEVELS) {
+      expect(getLevel('en', level.id)?.title).toBe(level.title);
+    }
   });
 
   it('joinChineseTexts 用换行分隔并拼接注音', () => {
     const joined = joinChineseTexts(ZH_TEXTS.slice(0, 2));
     expect(joined.text).toContain('\n');
     expect(splitPinyin(joined.pinyin)).toHaveLength(hanChars(joined.text).length);
-  });
-
-  it('全部 20 个中文关卡都能注音并构建两种目标', () => {
-    for (const level of ZH_LEVELS) {
-      const source = buildChineseLevelSource(level);
-      const annotated = annotateChinese(source.text, source.pinyin);
-      const hanCount = hanChars(source.text).length;
-      expect(hanCount).toBeGreaterThanOrEqual(50);
-      expect(hanCount).toBeLessThanOrEqual(100);
-
-      const hanzi = buildZhTarget(annotated, 'hanzi');
-      expect(hanzi.units).toHaveLength(hanCount);
-
-      const pinyin = buildZhTarget(annotated, 'pinyin');
-      expect(pinyin.units).toHaveLength(hanCount);
-      expect(pinyin.target.length).toBeGreaterThanOrEqual(hanCount);
-
-      if (level.zhKind === 'chars') {
-        expect(Array.from(source.text)).toHaveLength(level.unitCount);
-      }
-      if (level.zhKind === 'words') {
-        expect(source.text.split(' ')).toHaveLength(level.unitCount);
-      }
-    }
   });
 });
 

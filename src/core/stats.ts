@@ -13,6 +13,7 @@
 
 import type { PersonalBest } from './history';
 import { countsForPersonalBest, summarizePersonalBest } from './history';
+import { LEVEL_CONTENT_ID } from './levels';
 import type { Language, Session } from './types';
 import { LANGUAGES } from './types';
 
@@ -315,6 +316,8 @@ export function buildPersonalBestBoards(
     const byLevel = new Map<number, Session[]>();
     for (const session of rated) {
       if (session.runKind !== 'level' || session.levelId === undefined) continue;
+      // 旧版 20 关与新 300 关是不同语料，旧关卡不再进入新 PB
+      if (session.contentId !== LEVEL_CONTENT_ID) continue;
       const list = byLevel.get(session.levelId) ?? [];
       list.push(session);
       byLevel.set(session.levelId, list);

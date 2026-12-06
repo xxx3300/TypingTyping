@@ -49,6 +49,8 @@ export interface ResultOverlayProps {
   readonly onRestart: () => void;
   readonly onNext: () => void;
   readonly onClose: () => void;
+  /** 局太短 / 未达标时隐藏「下一关」，避免绕过解锁 */
+  readonly showSecondary?: boolean;
 }
 
 export default function ResultOverlay({
@@ -64,6 +66,7 @@ export default function ResultOverlay({
   onRestart,
   onNext,
   onClose,
+  showSecondary = true,
 }: ResultOverlayProps): ReactElement | null {
   const [mounted, setMounted] = useState(visible);
   const [closing, setClosing] = useState(false);
@@ -84,7 +87,8 @@ export default function ResultOverlay({
   );
   const [cheer, setCheer] = useState(() => pickCheer(rating.score, rating.stars));
   const wasVisible = useRef(false);
-  const nextIsPrimary = !snapshot.rating.tooShort && (snapshot.rating.stars ?? 0) >= 4;
+  const nextIsPrimary =
+    showSecondary && !snapshot.rating.tooShort && (snapshot.rating.stars ?? 0) >= 4;
 
   useEffect(() => {
     if (visible) {
@@ -224,14 +228,16 @@ export default function ResultOverlay({
           >
             再来一次
           </button>
-          <button
-            type="button"
-            className={nextIsPrimary ? 'button button--primary' : 'button'}
-            ref={nextRef}
-            onClick={onNext}
-          >
-            {secondaryLabel}
-          </button>
+          {showSecondary ? (
+            <button
+              type="button"
+              className={nextIsPrimary ? 'button button--primary' : 'button'}
+              ref={nextRef}
+              onClick={onNext}
+            >
+              {secondaryLabel}
+            </button>
+          ) : null}
         </div>
         </div>
         </section>
