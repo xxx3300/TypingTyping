@@ -1,7 +1,7 @@
 {
   "name": "typingtyping",
   "productName": "TypingTyping",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "TypingTyping · 中英双语打字训练器",
   "type": "module",

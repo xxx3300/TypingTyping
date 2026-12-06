@@ -398,7 +398,11 @@ export default function SettingsPage(): ReactElement {
         ) : null}
       </div>
 
-      <p className="page__foot">TypingTyping 0.1.0</p>
+      <p className="page__foot">
+        TypingTyping 1.0.0
+        <br />
+        作者：昀勰
+      </p>
 
       <input
         ref={fileInputRef}

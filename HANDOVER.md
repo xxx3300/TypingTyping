@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-06。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测，待用户验收。** M9 未开始。
@@ -154,7 +154,8 @@
 - **未解锁关卡卡片**：点击锁定关卡不再只弹 1.6 秒 toast，改为 `ConfirmDialog` 卡片，写明目标关、需先完成的上一关，并提供「去打上一关」；`openLevel` 的转场元素参数改为可选，跨章节也能直接开上一关。
 - **新默认值**：主题 `dark`、皮肤 `trail`、严格度 `1.0`（100）；只影响未保存过偏好的用户，已有 localStorage 设置不被覆盖。
 - **页面气泡贴近角色**：`.pet-speech--page` 不再固定右上角，按半身角色 60vh 高度 × 0.761 宽高比计算，贴在角色头部左侧（右偏移 = 角色宽 + 18px，底偏移 = 角色高 − 130px），实测气泡与角色间距约 16px。
-- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap14.png`、`locked-level-dialog.png`、`defaults-dark-trail.png`、`page-bubble-near3.png`。
+- **设置页页脚**：版本改为 `TypingTyping 1.0.0`，下一行 `作者：昀勰`，两行居中（`text-align:center`，行高 1.8）；`package.json` 版本同步 1.0.0。
+- **验证**：`tsc --noEmit`、`pnpm build` 通过；截图 `.tmp-shots/strictness-centered.png`、`keyboard-third-flush2.png`、`trail-fragments-40.png`、`bubble-tail-custom.png`、`practice-character-visible.png`、`trail-hold-clear.png`、`bubble-gap14.png`、`locked-level-dialog.png`、`defaults-dark-trail.png`、`page-bubble-near3.png`、`settings-version-author2.png`。
 
 ## 8. 下一步
 

@@ -462,6 +462,8 @@
 
 .settings-page .page__foot {
   font-size: 14px;
+  line-height: 1.8;
+  text-align: center;
 }
 
 /* 设置项下方的第二行灰色说明(导出位置 / 数据存放位置) */
