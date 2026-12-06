@@ -24,10 +24,14 @@ protocol.registerSchemesAsPrivileged([
  * 渲染层仍是 Vite 打包出来的 dist；这里只负责窗口、保存对话框和用户数据路径。
  */
 app.setName('TypingTyping');
-const userDataPath =
-  process.env.TYPINGTYPING_USER_DATA ||
-  path.join(app.getPath('appData'), 'TypingTyping');
-const cleanupMarkerPath = path.join(app.getPath('appData'), 'TypingTyping.cleanup-pending');
+const defaultUserDataPath = app.isPackaged
+  ? path.join(path.dirname(app.getPath('exe')), 'data')
+  : path.join(app.getPath('appData'), 'TypingTyping');
+const userDataPath = process.env.TYPINGTYPING_USER_DATA || defaultUserDataPath;
+const cleanupMarkerPath = path.join(
+  path.dirname(userDataPath),
+  'TypingTyping.cleanup-pending',
+);
 app.setPath('userData', userDataPath);
 
 /** 启动时自动清理的结果，由设置页通过 IPC 取走一次 */

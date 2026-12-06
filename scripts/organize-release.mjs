@@ -16,6 +16,8 @@ const oldGreen = path.join(root, 'TypingTyping-绿色版');
 const oldPortable = path.join(root, 'TypingTyping.exe');
 const appExe = path.join(appDir, 'TypingTyping.exe');
 const realExe = path.join(appDir, 'TypingTypingApp.exe');
+const dataDir = path.join(appDir, 'data');
+const dataBackup = path.join(root, '.typingtyping-data-backup');
 const csc = path.join(
   process.env.WINDIR ?? 'C:\\Windows',
   'Microsoft.NET',
@@ -42,8 +44,17 @@ if (!existsSync(csc)) {
   throw new Error(`找不到 C# 编译器：${csc}`);
 }
 
+// 重新打包时不覆盖用户数据：data 在应用目录内，先挪出去，换完程序再放回
+await rm(dataBackup, { recursive: true, force: true });
+if (existsSync(dataDir)) {
+  await rename(dataDir, dataBackup);
+}
+
 await removeOldOutputs();
 await rename(unpacked, appDir);
+if (existsSync(dataBackup)) {
+  await rename(dataBackup, dataDir);
+}
 
 // Electron 主程序改名，启动器占用 TypingTyping.exe
 await rename(appExe, realExe);
