@@ -21,6 +21,14 @@
 - **验证**：`tsc` 两个 tsconfig 通过；`vite build` 因沙箱 esbuild `spawn EPERM` 未跑通，`dist/` 沿用上一版；GUI 启动未验证。
 - **未提交**：`package.json` / `scripts/organize-release.mjs` / `electron/launcher/*` / AGENTS / HANDOVER 尚未 commit；`pnpm test` 未跑。
 
+### 发布包（2026-12-07 晚）
+
+- 结构：zip 根目录只有两项——`TypingTyping/`（程序文件夹）与 `说明.txt`（版本 1.0.0、作者 yunxie、为什么会被 Windows 拦、怎么运行、数据位置、卸载方式）。`data/` 不进包。
+- 说明源文件：`packaging/说明.txt`（UTF-8 带 BOM，Windows 记事本不会乱码）。
+- 生成命令（`说明.txt` 先复制到独立临时目录，避免包里多出 `packaging/` 这一层）：
+  `tar -a -c -f release/TypingTyping-1.0.0-win-x64.zip -C release --exclude=TypingTyping/data TypingTyping -C <临时目录> 说明.txt`
+- 产物：`release/TypingTyping-1.0.0-win-x64.zip`（约 155.8 MB，81 个条目，不提交 git）。
+
 
 ## 0. 快照
 

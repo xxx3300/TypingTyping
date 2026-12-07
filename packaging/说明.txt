@@ -1,0 +1,19 @@
+﻿TypingTyping 1.0.0
+中英双语打字训练器 · 免安装
+作者：yunxie
+https://github.com/xxx3300/TypingTyping
+
+【怎么用】
+1. 把整个文件夹解压到本地磁盘，别放 U 盘、网盘同步目录，也别在压缩包里直接点。
+2. 双击 TypingTyping\TypingTyping.exe。
+3. 练习记录保存在 TypingTyping\data\，删掉这个文件夹就等于清空记录。
+
+【如果 Windows 弹提示】
+· 「Windows 已保护你的电脑」或「你尝试安装的应用不是 Microsoft 验证的应用」：
+  这是 Windows 对“从网上下载的未签名 exe”的拦截，不是安装程序，也不会安装任何东西。
+  点「更多信息 → 仍要运行」即可；或右键 TypingTyping.exe → 属性 → 勾选「解除锁定」。
+· 杀毒软件误报：本程序不联网、不写注册表，可加入信任。
+
+【注意】
+· 不要只复制一个 exe，必须整个 TypingTyping 文件夹一起。
+· 卸载 = 直接删掉整个文件夹，不留残留。
