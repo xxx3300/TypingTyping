@@ -6,8 +6,13 @@ import path from 'node:path';
 /**
  * 把 electron-builder 的 win-unpacked 整理成唯一的绿色版文件夹：
  *   release/TypingTyping/
- *     TypingTyping.exe     —— 启动器（负责带 --no-sandbox 启动，图标在这里）
- *     TypingTypingApp.exe  —— 真正的 Electron 应用
+ *     TypingTyping.exe     —— 启动器（64 位、asInvoker，负责带 --no-sandbox 启动）
+ *     TypingTypingApp.exe  —— 真正的 Electron 主程序
+ *     resources/ locales/ ...
+ *
+ * 启动器只做一件事：转发启动，不写注册表、不装任何东西、不请求管理员。
+ * 之所以保留它，是因为部分受限环境里 Chromium 沙箱起不来，需要 --no-sandbox；
+ * 同时它能在“只拷了一个 exe”时给出明确提示，而不是静默退出。
  */
 const root = path.resolve('release');
 const unpacked = path.join(root, 'win-unpacked');
@@ -64,7 +69,9 @@ const compile = spawnSync(
   [
     '/nologo',
     '/target:winexe',
+    '/platform:x64',
     `/win32icon:${path.join('build', 'icon.ico')}`,
+    `/win32manifest:${path.join('electron', 'launcher', 'launcher.manifest')}`,
     `/out:${appExe}`,
     path.join('electron', 'launcher', 'Launcher.cs'),
     '/r:System.Windows.Forms.dll',

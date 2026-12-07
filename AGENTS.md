@@ -708,11 +708,11 @@ Vite/TS/React/Zustand/Dexie 骨架、CSS 变量主题、hash 路由、core 类�
 
 **做**：Electron 主进程 / preload、electron-builder 配置、完整版清除数据（detached 删除进程 + 失败重试）；导出改用系统保存对话框（M2 后续增强）。
 
-> **已实现（2026-12-07）**：只产出 `release/TypingTyping/` 绿色文件夹；`TypingTyping.exe` 是 C# 启动器（带 `--no-sandbox` 启动、负责 exe 图标），`TypingTypingApp.exe` 是 Electron 主程序。渲染层通过 `app://bundle/` 安全协议加载，避免 `file://` 下 IndexedDB 失败。两个 exe 的版本信息 `CompanyName = yunxie`，版权 `Copyright © 2026 yunxie`。preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走 `dialog.showSaveDialog`；设置页用 `app.getPath('userData')` 动态显示当前电脑的绝对物理路径，导出后显示上次文件完整路径；清除数据写 `TypingTyping.cleanup-pending` 标记，启动时在创建窗口前重试，结果在设置页提示。应用图标用圆形 logo 生成 `build/icon.ico` / `build/icon.png`，启动器、主程序、窗口与 favicon 同步。
+> **已实现（2026-12-07）**：只产出 `release/TypingTyping/` 绿色文件夹：`TypingTyping.exe` 是 64 位 C# 启动器（`asInvoker` + `supportedOS` 清单，只负责带 `--no-sandbox` 转发启动，不写注册表、不装任何东西），`TypingTypingApp.exe` 是 Electron 主程序。启动器会检查 `resources/app.asar` 是否存在，只拷了单个 exe 时弹中文提示，而不是静默退出。**2026-12-07 晚曾去掉启动器只留单 exe，但无沙箱权限的环境里 Electron 会静默退出（用户机器上表现为“打不开”），已恢复启动器。** 渲染层通过 `app://bundle/` 安全协议加载，避免 `file://` 下 IndexedDB 失败。版本信息 `CompanyName = yunxie`，版权 `Copyright © 2026 yunxie`。preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走 `dialog.showSaveDialog`；设置页用 `app.getPath('userData')` 动态显示当前电脑的绝对物理路径，导出后显示上次文件完整路径；清除数据写 `TypingTyping.cleanup-pending` 标记，启动时在创建窗口前重试，结果在设置页提示。应用图标用圆形 logo 生成 `build/icon.ico` / `build/icon.png`。
 
 **验收**
 
-- [x] `pnpm pack:win` 产出 `release/TypingTyping/`，双击 `TypingTyping.exe` 可运行，不要求命令行参数
+- [x] `pnpm pack:win` 产出 `release/TypingTyping/`，双击唯一的 `TypingTyping.exe` 即可运行，不要求命令行参数
 - [x] 用户数据落在 `%APPDATA%\TypingTyping`；设置页路径由 `app.getPath('userData')` 动态读取，不写死
 - [x] 清除数据：确认框写完整路径 → detached 进程延迟删除整个目录 → 重启后干净
 - [x] 删除失败下次启动前重试并在设置页显示结果

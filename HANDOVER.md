@@ -1,4 +1,4 @@
-﻿# TypingTyping · M8 + M11 交接文档
+# TypingTyping · M8 + M11 交接文档
 
 > 更新：2026-12-07。新对话先读 [AGENTS.md](AGENTS.md) + 本文件。
 > **当前阶段：M7 复核通过；M8 皮肤 / 配色、M11 小宠物已实现并自测；M9 打包与导出位置已实现并产出安装物。**
@@ -6,6 +6,21 @@
 > **M9 产物（2026-12-07）**：只保留 `release/TypingTyping/` 一个绿色文件夹。`TypingTyping.exe` 是轻薄启动器（负责 `--no-sandbox` 启动和文件夹图标），`TypingTypingApp.exe` 是 Electron 主程序；两个 exe 的 `CompanyName` 都是 `yunxie`、版权 `Copyright © 2026 yunxie`；不再产出单文件 exe。数据固定放在 `TypingTyping/data/`（应用文件夹内、动态解析 exe 目录），重新打包会自动保留，解决受限环境下 `%APPDATA%` 不可写导致的 IndexedDB 失败。桌面 preload 暴露 `saveBackup` / `getDataPath` / `consumeCleanupNotice` / `clearUserData`；导出走系统保存对话框；设置页显示真实 `data/` 物理路径，导出后显示上次文件完整路径；清除数据会关库后由主进程 detached 删除整个 data 目录并退出；失败会留下 `TypingTyping.cleanup-pending` 标记，下次启动在窗口创建前重试，并在设置页提示结果。应用图标、启动器、窗口图标、网页 favicon 已换成 `TypingTyping-logo` 的圆形版本。
 >
 > **已知**：网页版拿不到磁盘路径，只能显示「浏览器本地存储（IndexedDB）」；物理路径只在打包版可见，不代表某台固定电脑。Windows 的 SmartScreen「未知发布者」只能靠正式代码签名证书消除，版本信息里的 CompanyName 已改为 yunxie。
+
+## 0.0 2026-12-07 晚：打包形态来回与启动问题
+
+- **用户反馈（第一轮）**：双击绿色版先后弹「Windows 已保护你的电脑 / 无法识别的应用」和「你尝试安装的应用不是 Microsoft 验证的应用」，认为与安装有关；属性里没有「解除锁定」。
+- **用户反馈（第二轮）**：改成单 exe 后「两个都弹，而且还打不开了」。
+- **排查**：
+  - 全盘（C: / D:）只有 `release/TypingTyping/` 下的 exe，**都没有 Zone.Identifier**；浏览器下载记录里没有 TypingTyping；无卸载项、无 `%APPDATA%\TypingTyping`、无 `%LOCALAPPDATA%\Programs` 安装目录、无 `%TEMP%` 解压残留 → 这个目录从未被“安装”过。
+  - 主程序清单 `asInvoker`；两份 exe 都未签名。
+  - 本会话的 agent shell 是 **Low 完整性级别**（`whoami /groups` 显示 S-1-16-4096），**任何 Electron 进程都起不来**（notepad 能起，Electron 不行；带 `--no-sandbox` 也不行），因此无法在会话内做 GUI 启动验证。
+- **已做的改动（并已回退）**：先删掉 C# 启动器只留单 exe；用户反馈打不开后**恢复启动器**（64 位 `platform:x64`、`asInvoker` + `supportedOS` + `dpiAware` 清单、带 `--no-sandbox` 转发），并让启动器在 `resources/app.asar` 缺失时弹中文提示（只拷了单个 exe 的场景）。
+- **产物**：`release/TypingTyping/`：`TypingTyping.exe` 126,976 字节（启动器）+ `TypingTypingApp.exe` 250,891,264 字节（Electron），`data/` 23 项保留。
+- **打包配置**：`package.json` 增加 `npmRebuild: false`、`electronDist: node_modules/electron/dist`（离线可打包）。**注意**：受限会话里 Node 无法 spawn `csc.exe`（EPERM），`organize-release.mjs` 的最后一步编译需在普通终端执行；本次是在 pwsh 里手工补编译的。
+- **验证**：`tsc` 两个 tsconfig 通过；`vite build` 因沙箱 esbuild `spawn EPERM` 未跑通，`dist/` 沿用上一版；GUI 启动未验证。
+- **未提交**：`package.json` / `scripts/organize-release.mjs` / `electron/launcher/*` / AGENTS / HANDOVER 尚未 commit；`pnpm test` 未跑。
+
 
 ## 0. 快照
 

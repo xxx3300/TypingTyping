@@ -36,6 +36,8 @@
       "package.json"
     ],
     "asar": true,
+    "npmRebuild": false,
+    "electronDist": "node_modules/electron/dist",
     "win": {
       "icon": "build/icon.ico",
       "target": [
